@@ -11,7 +11,7 @@ const dir = process.argv[2] && path.resolve(process.argv[2]);
 if (!dir) { console.error('Usage: node server.mjs <review-folder> [port]'); process.exit(2); }
 const port = process.argv[3] === undefined ? 0 : Number(process.argv[3]);
 if (!Number.isInteger(port) || port < 0 || port > 65535) { console.error('Invalid port'); process.exit(2); }
-const modelPath = path.join(dir, 'model.json'), feedbackPath = path.join(dir, 'feedback.ndjson');
+const modelPath = path.join(dir, 'model.json'), feedbackPath = path.join(dir, 'feedback.ndjson'), watchPath = path.join(dir, '.watching');
 const htmlPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'graph.html');
 const token = crypto.randomBytes(24).toString('base64url');
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
@@ -21,6 +21,8 @@ function send(res, code, data, type = 'application/json; charset=utf-8') {
   res.end(type.startsWith('application/json') ? JSON.stringify(data) : data);
 }
 const snapshot = () => readSnapshot(modelPath);
+// feedback.mjs watch touches .watching every few seconds while Claude is watching.
+const watching = () => { try { return Date.now() - fs.statSync(watchPath).mtimeMs < 8000; } catch { return false; } };
 function pending(model) {
   const done = new Set(model.acknowledgedFeedback);
   return readFeedback(feedbackPath).filter(f => !done.has(f.id)).map(({id, type, targetType, targetId, optionId}) => ({id, type, targetType, targetId, optionId}));
@@ -59,7 +61,7 @@ const server = http.createServer(async (req, res) => { try {
   if (url.searchParams.get('token') !== token && req.headers['x-review-token'] !== token) { send(res, 403, {error: 'Invalid session'}); return; }
   if (req.method === 'GET' && url.pathname === '/') { send(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8'); return; }
   if (req.method === 'GET' && url.pathname === '/api/state') {
-    try { const s = snapshot(); send(res, 200, {...s, pending: pending(s.model)}); }
+    try { const s = snapshot(); send(res, 200, {...s, pending: pending(s.model), watching: watching()}); }
     catch { send(res, 503, {error: 'Model is being updated; showing the last loaded version.'}); }
     return;
   }
@@ -69,8 +71,10 @@ const server = http.createServer(async (req, res) => { try {
     for await (const chunk of req) { length += chunk.length; if (length > 16384) { send(res, 413, {error: 'Feedback too long'}); return; } chunks.push(chunk); }
     let d; try { d = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { send(res, 400, {error: 'Invalid JSON'}); return; }
     const snap = snapshot();
-    if (d?.version !== snap.version) { send(res, 409, {error: 'The diagram changed. Review the new version before sending feedback.'}); return; }
-    const problem = check(d, snap.model); if (problem) { send(res, 400, {error: problem}); return; }
+    if (snap.model.closed) { send(res, 409, {error: 'This review is closed.'}); return; }
+    // Feedback on an older revision is kept while its flow, step and target still exist.
+    const problem = check(d, snap.model);
+    if (problem) { send(res, d?.version === snap.version ? 400 : 409, {error: d?.version === snap.version ? problem : `The diagram changed: ${problem}`}); return; }
     const item = {id: crypto.randomUUID(), createdAt: new Date().toISOString(), type: d.type, targetType: d.targetType, targetId: d.targetId,
       ...(d.optionId !== undefined ? {optionId: d.optionId} : {}), flowId: d.flowId, stepId: d.stepId, version: d.version, revision: snap.model.revision,
       ...(d.text?.trim() ? {text: d.text.trim()} : {})};

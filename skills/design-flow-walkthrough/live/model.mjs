@@ -76,9 +76,13 @@ export function validate(m) {
   for (const f of m.flows) {
     if (!text(f.title) || !str(f.description) || !Array.isArray(f.steps) || !f.steps.length) { errs.push(`flow ${f.id}: title, description and steps are required`); continue; }
     stepIds.set(f.id, ids(f.steps, `flow ${f.id} step`, errs));
-    for (const s of f.steps) if (!es.has(s.edge) || !text(s.title) || !str(s.text)) errs.push(`flow ${f.id} step ${s.id}: an existing edge, title and text are required`);
+    for (const s of f.steps) {
+      if (!es.has(s.edge) || !text(s.title) || !str(s.text)) errs.push(`flow ${f.id} step ${s.id}: an existing edge, title and text are required`);
+      if (s.also !== undefined && (!Array.isArray(s.also) || s.also.some(x => !es.has(x)))) errs.push(`flow ${f.id} step ${s.id}: also must be an array of edge ids`);
+    }
   }
   if (m.mode !== undefined && !MODES.includes(m.mode)) errs.push(`mode must be one of ${MODES.join(', ')}`);
+  if (m.closed !== undefined && (typeof m.closed !== 'object' || m.closed === null || !str(m.closed.doc ?? ''))) errs.push('closed must be an object with an optional doc path');
   const terms = m.terms ?? [];
   if (!Array.isArray(terms) || terms.some(t => !text(t?.term) || !text(t?.meaning))) errs.push('terms must be an array of {term, meaning}');
   const choices = m.choices ?? [];

@@ -56,6 +56,7 @@ svg.wires{position:absolute;inset:0;overflow:visible}
 .meta{font-size:12px;color:var(--muted)}.tag{display:inline-block;border-radius:4px;padding:2px 6px;background:var(--soft);font-size:12px;margin-right:4px}
 .issue-box{border-left:3px solid var(--issue);padding:4px 8px;margin:6px 0;font-size:13px}
 .alt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}.alt strong{display:block}.alt p{margin:3px 0;color:var(--muted)}
+.choice.nav{border-color:var(--line)}.choice.nav .opt[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.watch{font-size:13px;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:var(--soft)}.watch.off{background:var(--warn-bg);color:var(--warn-ink)}
 .choice{border:1px solid var(--pending);border-radius:10px;padding:10px;margin:8px 0}.choice h3{margin:0 0 6px;font-size:14px}.choice .opt{display:block;width:100%;text-align:left;margin:5px 0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px}.choice .opt[aria-pressed=true]{border-color:var(--pending);background:color-mix(in srgb,var(--pending) 12%,var(--panel))}.choice .opt span{display:block;color:var(--muted);font-size:12px}
 textarea{width:100%;min-height:72px;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:var(--panel)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.notice{min-height:18px;margin-top:6px;font-size:13px;color:var(--muted)}
@@ -88,7 +89,7 @@ a{color:var(--proposed)}
  <ol class="steps" id="steps"></ol>
  <div class="meta" id="step-count"></div><h3 id="step-title" style="margin:4px 0;font-size:16px"></h3><p class="step-text" id="step-text"></p>
  <section id="inspector" aria-label="Selected element"></section>
- <section aria-label="Feedback" id="feedback-box"><h2>Tell Claude</h2>
+ <section aria-label="Feedback" id="feedback-box"><h2>Tell Claude</h2><p class="watch" id="watch" role="status" hidden></p>
   <label class="label" for="note" id="note-label">About the selected element</label><textarea id="note" placeholder="Ask a question, or say what should change"></textarea>
   <div class="row"><button class="btn primary" id="send-explain" type="button">Explain this</button><button class="btn" id="send-note" type="button">Ask / comment</button><button class="btn" id="send-challenge" type="button">This is wrong</button></div>
   <div class="notice" id="feedback-status" role="status" aria-live="polite"></div></section>
@@ -100,11 +101,13 @@ const SNAP=window.__SNAPSHOT__,token=new URLSearchParams(location.search).get('t
 // '#flow=<id>' opens that flow in 'only this flow' view; '&image=1' draws just its diagram, with no current step, for flow-images.mjs.
 const hashFlow=()=>new URLSearchParams(location.hash.slice(1)).get('flow'),IMAGE=new URLSearchParams(location.hash.slice(1)).get('image')==='1';
 if(IMAGE){document.documentElement.dataset.theme='light';document.body.classList.add('image');}
-let model,version,pending=[],flowId,index=0,sel=null,positions={},expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';}catch{}
+let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';}catch{}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const sv=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
 const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow().steps[index];
 const nodeById=id=>model.nodes.find(n=>n.id===id), edgeById=id=>model.edges.find(e=>e.id===id);
+// A step's main arrow plus any 'also' arrows it lights up with it.
+const stepEdges=s=>[s.edge,...(s.also||[])];
 const children=id=>model.nodes.filter(n=>n.parent===id), hasKids=id=>model.nodes.some(n=>n.parent===id);
 function ancestors(id){const out=[];let p=nodeById(id)?.parent;while(p){out.push(p);p=nodeById(p)?.parent;}return out;}
 function visible(id){return ancestors(id).every(a=>expanded[a]);}
@@ -112,7 +115,7 @@ function visible(id){return ancestors(id).every(a=>expanded[a]);}
 function rep(id){const a=ancestors(id).reverse().find(x=>!expanded[x]);return a||id;}
 const isFrame=id=>hasKids(id)&&expanded[id]&&visible(id);
 // 'Only this flow' hides every box and arrow the selected flow does not touch; groups shrink to what is left.
-function flowNodes(){const s=new Set();for(const st of flow().steps){const e=edgeById(st.edge);if(!e)continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
+function flowNodes(){const s=new Set();for(const st of flow().steps)for(const eid of stepEdges(st)){const e=edgeById(eid);if(!e)continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
 const shown=id=>onlyFlow?inFlow.has(id):!(IMAGE&&nodeById(id)?.status==='removed');
 function rectOf(id){if(isFrame(id)){const kids=children(id).filter(c=>shown(c.id)),rs=(kids.length?kids:children(id)).map(c=>rectOf(c.id));const x=Math.min(...rs.map(r=>r.x))-PAD,y=Math.min(...rs.map(r=>r.y))-PAD-HEAD,x2=Math.max(...rs.map(r=>r.x+r.w))+PAD,y2=Math.max(...rs.map(r=>r.y+r.h))+PAD;return{x,y,w:x2-x,h:y2-y};}const p=positions[id];return{x:p.x,y:p.y,w:W,h:H};}
 function pendingFor(type,id){return pending.filter(p=>p.targetType===type&&p.targetId===id);}
@@ -127,7 +130,7 @@ function legend(){const L=$('legend');L.replaceChildren();
 
 // Bring the current step on screen: open any group hiding its endpoints. Called on step changes only,
 // so the user can still collapse a group afterwards.
-function reveal(){const e=edgeById(step().edge);for(const id of [e.from,e.to])for(const a of ancestors(id))expanded[a]=true;}
+function reveal(){for(const eid of stepEdges(step())){const e=edgeById(eid);for(const id of [e.from,e.to])for(const a of ancestors(id))expanded[a]=true;}}
 // Scroll the canvas so the current step's two boxes are in view; leaves the view alone if they already are.
 // If both don't fit, the source box is kept on screen.
 function focusStep(){const e=edgeById(step().edge);if(!e)return;const v=$('viewport'),m=40;
@@ -137,7 +140,7 @@ function focusStep(){const e=edgeById(step().edge);if(!e)return;const v=$('viewp
  const axis=(lo,hi,srcLo,srcHi,size)=>hi-lo<=size?(lo+hi-size)/2:Math.min(srcLo-m,Math.max(srcHi+m-size,(lo+hi-size)/2));
  v.scrollTo({left:Math.max(0,axis(x1,x2,a.x,a.x+a.w,v.clientWidth)),top:Math.max(0,axis(y1,y2,a.y,a.y+a.h,v.clientHeight)),
   behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function render(){if(!model)return;const e=edgeById(step().edge);inFlow=flowNodes();
+function render(){if(!model)return;inFlow=flowNodes();
  $('only').setAttribute('aria-pressed',String(onlyFlow));$('only').textContent=onlyFlow?'Show full map':'Only this flow';
  const frames=$('frames'),nodes=$('nodes');frames.replaceChildren();nodes.replaceChildren();
  let maxX=880,maxY=620,minX=Infinity,minY=Infinity;
@@ -147,7 +150,7 @@ function render(){if(!model)return;const e=edgeById(step().edge);inFlow=flowNode
   const head=el('div',undefined,'frame-head');const t=el('button','−');t.type='button';t.title='Collapse '+n.label;t.setAttribute('aria-label','Collapse '+n.label);t.onclick=ev=>{ev.stopPropagation();expanded[n.id]=false;render();};
   const name=el('span',`${n.level.toUpperCase()} · ${n.label}${n.status!=='existing'?' · '+n.status:''}`);head.append(t,name);head.onclick=()=>select('node',n.id);
   dragGroup(head,n.id);f.append(head);if(n.issues?.length)f.append(el('span','!','issue'));frames.append(f);}
- const activeEnds=new Set(IMAGE?[]:[rep(e.from),rep(e.to)]);
+ const activeEnds=new Set(IMAGE?[]:stepEdges(step()).flatMap(id=>{const x=edgeById(id);return[rep(x.from),rep(x.to)];}));
  for(const n of model.nodes){if(!visible(n.id)||isFrame(n.id)||!shown(n.id))continue;const p=positions[n.id];maxX=Math.max(maxX,p.x+W+40);maxY=Math.max(maxY,p.y+H+40);minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);
   const b=el('button',undefined,'node'+(activeEnds.has(n.id)?' active':'')+(!IMAGE&&sel?.type==='node'&&sel.id===n.id?' selected':'')+(pendingFor('node',n.id).length?' pending':''));
   b.type='button';b.dataset.id=n.id;b.dataset.status=n.status;b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.borderLeftColor=`var(--l-${n.level})`;
@@ -167,11 +170,11 @@ function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
  const len=Math.hypot(cb[0]-ca[0],cb[1]-ca[1])||1,nx=-(cb[1]-ca[1])/len,ny=(cb[0]-ca[0])/len;const c=[(ca[0]+cb[0])/2+nx*offset,(ca[1]+cb[1])/2+ny*offset];
  const p1=clip(ra,c[0],c[1]),p2=clip(rb,c[0],c[1]);return{d:`M ${p1[0]} ${p1[1]} Q ${c[0]} ${c[1]} ${p2[0]} ${p2[1]}`,mx:.25*p1[0]+.5*c[0]+.25*p2[0],my:.25*p1[1]+.5*c[1]+.25*p2[1]};}
 function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');for(const [id,c] of [['a','var(--existing)'],['a-on','var(--accent)']]){const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(sv('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.append(m);}svg.append(defs);
- const f=flow(),active=IMAGE?null:step().edge,stepsByEdge=new Map();f.steps.forEach((s,i)=>{if(!stepsByEdge.has(s.edge))stepsByEdge.set(s.edge,[]);stepsByEdge.get(s.edge).push(i);});
+ const f=flow(),active=IMAGE?null:step().edge,activeSet=new Set(IMAGE?[]:stepEdges(step())),stepsByEdge=new Map();f.steps.forEach((s,i)=>{for(const id of stepEdges(s)){if(!stepsByEdge.has(id))stepsByEdge.set(id,[]);if(!stepsByEdge.get(id).includes(i))stepsByEdge.get(id).push(i);}});
  const groups=new Map(),geo=new Map();
  for(const e of model.edges){if(onlyFlow&&!stepsByEdge.has(e.id))continue;if(IMAGE&&!onlyFlow&&(e.status==='removed'||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
  const labels=[];
- for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=e.id===active,onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
+ for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=activeSet.has(e.id),onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
   if(pendingFor('edge',e.id).length)svg.append(sv('path',{d:g.d,class:'halo'}));
   const p=sv('path',{d:g.d,class:`wire k-${e.kind} s-${e.status}${e.issues?.length?' has-issue':''}${isActive?' active':onPath?' path':''}${!IMAGE&&sel?.type==='edge'&&sel.id===e.id?' selected':''}`,'marker-end':`url(#${isActive?'a-on':'a'})`});
   if(isActive)p.style.stroke='var(--accent)';svg.append(p);
@@ -217,6 +220,9 @@ $('viewport').addEventListener('keydown',ev=>{if(ev.target!==$('viewport')||ev.m
  const end=()=>{d=null;v.classList.remove('panning');};v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);})();
 
 function select(type,id){sel={type,id};render();}
+function renderWatch(){const w=$('watch');if(SNAP||watching===null){w.hidden=true;return;}w.hidden=false;w.className='watch'+(watching?'':' off');
+ w.textContent=watching?'Claude is watching: feedback reaches Claude within seconds.':'Claude is not watching right now: feedback is saved, but write any message in chat so Claude picks it up.';}
+function renderClosed(){const c=model.closed;$('feedback-box').hidden=!!c;if(c)setStatus(`Review closed at revision ${model.revision}.${c.doc?' The doc is at '+c.doc+'.':''} This page no longer updates.`);return !!c;}
 function renderSide(){const f=flow(),s=step();
  const fs=$('flow');if(fs.options.length!==model.flows.length||[...fs.options].some((o,i)=>o.value!==model.flows[i].id||o.textContent!==model.flows[i].title)){fs.replaceChildren(...model.flows.map(x=>{const o=el('option',x.title);o.value=x.id;return o;}));}fs.value=f.id;
  $('flow-description').textContent=f.description;
@@ -228,11 +234,11 @@ function renderSide(){const f=flow(),s=step();
 
 function renderChoices(){const box=$('choices');box.replaceChildren();const f=flow(),s=step();
  for(const c of model.choices||[]){if(c.at&&!(c.at.flow===f.id&&c.at.step===s.id))continue;const sent=pendingFor('choice',c.id);
-  const d=el('div',undefined,'choice');d.append(el('h3',c.question));if(c.why)d.append(el('p',c.why,'meta'));
+  const nav=c.options.every(x=>x.flow),d=el('div',undefined,'choice'+(nav?' nav':''));d.append(el('h3',c.question));if(c.why)d.append(el('p',c.why,'meta'));
   for(const o of c.options){const b=el('button',undefined,'opt');b.type='button';b.setAttribute('aria-pressed',String(sent.some(p=>p.optionId===o.id)));b.append(document.createTextNode(o.title));if(o.summary)b.append(el('span',o.summary));
    b.onmouseenter=b.onfocus=()=>{if(o.node){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('selected',n.dataset.id===rep(o.node)));}};
    // A choice whose options all switch flows is navigation: switch locally, tell no one.
-   const nav=c.options.every(x=>x.flow);if(nav)b.setAttribute('aria-pressed',String(o.flow===flowId));
+   if(nav)b.setAttribute('aria-pressed',String(o.flow===flowId));
    if(SNAP&&!nav)b.disabled=true;
    b.onclick=async()=>{if(o.flow&&o.flow!==flowId){flowId=o.flow;index=0;sel=null;reveal();}if(nav||SNAP){render();return;}await submit({type:'choose',targetType:'choice',targetId:c.id,optionId:o.id});render();};d.append(b);}
   if(sent.length)d.append(el('p','Sent — waiting for Claude to research and update the design.','meta'));box.append(d);}
@@ -246,7 +252,7 @@ function renderInspector(){const box=$('inspector');box.replaceChildren();
  else{const a=nodeById(item.from),b=nodeById(item.to);box.append(el('h3',`${a.label} → ${b.label}`));const t=el('div');t.append(el('span',item.kind,'tag'),el('span',item.status,'tag'),el('span',item.label,'tag'));box.append(t);}
  if(item.description)box.append(el('p',item.description,'step-text'));
  if(item.explain){const d=el('div',undefined,'explain');d.append(el('strong','Claude explains'),document.createTextNode(item.explain));box.append(d);}
- else if(pendingFor(sel.type,item.id).some(p=>p.type==='explain'))box.append(el('p','Claude is writing an explanation…','meta'));
+ else if(pendingFor(sel.type,item.id).some(p=>p.type==='explain'||p.type==='note'))box.append(el('p','Claude is writing an answer…','meta'));
  if(item.source){try{const u=new URL(item.source);if(u.protocol==='https:'){const a=el('a','View source');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}}catch{}}
  for(const i of item.issues||[]){const d=el('div',undefined,'issue-box');d.append(el('strong','Rule: '+i.rule));if(i.source)d.append(el('div',i.source,'meta'));box.append(d);}
  if(item.alternatives?.length){box.append(el('div','Alternatives Claude found','label'));const sent=pendingFor(sel.type,item.id);
@@ -258,7 +264,7 @@ function renderInspector(){const box=$('inspector');box.replaceChildren();
 async function submit(body){if(busy)return;busy=true;const msg=$('feedback-status');
  try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':token},body:JSON.stringify({...body,flowId:flow().id,stepId:step().id,version})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not send');
   pending.push({id:d.id,type:body.type,targetType:body.targetType,targetId:body.targetId,optionId:body.optionId});if(body.type!=='choose')$('note').value='';
-  msg.textContent='Sent. Claude picks this up if it is watching this review; otherwise send any message in chat.';render();}
+  msg.textContent=watching===false?'Sent. Claude is not watching right now: send any message in chat so Claude picks it up.':'Sent. Claude is watching and will answer here.';render();}
  catch(e){msg.textContent=e.message+(body.text?' Your note is still here.':'');}finally{busy=false;}}
 $('send-explain').onclick=()=>{if(!sel)return;submit({type:'explain',targetType:sel.type,targetId:sel.id,text:$('note').value});};
 $('send-note').onclick=()=>{if(!sel)return;submit({type:'note',targetType:sel.type,targetId:sel.id,text:$('note').value});};
@@ -299,11 +305,12 @@ function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=mode
  // The picture is as wide as the diagram; the legend wraps to fit it.
  if(IMAGE){const p=document.querySelector('.panel');p.style.width=Math.ceil(canvasW)+'px';const r=p.getBoundingClientRect();document.body.dataset.size=`${Math.ceil(r.width)}x${Math.ceil(r.height)}`;}
  const waiting=pending.length?` ${pending.length} item(s) waiting for Claude.`:'';
+if(renderClosed())return;
  setStatus(first?`Revision ${model.revision}. ${model.revisionNote||''}${waiting}`:`Updated to revision ${model.revision}: ${model.revisionNote||'review the changed steps.'}${waiting}`);}
-async function poll(){try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+async function poll(){try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(d.watching!==watching){watching=d.watching;renderWatch();}
  if(!model||d.version!==version)load(d.model,d.version,d.pending,!model);else if(JSON.stringify(d.pending)!==JSON.stringify(pending)){pending=d.pending;render();}
- if(offline)setStatus(`Reconnected. Revision ${model.revision}.`);offline=false;}
- catch(e){if(e)console.error(e);if(!offline)setStatus('Local session unavailable. Your view is kept; reconnect before sending feedback.',true);offline=true;}}
+ if(offline&&!model.closed)setStatus(`Reconnected. Revision ${model.revision}.`);offline=false;}
+ catch(e){if(e)console.error(e);if(!offline&&!model?.closed){setStatus('Local session unavailable. Your view is kept; reconnect before sending feedback.',true);watching=null;renderWatch();}offline=true;}}
 legend();
 // Read-only snapshot (snapshot.mjs): the model is embedded and nothing is sent anywhere.
 if(SNAP){document.body.classList.add('snapshot');load(SNAP.model,SNAP.version,[],true);setStatus(`Read-only snapshot of revision ${SNAP.model.revision}, taken ${SNAP.takenAt}. ${SNAP.model.revisionNote||''}`);return;}

@@ -13,7 +13,7 @@ const quote = s => s.replace(/"/g, "'");
 function mermaid(model, flow) {
   const node = id => model.nodes.find(n => n.id === id), edge = id => model.edges.find(e => e.id === id);
   const labels = new Map();
-  flow.steps.forEach((s, i) => labels.set(s.edge, [...(labels.get(s.edge) ?? []), `${i + 1}. ${s.title}`]));
+  flow.steps.forEach((s, i) => { for (const e of [s.edge, ...(s.also ?? [])]) labels.set(e, [...(labels.get(e) ?? []), `${i + 1}. ${s.title}`]); });
   const shown = new Set();
   for (const id of labels.keys()) for (const end of [edge(id).from, edge(id).to]) for (let n = end; n; n = node(n).parent) shown.add(n);
   const kids = parent => model.nodes.filter(n => shown.has(n.id) && (n.parent ?? null) === parent);
