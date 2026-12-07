@@ -39,7 +39,7 @@ Write `<folder>/model.json`. Use the folder the user names; otherwise use `recap
 node <skill>/live/model.mjs <folder>/model.json
 ```
 
-Mark something `existing` only when `source` points at the code; everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
+Mark something `existing` only when `source` points at the code (people, `actor`, and results, `outcome`, need none); everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
 
 ## 3. Start the session
 

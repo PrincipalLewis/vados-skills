@@ -19,8 +19,8 @@
 
 - `label`: the name people use, ≤ 4 words. `level` already says what kind of thing it is.
 - `description` (nodes and edges): ≤ 2 short sentences in plain words. Say what it does for the user of the feature, then one constraint that matters. Put code names, limits and line numbers in `source` or `explain`, not here.
-- Step `text`: one sentence, "who does what".
-- Tell each flow from the side of the person who uses the feature: the first step is what they do, the last is what they see or get. What they do and see are steps of their own; the system's steps go in between.
+- Step `text`: 1–2 short sentences, "who does what".
+- Tell each flow from the side of the person who uses the feature: the first step is what they do (or, on a failure path, what goes wrong), the last is what they see or get. What they do and see are steps of their own; the system's steps go in between.
 - One action is one step. When one action uses several arrows (a call and the read it makes), name the extra arrows in the step's `also` instead of giving each a step.
 - Use the words the product and the page show people, and one word for one thing.
 - Define every domain word once in `terms`, not in each description.
@@ -51,7 +51,7 @@
 
 ## flows
 
-`id`, `title`, `description`, `steps: [{id, edge, also?, title, text}]`. One flow per scenario a person would recognise: main path, then the failure paths that change what they see. Something that happens only sometimes is its own flow or one sentence in a step, not a step of the main path. The page opens on the first flow, so order `flows` the way to read them. A flow of more than ~12 steps usually has steps that `also` can absorb. The page shows only the boxes and arrows the selected flow's steps touch, `also` included ("Show full map" shows everything), so a flow must reach every arrow its scenario needs. Keep a step's `id` stable across revisions — the page uses it to keep the user on the same step after a refresh. `text` is 1–2 sentences.
+`id`, `title`, `description`, `steps: [{id, edge, also?, title, text}]`. One flow per scenario a person would recognise: main path, then the failure paths that change what they see. Something that happens only sometimes is its own flow or one sentence in a step, not a step of the main path. The page opens on the first flow, so order `flows` the way to read them. A flow of more than ~12 steps usually has steps that `also` can absorb. The page shows only the boxes and arrows the selected flow's steps touch, `also` included ("Show full map" shows everything), so a flow must reach every arrow its scenario needs. Keep a step's `id` stable across revisions — the page uses it to keep the user on the same step after a refresh. 
 
 ## choices
 

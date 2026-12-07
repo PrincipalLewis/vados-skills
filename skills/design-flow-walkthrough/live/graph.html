@@ -123,7 +123,7 @@ function setStatus(msg,warn){$('status').textContent=msg;$('status').className='
 
 function legend(){const L=$('legend');L.replaceChildren();
  const add=(make,label)=>{const s=el('span');s.append(make(),document.createTextNode(label));L.append(s);};
- for(const [st,style,words] of [['existing','solid','existing: in the code today'],['proposed','dashed','proposed: new, not in the code yet'],['changed','solid','changed: exists, being modified'],['uncertain','dotted','uncertain: Claude could not confirm it'],['removed','solid','removed: going away']])add(()=>{const b=el('i','', 'swatch');b.style.borderColor=`var(--${st})`;b.style.borderStyle=style;return b;},words);
+ const explainMode=model?.mode==='explain';for(const [st,style,words] of [['existing','solid',explainMode?'existing: in the code before this change':'existing: in the code today'],['proposed','dashed',explainMode?'proposed: added by this change':'proposed: new, not in the code yet'],['changed','solid','changed: exists, being modified'],['uncertain','dotted','uncertain: Claude could not confirm it'],['removed','solid','removed: going away']])add(()=>{const b=el('i','', 'swatch');b.style.borderColor=`var(--${st})`;b.style.borderStyle=style;return b;},words);
  for(const [k,d] of [['call / grpc / http',''],['db','2 5'],['event','10 6']])add(()=>{const s=sv('svg',{width:28,height:10});s.append(sv('line',{x1:1,y1:5,x2:27,y2:5,stroke:'currentColor','stroke-width':2,'stroke-dasharray':d}));return s;},k);
  add(()=>{const b=el('i','!');b.style.cssText='background:var(--issue);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-style:normal;font-weight:800;font-size:11px';return b;},'rule issue');
  if(!IMAGE)add(()=>{const b=el('i','','swatch');b.style.boxShadow='0 0 0 2px var(--panel),0 0 0 4px var(--pending)';return b;},'waiting for Claude');}
@@ -301,7 +301,7 @@ function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=mode
  if(IMAGE&&onlyFlow)for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;
  if(sel&&!(sel.type==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;
  $('title').textContent=model.title;document.title=model.title;$('subtitle').textContent=model.subtitle;
- renderIntro();reveal();render();
+ renderIntro();if(first)legend();reveal();render();
  // The picture is as wide as the diagram; the legend wraps to fit it.
  if(IMAGE){const p=document.querySelector('.panel');p.style.width=Math.ceil(canvasW)+'px';const r=p.getBoundingClientRect();document.body.dataset.size=`${Math.ceil(r.width)}x${Math.ceil(r.height)}`;}
  const waiting=pending.length?` ${pending.length} item(s) waiting for Claude.`:'';

@@ -74,7 +74,8 @@ const server = http.createServer(async (req, res) => { try {
     if (snap.model.closed) { send(res, 409, {error: 'This review is closed.'}); return; }
     // Feedback on an older revision is kept while its flow, step and target still exist.
     const problem = check(d, snap.model);
-    if (problem) { send(res, d?.version === snap.version ? 400 : 409, {error: d?.version === snap.version ? problem : `The diagram changed: ${problem}`}); return; }
+    const gone = problem && d?.version !== snap.version && problem.includes('no longer present');
+    if (problem) { send(res, gone ? 409 : 400, {error: gone ? `The diagram changed: ${problem}` : problem}); return; }
     const item = {id: crypto.randomUUID(), createdAt: new Date().toISOString(), type: d.type, targetType: d.targetType, targetId: d.targetId,
       ...(d.optionId !== undefined ? {optionId: d.optionId} : {}), flowId: d.flowId, stepId: d.stepId, version: d.version, revision: snap.model.revision,
       ...(d.text?.trim() ? {text: d.text.trim()} : {})};
