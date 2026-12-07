@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "vados-skills",
+  "owner": {
+    "name": "PrincipalLewis",
+    "url": "https://github.com/PrincipalLewis"
+  },
+  "description": "Claude Code skills, each installable on its own.",
+  "plugins": [
+    {
+      "name": "design-flow-walkthrough",
+      "description": "Design a feature or explain existing PRs as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/design-flow-walkthrough"],
+      "license": "MIT",
+      "homepage": "https://github.com/PrincipalLewis/vados-skills",
+      "repository": "https://github.com/PrincipalLewis/vados-skills",
+      "category": "development",
+      "keywords": ["design-doc", "architecture", "walkthrough", "pr-review"]
+    }
+  ]
+}

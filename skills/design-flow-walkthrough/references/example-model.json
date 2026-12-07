@@ -1,0 +1,58 @@
+{
+  "title": "Cart tax",
+  "subtitle": "Illustrative example: every service, rule and endpoint here is made up to show the format.",
+  "revision": 1,
+  "revisionNote": "Initial proposal.",
+  "acknowledgedFeedback": [],
+  "nodes": [
+    {"id": "app", "label": "Mobile app", "level": "actor", "status": "existing", "description": "Opens the cart.", "x": 30, "y": 230},
+    {"id": "orders", "label": "Orders", "level": "domain", "status": "existing", "description": "Owns carts.", "x": 260, "y": 230},
+    {"id": "cart_api", "label": "GET /cart", "level": "api", "status": "existing", "parent": "orders", "description": "Returns the cart with its items.", "x": 280, "y": 90},
+    {"id": "cart_svc", "label": "CartService", "level": "service", "status": "changed", "parent": "orders", "description": "Loads the cart; would now also attach tax per item.", "x": 280, "y": 260},
+    {"id": "catalog", "label": "Catalog", "level": "domain", "status": "existing", "description": "Owns product records.", "x": 600, "y": 90},
+    {"id": "product_svc", "label": "ProductService.GetProducts", "level": "api", "status": "existing", "parent": "catalog", "description": "Batch product lookup over gRPC.", "x": 620, "y": 90},
+    {"id": "product_db", "label": "products DB", "level": "datastore", "status": "existing", "parent": "catalog", "description": "Product storage owned by the Catalog domain.", "x": 620, "y": 250},
+    {"id": "tax", "label": "TaxService", "level": "service", "status": "uncertain", "description": "Proposed owner of tax maths. Not yet confirmed that a service is needed.", "x": 600, "y": 440},
+    {"id": "result", "label": "Cart with tax", "level": "outcome", "status": "proposed", "description": "The cart, each item carrying its tax.", "x": 280, "y": 470},
+    {"id": "partial", "label": "Cart without tax", "level": "outcome", "status": "proposed", "description": "The cart is still returned; tax is marked unavailable.", "x": 30, "y": 470}
+  ],
+  "edges": [
+    {"id": "open", "from": "app", "to": "cart_api", "kind": "http", "status": "existing", "label": "GET /cart"},
+    {"id": "load", "from": "cart_api", "to": "cart_svc", "kind": "call", "status": "existing", "label": "getCart(user)"},
+    {"id": "read_products", "from": "cart_svc", "to": "product_db", "kind": "db", "status": "proposed", "label": "read product rows",
+     "issues": [{"rule": "Cross-domain access goes through the owning service; no shared databases.", "source": "Illustrative rule"}],
+     "alternatives": [{"id": "via_service", "title": "Call ProductService.GetProducts", "summary": "CartService → ProductService over gRPC", "tradeoff": "One more hop, but the Catalog domain keeps ownership of its data."}]},
+    {"id": "product_store", "from": "product_svc", "to": "product_db", "kind": "db", "status": "existing", "label": "load"},
+    {"id": "calc", "from": "cart_svc", "to": "tax", "kind": "grpc", "status": "proposed", "label": "CalculateTax(products)"},
+    {"id": "merge", "from": "cart_svc", "to": "cart_svc", "kind": "internal", "status": "proposed", "label": "add tax per item"},
+    {"id": "respond", "from": "cart_svc", "to": "result", "kind": "internal", "status": "proposed", "label": "cart + tax"},
+    {"id": "degrade", "from": "cart_svc", "to": "partial", "kind": "internal", "status": "proposed", "label": "tax unavailable"}
+  ],
+  "flows": [
+    {"id": "main", "title": "Open the cart", "description": "Happy path for one cart.", "steps": [
+      {"id": "s1", "edge": "open", "title": "App asks for the cart", "text": "The app calls the existing endpoint."},
+      {"id": "s2", "edge": "load", "title": "Load the cart", "text": "Existing handler delegates to the service."},
+      {"id": "s3", "edge": "read_products", "title": "Fetch products", "text": "Proposed: read product rows directly. Flagged: crosses the Catalog ownership boundary."},
+      {"id": "s4", "edge": "calc", "title": "Calculate tax", "text": "Send the products to a tax calculator."},
+      {"id": "s5", "edge": "merge", "title": "Add tax per item", "text": "Attach tax to each item of the cart."},
+      {"id": "s6", "edge": "respond", "title": "Return the cart", "text": "The response carries tax per item."}
+    ]},
+    {"id": "degraded", "title": "Tax unavailable", "description": "The calculator fails or times out.", "steps": [
+      {"id": "s1", "edge": "open", "title": "App asks for the cart", "text": "Same entry point."},
+      {"id": "s2", "edge": "load", "title": "Load the cart", "text": "Same as the happy path."},
+      {"id": "s4", "edge": "calc", "title": "Calculation fails", "text": "The call errors or exceeds its deadline."},
+      {"id": "s7", "edge": "degrade", "title": "Return without tax", "text": "The cart still loads; the app shows tax as unavailable."}
+    ]}
+  ],
+  "choices": [
+    {"id": "entry", "question": "Where does the flow start?", "why": "Tax could be computed on read or ahead of time.", "options": [
+      {"id": "on_read", "title": "When the app opens the cart", "summary": "Computed per request", "node": "app", "flow": "main"},
+      {"id": "precompute", "title": "When an item is added", "summary": "Computed once and stored; reads stay cheap"}
+    ]},
+    {"id": "calc_owner", "question": "Who owns the tax maths?", "at": {"flow": "main", "step": "s4"}, "options": [
+      {"id": "new_service", "title": "A new TaxService", "summary": "Reusable by other features", "node": "tax"},
+      {"id": "in_cart", "title": "Inside CartService", "summary": "No new deployable; harder to reuse", "node": "cart_svc"}
+    ]}
+  ],
+  "decisions": []
+}

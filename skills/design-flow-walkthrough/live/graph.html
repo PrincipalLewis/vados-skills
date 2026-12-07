@@ -1,0 +1,312 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>Design walkthrough</title>
+<style>
+:root{--bg:#f3f6f2;--panel:#fff;--ink:#172b32;--muted:#566d74;--line:#cbd9d4;--grid:#d5dfd9;--canvas:#f9fbf8;--accent:#146c61;--soft:#ddf1e9;
+--existing:#5f7f78;--proposed:#2563a8;--changed:#b26a00;--removed:#a33b3b;--uncertain:#b0308f;--issue:#d22f2f;--pending:#b0308f;
+--l-actor:#7a8b8f;--l-domain:#4b6b8a;--l-service:#146c61;--l-api:#2f7f9e;--l-component:#6b7f3a;--l-datastore:#8a5a2b;--l-queue:#7c5aa6;--l-external:#8f8f8f;--l-outcome:#516069;
+--warn-bg:#fff3e2;--warn-ink:#704216;
+font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1719;--panel:#162125;--ink:#e3ece9;--muted:#9fb3b0;--line:#2c3d41;--grid:#24343a;--canvas:#121c1f;--accent:#3fb7a6;--soft:#1d3a36;
+--existing:#8fb0a8;--proposed:#6ea8ec;--changed:#e0a040;--removed:#e07a7a;--uncertain:#e070cc;--issue:#ff6060;--pending:#e070cc;--warn-bg:#3a2a12;--warn-ink:#f3cf9a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1719;--panel:#162125;--ink:#e3ece9;--muted:#9fb3b0;--line:#2c3d41;--grid:#24343a;--canvas:#121c1f;--accent:#3fb7a6;--soft:#1d3a36;
+--existing:#8fb0a8;--proposed:#6ea8ec;--changed:#e0a040;--removed:#e07a7a;--uncertain:#e070cc;--issue:#ff6060;--pending:#e070cc;--warn-bg:#3a2a12;--warn-ink:#f3cf9a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+.snapshot #feedback-box,.snapshot .alt .btn{display:none}button,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 24px}header small{color:var(--accent);font-weight:700}h1{font-size:24px;letter-spacing:-.02em;margin:4px 0}header p{margin:0;max-width:110ch;color:var(--muted);line-height:1.45}
+.status{font-size:13px;padding:8px 24px;background:var(--soft);border-bottom:1px solid var(--line)}.status.warning{background:var(--warn-bg);color:var(--warn-ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px 20px;max-width:1900px;margin:auto}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.graph-head{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.graph-head h2{margin:0;font-size:16px;margin-right:auto}
+.btn{min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 10px;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:22px;height:12px;border:2px solid var(--existing);border-radius:3px;display:inline-block}
+.viewport{overflow:auto;border-top:1px solid var(--line);background:var(--canvas);height:calc(100vh - 250px);min-height:420px;position:relative}
+.viewport{cursor:grab}.viewport.panning{cursor:grabbing;user-select:none}.viewport .node,.viewport .hit{cursor:pointer}
+.sizer{position:relative;overflow:hidden}.zoom{display:inline-flex;gap:4px}.zoom .btn{min-width:38px;padding:7px 9px}#zoom-level{min-width:58px}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px}
+svg.wires{position:absolute;inset:0;overflow:visible}
+.frame{position:absolute;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 35%,transparent)}
+.frame-head{position:absolute;top:4px;left:8px;right:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);cursor:grab;touch-action:none;user-select:none}
+.frame-head button,.node .toggle{border:1px solid var(--line);background:var(--panel);border-radius:5px;font-size:12px;line-height:1;padding:2px 6px}
+.node{position:absolute;width:170px;min-height:70px;border:2px solid var(--existing);border-left-width:6px;border-radius:10px;background:var(--panel);padding:7px 10px;text-align:left;box-shadow:0 2px 8px #0000000f;touch-action:none;user-select:none}
+.node small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.node strong{display:block;font-size:14px;line-height:1.2;margin-top:2px}
+.node .badge{position:absolute;top:-9px;right:8px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--panel);border:1px solid currentColor}
+.node .toggle{position:absolute;bottom:5px;right:6px}
+.node[data-status=proposed]{border-style:dashed;border-color:var(--proposed)}.node[data-status=proposed] .badge{color:var(--proposed)}
+.node[data-status=changed]{border-color:var(--changed)}.node[data-status=changed] .badge{color:var(--changed)}
+.node[data-status=removed]{border-color:var(--removed);opacity:.6}.node[data-status=removed] strong{text-decoration:line-through}.node[data-status=removed] .badge{color:var(--removed)}
+.node[data-status=uncertain]{border-color:var(--uncertain);border-style:dotted}.node[data-status=uncertain] .badge{color:var(--uncertain)}
+.node.pending{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--pending)}
+.node.active{background:var(--soft)}.node.selected{outline:3px solid var(--accent);outline-offset:3px}
+.node .issue,.frame .issue{position:absolute;top:-10px;left:-10px;width:20px;height:20px;border-radius:50%;background:var(--issue);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.wire{fill:none;stroke:var(--existing);stroke-width:1.6;opacity:.55}.wire.path{opacity:.9;stroke-width:2.2}.wire.active{opacity:1;stroke-width:4}
+.wire.k-db{stroke-dasharray:2 5;stroke-linecap:round}.wire.k-event{stroke-dasharray:10 6}.wire.k-internal{stroke-dasharray:1 4}
+.wire.s-proposed{stroke:var(--proposed)}.wire.s-changed{stroke:var(--changed)}.wire.s-removed{stroke:var(--removed)}.wire.s-uncertain{stroke:var(--uncertain)}.wire.has-issue{stroke:var(--issue)}
+.wire.selected{filter:drop-shadow(0 0 3px var(--accent))}
+.halo{fill:none;stroke:var(--pending);stroke-width:9;opacity:.35}.hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.wire-label{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--canvas);stroke-width:5px;stroke-linejoin:round;font-weight:600}
+.step-num{font-size:10px;font-weight:700;fill:#fff}.step-dot{fill:var(--muted)}.step-dot.active{fill:var(--accent)}.issue-dot{fill:var(--issue)}
+.packet{fill:var(--accent)}
+.side{padding:16px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}.side h2{font-size:16px;margin:0 0 8px}.side section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.label{font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 4px;display:block}.select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.steps{list-style:none;padding:0;margin:8px 0;counter-reset:s}.steps li button{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:6px 8px;display:flex;gap:8px;font-size:13px}
+.steps li button span:first-child{flex:none;width:20px;height:20px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700}
+.steps li button[aria-current=step]{background:var(--soft);border-color:var(--accent)}.steps li button[aria-current=step] span:first-child{background:var(--accent);color:#fff}
+.step-text{font-size:14px;line-height:1.45;margin:6px 0}.nav{display:flex;gap:8px}.nav .next{margin-left:auto}
+.meta{font-size:12px;color:var(--muted)}.tag{display:inline-block;border-radius:4px;padding:2px 6px;background:var(--soft);font-size:12px;margin-right:4px}
+.issue-box{border-left:3px solid var(--issue);padding:4px 8px;margin:6px 0;font-size:13px}
+.alt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}.alt strong{display:block}.alt p{margin:3px 0;color:var(--muted)}
+.choice{border:1px solid var(--pending);border-radius:10px;padding:10px;margin:8px 0}.choice h3{margin:0 0 6px;font-size:14px}.choice .opt{display:block;width:100%;text-align:left;margin:5px 0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px}.choice .opt[aria-pressed=true]{border-color:var(--pending);background:color-mix(in srgb,var(--pending) 12%,var(--panel))}.choice .opt span{display:block;color:var(--muted);font-size:12px}
+textarea{width:100%;min-height:72px;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:var(--panel)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.notice{min-height:18px;margin-top:6px;font-size:13px;color:var(--muted)}
+.decisions{padding-left:18px;font-size:13px}.decisions li{margin:4px 0}
+a{color:var(--proposed)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);padding:10px}.side{max-height:none}.viewport{height:460px}}
+@media(prefers-reduced-motion:reduce){.packet{display:none}}
+.intro{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}.intro p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45;max-width:110ch}
+.terms{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.terms summary{cursor:pointer;font-weight:700;font-size:14px}.terms dt{font-weight:700;font-size:13px;margin-top:8px}.terms dd{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.explain{border-left:3px solid var(--accent);background:var(--soft);padding:8px 10px;border-radius:0 8px 8px 0;margin:8px 0;font-size:14px;line-height:1.45}.explain strong{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+@media(max-width:700px){.intro{flex-direction:column;align-items:flex-start;padding:12px 16px}}
+.image header,.image .status,.image .intro,.image .side,.image .graph-head{display:none}.image .layout{display:block;padding:0;max-width:none}.image .panel{display:inline-block;border:0;border-radius:0}.image .legend{padding-top:10px}.image .frame-head button{display:none}.image .viewport{height:auto;min-height:0;overflow:visible;border-top:0}
+</style></head><body>
+<header><small id="header-kind">Design walkthrough</small><h1 id="title">Loading…</h1><p id="subtitle"></p></header>
+<div id="status" class="status" role="status" aria-live="polite">Connecting to the local review session…</div>
+<div id="intro" class="intro" hidden><div><strong id="intro-title"></strong><p id="intro-text"></p></div><button class="btn" id="intro-close" type="button">Got it</button></div>
+<div class="layout">
+<section class="panel" aria-label="Architecture graph">
+ <div class="graph-head"><h2>Architecture and flow</h2>
+  <button class="btn" id="prev" type="button">◀ Prev</button><button class="btn primary" id="play" type="button">▶ Play</button><button class="btn" id="next" type="button">Next ▶</button>
+  <button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button">Reset layout</button><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button>
+  <span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span></div>
+ <div class="legend" id="legend"></div>
+ <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable architecture canvas. Drag empty space to pan; Ctrl or Command plus scroll to zoom."><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="svg" aria-hidden="true"></svg><div id="frames"></div><div id="nodes"></div></div></div></div>
+</section>
+<aside class="panel side">
+ <div id="choices"></div>
+ <details id="terms-box" class="terms" hidden><summary>Terms used here</summary><dl id="terms"></dl></details>
+ <h2>Flow</h2><label class="label" for="flow">Scenario</label><select class="select" id="flow"></select><p class="meta" id="flow-description"></p>
+ <ol class="steps" id="steps"></ol>
+ <div class="meta" id="step-count"></div><h3 id="step-title" style="margin:4px 0;font-size:16px"></h3><p class="step-text" id="step-text"></p>
+ <section id="inspector" aria-label="Selected element"></section>
+ <section aria-label="Feedback" id="feedback-box"><h2>Tell Claude</h2>
+  <label class="label" for="note" id="note-label">About the selected element</label><textarea id="note" placeholder="Ask a question, or say what should change"></textarea>
+  <div class="row"><button class="btn primary" id="send-explain" type="button">Explain this</button><button class="btn" id="send-note" type="button">Ask / comment</button><button class="btn" id="send-challenge" type="button">This is wrong</button></div>
+  <div class="notice" id="feedback-status" role="status" aria-live="polite"></div></section>
+ <section id="decisions-box" hidden><h2>Decisions</h2><ol class="decisions" id="decisions"></ol></section>
+</aside></div>
+<script>
+(()=>{'use strict';
+const SNAP=window.__SNAPSHOT__,token=new URLSearchParams(location.search).get('token'),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=170,H=70,PAD=18,HEAD=28;
+// '#flow=<id>' opens that flow in 'only this flow' view; '&image=1' draws just its diagram, with no current step, for flow-images.mjs.
+const hashFlow=()=>new URLSearchParams(location.hash.slice(1)).get('flow'),IMAGE=new URLSearchParams(location.hash.slice(1)).get('image')==='1';
+if(IMAGE){document.documentElement.dataset.theme='light';document.body.classList.add('image');}
+let model,version,pending=[],flowId,index=0,sel=null,positions={},expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';}catch{}
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
+const sv=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
+const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow().steps[index];
+const nodeById=id=>model.nodes.find(n=>n.id===id), edgeById=id=>model.edges.find(e=>e.id===id);
+const children=id=>model.nodes.filter(n=>n.parent===id), hasKids=id=>model.nodes.some(n=>n.parent===id);
+function ancestors(id){const out=[];let p=nodeById(id)?.parent;while(p){out.push(p);p=nodeById(p)?.parent;}return out;}
+function visible(id){return ancestors(id).every(a=>expanded[a]);}
+// The element that stands for a node on screen: the outermost collapsed ancestor, else the node itself.
+function rep(id){const a=ancestors(id).reverse().find(x=>!expanded[x]);return a||id;}
+const isFrame=id=>hasKids(id)&&expanded[id]&&visible(id);
+// 'Only this flow' hides every box and arrow the selected flow does not touch; groups shrink to what is left.
+function flowNodes(){const s=new Set();for(const st of flow().steps){const e=edgeById(st.edge);if(!e)continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
+const shown=id=>onlyFlow?inFlow.has(id):!(IMAGE&&nodeById(id)?.status==='removed');
+function rectOf(id){if(isFrame(id)){const kids=children(id).filter(c=>shown(c.id)),rs=(kids.length?kids:children(id)).map(c=>rectOf(c.id));const x=Math.min(...rs.map(r=>r.x))-PAD,y=Math.min(...rs.map(r=>r.y))-PAD-HEAD,x2=Math.max(...rs.map(r=>r.x+r.w))+PAD,y2=Math.max(...rs.map(r=>r.y+r.h))+PAD;return{x,y,w:x2-x,h:y2-y};}const p=positions[id];return{x:p.x,y:p.y,w:W,h:H};}
+function pendingFor(type,id){return pending.filter(p=>p.targetType===type&&p.targetId===id);}
+function setStatus(msg,warn){$('status').textContent=msg;$('status').className='status'+(warn?' warning':'');}
+
+function legend(){const L=$('legend');L.replaceChildren();
+ const add=(make,label)=>{const s=el('span');s.append(make(),document.createTextNode(label));L.append(s);};
+ for(const [st,style,words] of [['existing','solid','existing: in the code today'],['proposed','dashed','proposed: new, not in the code yet'],['changed','solid','changed: exists, being modified'],['uncertain','dotted','uncertain: Claude could not confirm it'],['removed','solid','removed: going away']])add(()=>{const b=el('i','', 'swatch');b.style.borderColor=`var(--${st})`;b.style.borderStyle=style;return b;},words);
+ for(const [k,d] of [['call / grpc / http',''],['db','2 5'],['event','10 6']])add(()=>{const s=sv('svg',{width:28,height:10});s.append(sv('line',{x1:1,y1:5,x2:27,y2:5,stroke:'currentColor','stroke-width':2,'stroke-dasharray':d}));return s;},k);
+ add(()=>{const b=el('i','!');b.style.cssText='background:var(--issue);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-style:normal;font-weight:800;font-size:11px';return b;},'rule issue');
+ if(!IMAGE)add(()=>{const b=el('i','','swatch');b.style.boxShadow='0 0 0 2px var(--panel),0 0 0 4px var(--pending)';return b;},'waiting for Claude');}
+
+// Bring the current step on screen: open any group hiding its endpoints. Called on step changes only,
+// so the user can still collapse a group afterwards.
+function reveal(){const e=edgeById(step().edge);for(const id of [e.from,e.to])for(const a of ancestors(id))expanded[a]=true;}
+// Scroll the canvas so the current step's two boxes are in view; leaves the view alone if they already are.
+// If both don't fit, the source box is kept on screen.
+function focusStep(){const e=edgeById(step().edge);if(!e)return;const v=$('viewport'),m=40;
+ const z=r=>({x:(r.x-ox)*zoom,y:(r.y-oy)*zoom,w:r.w*zoom,h:r.h*zoom}),a=z(rectOf(rep(e.from))),b=z(rectOf(rep(e.to)));
+ const x1=Math.min(a.x,b.x)-m,y1=Math.min(a.y,b.y)-m,x2=Math.max(a.x+a.w,b.x+b.w)+m,y2=Math.max(a.y+a.h,b.y+b.h)+m;
+ if(x1>=v.scrollLeft&&y1>=v.scrollTop&&x2<=v.scrollLeft+v.clientWidth&&y2<=v.scrollTop+v.clientHeight)return;
+ const axis=(lo,hi,srcLo,srcHi,size)=>hi-lo<=size?(lo+hi-size)/2:Math.min(srcLo-m,Math.max(srcHi+m-size,(lo+hi-size)/2));
+ v.scrollTo({left:Math.max(0,axis(x1,x2,a.x,a.x+a.w,v.clientWidth)),top:Math.max(0,axis(y1,y2,a.y,a.y+a.h,v.clientHeight)),
+  behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+function render(){if(!model)return;const e=edgeById(step().edge);inFlow=flowNodes();
+ $('only').setAttribute('aria-pressed',String(onlyFlow));$('only').textContent=onlyFlow?'Show full map':'Only this flow';
+ const frames=$('frames'),nodes=$('nodes');frames.replaceChildren();nodes.replaceChildren();
+ let maxX=880,maxY=620,minX=Infinity,minY=Infinity;
+ const order=model.nodes.filter(n=>isFrame(n.id)).sort((a,b)=>ancestors(a.id).length-ancestors(b.id).length);
+ for(const n of order){if(!shown(n.id))continue;const r=rectOf(n.id);maxX=Math.max(maxX,r.x+r.w+40);maxY=Math.max(maxY,r.y+r.h+40);minX=Math.min(minX,r.x);minY=Math.min(minY,r.y);
+  const f=el('div',undefined,'frame');Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  const head=el('div',undefined,'frame-head');const t=el('button','−');t.type='button';t.title='Collapse '+n.label;t.setAttribute('aria-label','Collapse '+n.label);t.onclick=ev=>{ev.stopPropagation();expanded[n.id]=false;render();};
+  const name=el('span',`${n.level.toUpperCase()} · ${n.label}${n.status!=='existing'?' · '+n.status:''}`);head.append(t,name);head.onclick=()=>select('node',n.id);
+  dragGroup(head,n.id);f.append(head);if(n.issues?.length)f.append(el('span','!','issue'));frames.append(f);}
+ const activeEnds=new Set(IMAGE?[]:[rep(e.from),rep(e.to)]);
+ for(const n of model.nodes){if(!visible(n.id)||isFrame(n.id)||!shown(n.id))continue;const p=positions[n.id];maxX=Math.max(maxX,p.x+W+40);maxY=Math.max(maxY,p.y+H+40);minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);
+  const b=el('button',undefined,'node'+(activeEnds.has(n.id)?' active':'')+(!IMAGE&&sel?.type==='node'&&sel.id===n.id?' selected':'')+(pendingFor('node',n.id).length?' pending':''));
+  b.type='button';b.dataset.id=n.id;b.dataset.status=n.status;b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.borderLeftColor=`var(--l-${n.level})`;
+  b.setAttribute('aria-label',`${n.label}, ${n.level}, ${n.status}. Select to inspect; shift and arrow keys move it.`);
+  b.append(el('small',n.level),el('strong',n.label));if(n.status!=='existing')b.append(el('span',n.status,'badge'));if(n.issues?.length)b.append(el('span','!','issue'));
+  if(hasKids(n.id)){const t=el('span','+ open','toggle');t.onclick=ev=>{ev.stopPropagation();expanded[n.id]=true;render();};b.append(t);}
+  dragNode(b,n.id);nodes.append(b);}
+ // In 'only this flow' the visible boxes are shifted to the top-left corner instead of keeping their full-map margin.
+ ox=onlyFlow&&isFinite(minX)?Math.max(0,minX-40):0;oy=onlyFlow&&isFinite(minY)?Math.max(0,minY-40):0;
+ $('canvas').style.width=maxX+'px';$('canvas').style.height=maxY+'px';canvasW=maxX-ox;canvasH=maxY-oy;applyZoom();const svg=$('svg');svg.setAttribute('width',maxX);svg.setAttribute('height',maxY);
+ wires();renderSide();}
+
+function clip(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const t=Math.min(Math.abs((r.w/2+4)/(dx||1e-9)),Math.abs((r.h/2+4)/(dy||1e-9)));return[cx+dx*t,cy+dy*t];}
+function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
+ if(e.from===e.to){const r=rectOf(a),x=r.x+r.w,y=r.y;return{d:`M ${x-40} ${y} C ${x-40} ${y-44}, ${x+44} ${y-20}, ${x} ${y+22}`,mx:x+8,my:y-22};}
+ if(a===b)return null;const ra=rectOf(a),rb=rectOf(b);const ca=[ra.x+ra.w/2,ra.y+ra.h/2],cb=[rb.x+rb.w/2,rb.y+rb.h/2];
+ const len=Math.hypot(cb[0]-ca[0],cb[1]-ca[1])||1,nx=-(cb[1]-ca[1])/len,ny=(cb[0]-ca[0])/len;const c=[(ca[0]+cb[0])/2+nx*offset,(ca[1]+cb[1])/2+ny*offset];
+ const p1=clip(ra,c[0],c[1]),p2=clip(rb,c[0],c[1]);return{d:`M ${p1[0]} ${p1[1]} Q ${c[0]} ${c[1]} ${p2[0]} ${p2[1]}`,mx:.25*p1[0]+.5*c[0]+.25*p2[0],my:.25*p1[1]+.5*c[1]+.25*p2[1]};}
+function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');for(const [id,c] of [['a','var(--existing)'],['a-on','var(--accent)']]){const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(sv('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.append(m);}svg.append(defs);
+ const f=flow(),active=IMAGE?null:step().edge,stepsByEdge=new Map();f.steps.forEach((s,i)=>{if(!stepsByEdge.has(s.edge))stepsByEdge.set(s.edge,[]);stepsByEdge.get(s.edge).push(i);});
+ const groups=new Map(),geo=new Map();
+ for(const e of model.edges){if(onlyFlow&&!stepsByEdge.has(e.id))continue;if(IMAGE&&!onlyFlow&&(e.status==='removed'||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
+ const labels=[];
+ for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=e.id===active,onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
+  if(pendingFor('edge',e.id).length)svg.append(sv('path',{d:g.d,class:'halo'}));
+  const p=sv('path',{d:g.d,class:`wire k-${e.kind} s-${e.status}${e.issues?.length?' has-issue':''}${isActive?' active':onPath?' path':''}${!IMAGE&&sel?.type==='edge'&&sel.id===e.id?' selected':''}`,'marker-end':`url(#${isActive?'a-on':'a'})`});
+  if(isActive)p.style.stroke='var(--accent)';svg.append(p);
+  const hit=sv('path',{d:g.d,class:'hit'});hit.addEventListener('click',()=>select('edge',e.id));const t=sv('title');t.textContent=`${e.label} (${e.kind}, ${e.status})`;hit.append(t);svg.append(hit);
+  if(e.issues?.length){svg.append(sv('circle',{cx:g.mx,cy:g.my,r:9,class:'issue-dot'}));const x=sv('text',{x:g.mx,y:g.my+4,'text-anchor':'middle',class:'step-num'});x.textContent='!';svg.append(x);}
+  else if(onPath){const nums=stepsByEdge.get(e.id).map(i=>i+1).join(',');const r=Math.max(9,4+nums.length*3.5);svg.append(sv('circle',{cx:g.mx,cy:g.my,r,class:'step-dot'+(isActive?' active':'')}));const x=sv('text',{x:g.mx,y:g.my+3.5,'text-anchor':'middle',class:'step-num'});x.textContent=nums;svg.append(x);}
+  if(isActive&&e.label)labels.push([g,`${e.label} · ${e.kind}`]);}
+ for(const [g,txt] of labels){const t=sv('text',{x:g.mx,y:g.my-14,'text-anchor':'middle',class:'wire-label'});t.textContent=txt;svg.append(t);}
+ const g=geo.get(active);if(g&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=sv('circle',{r:6,class:'packet'});const a=sv('animateMotion',{dur:'1.1s',path:g.d,fill:'freeze',begin:'indefinite'});c.append(a);svg.append(c);requestAnimationFrame(()=>a.beginElement?.());}}
+
+function dragNode(b,id){let d=null;
+ b.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.classList.contains('toggle'))return;d={sx:ev.clientX,sy:ev.clientY,x:positions[id].x,y:positions[id].y,moved:false};b.setPointerCapture(ev.pointerId);});
+ b.addEventListener('pointermove',ev=>{if(!d)return;const dx=(ev.clientX-d.sx)/zoom,dy=(ev.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){const top=ancestors(id).length*(HEAD+PAD);positions[id]={x:Math.max(ancestors(id).length*PAD,d.x+dx),y:Math.max(top,d.y+dy)};b.style.left=positions[id].x+'px';b.style.top=positions[id].y+'px';liveRedraw();}});
+ b.addEventListener('pointerup',()=>{if(!d)return;const moved=d.moved;d=null;if(moved)render();else select('node',id);});
+ b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
+function descendants(id){return children(id).flatMap(c=>[c.id,...descendants(c.id)]);}
+function dragGroup(head,id){let d=null;
+ head.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.tagName==='BUTTON')return;d={sx:ev.clientX,sy:ev.clientY,start:Object.fromEntries([id,...descendants(id)].map(k=>[k,{...positions[k]}])),moved:false};head.setPointerCapture(ev.pointerId);});
+ head.addEventListener('pointermove',ev=>{if(!d)return;const dx=(ev.clientX-d.sx)/zoom,dy=(ev.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){for(const k in d.start)positions[k]={x:Math.max(0,d.start[k].x+dx),y:Math.max(0,d.start[k].y+dy)};render();}});
+ head.addEventListener('pointerup',()=>{d=null;});}
+let raf=0;function liveRedraw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;wires();});}
+
+// Zoom scales the canvas with a CSS transform; the sizer gives the scroll area the scaled size.
+// Positions stay in unscaled canvas pixels, so pointer deltas are divided by zoom.
+function applyZoom(){$('canvas').style.transform=`scale(${zoom}) translate(${-ox}px,${-oy}px)`;$('sizer').style.width=canvasW*zoom+'px';$('sizer').style.height=canvasH*zoom+'px';$('zoom-level').textContent=Math.round(zoom*100)+'%';}
+// Zoom to z, keeping the canvas point under (px,py) — viewport-relative, default the centre — where it is.
+function setZoom(z,px,py){const v=$('viewport');px??=v.clientWidth/2;py??=v.clientHeight/2;
+ const nz=Math.min(2,Math.max(.2,Math.round(z*100)/100));if(nz===zoom)return;
+ const cx=(v.scrollLeft+px)/zoom,cy=(v.scrollTop+py)/zoom;zoom=nz;applyZoom();v.scrollLeft=cx*zoom-px;v.scrollTop=cy*zoom-py;}
+$('zoom-in').onclick=()=>setZoom(zoom*1.25);$('zoom-out').onclick=()=>setZoom(zoom/1.25);$('zoom-level').onclick=()=>setZoom(1);
+$('zoom-fit').onclick=()=>{const v=$('viewport');setZoom(Math.min(1,v.clientWidth/canvasW,v.clientHeight/canvasH));v.scrollLeft=0;v.scrollTop=0;};
+// Ctrl/⌘ + wheel, and trackpad pinch (which browsers report as ctrl + wheel), zoom around the pointer.
+$('viewport').addEventListener('wheel',ev=>{if(!ev.ctrlKey&&!ev.metaKey)return;ev.preventDefault();const r=$('viewport').getBoundingClientRect();
+ setZoom(zoom*Math.exp(-ev.deltaY*(ev.deltaMode?0.05:0.002)),ev.clientX-r.left,ev.clientY-r.top);},{passive:false});
+$('viewport').addEventListener('keydown',ev=>{if(ev.target!==$('viewport')||ev.metaKey||ev.ctrlKey)return;
+ if(ev.key==='+'||ev.key==='='){ev.preventDefault();setZoom(zoom*1.25);}else if(ev.key==='-'){ev.preventDefault();setZoom(zoom/1.25);}else if(ev.key==='0'){ev.preventDefault();setZoom(1);}});
+// Drag empty canvas (not a box, arrow or group header) to pan.
+(()=>{const v=$('viewport');let d=null;
+ v.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.closest('.node,.hit,.frame-head,button'))return;const r=v.getBoundingClientRect();
+  if(ev.clientX-r.left>v.clientWidth||ev.clientY-r.top>v.clientHeight)return; // scrollbar
+  d={sx:ev.clientX,sy:ev.clientY,l:v.scrollLeft,t:v.scrollTop};v.setPointerCapture(ev.pointerId);v.classList.add('panning');ev.preventDefault();v.focus({preventScroll:true});});
+ v.addEventListener('pointermove',ev=>{if(!d)return;v.scrollLeft=d.l-(ev.clientX-d.sx);v.scrollTop=d.t-(ev.clientY-d.sy);});
+ const end=()=>{d=null;v.classList.remove('panning');};v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);})();
+
+function select(type,id){sel={type,id};render();}
+function renderSide(){const f=flow(),s=step();
+ const fs=$('flow');if(fs.options.length!==model.flows.length||[...fs.options].some((o,i)=>o.value!==model.flows[i].id||o.textContent!==model.flows[i].title)){fs.replaceChildren(...model.flows.map(x=>{const o=el('option',x.title);o.value=x.id;return o;}));}fs.value=f.id;
+ $('flow-description').textContent=f.description;
+ $('steps').replaceChildren(...f.steps.map((x,i)=>{const li=el('li'),b=el('button');b.type='button';if(i===index)b.setAttribute('aria-current','step');b.append(el('span',String(i+1)),el('span',x.title));b.onclick=()=>go(i);li.append(b);return li;}));
+ $('step-count').textContent=`Step ${index+1} of ${f.steps.length}`;$('step-title').textContent=s.title;$('step-text').textContent=s.text;
+ $('prev').disabled=index===0;$('next').disabled=index===f.steps.length-1;
+ renderChoices();renderInspector();
+ const ds=model.decisions||[];$('decisions-box').hidden=!ds.length;$('decisions').replaceChildren(...ds.map(d=>{const li=el('li');li.append(el('strong',d.summary));if(d.rationale)li.append(el('div',d.rationale,'meta'));return li;}));}
+
+function renderChoices(){const box=$('choices');box.replaceChildren();const f=flow(),s=step();
+ for(const c of model.choices||[]){if(c.at&&!(c.at.flow===f.id&&c.at.step===s.id))continue;const sent=pendingFor('choice',c.id);
+  const d=el('div',undefined,'choice');d.append(el('h3',c.question));if(c.why)d.append(el('p',c.why,'meta'));
+  for(const o of c.options){const b=el('button',undefined,'opt');b.type='button';b.setAttribute('aria-pressed',String(sent.some(p=>p.optionId===o.id)));b.append(document.createTextNode(o.title));if(o.summary)b.append(el('span',o.summary));
+   b.onmouseenter=b.onfocus=()=>{if(o.node){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('selected',n.dataset.id===rep(o.node)));}};
+   // A choice whose options all switch flows is navigation: switch locally, tell no one.
+   const nav=c.options.every(x=>x.flow);if(nav)b.setAttribute('aria-pressed',String(o.flow===flowId));
+   if(SNAP&&!nav)b.disabled=true;
+   b.onclick=async()=>{if(o.flow&&o.flow!==flowId){flowId=o.flow;index=0;sel=null;reveal();}if(nav||SNAP){render();return;}await submit({type:'choose',targetType:'choice',targetId:c.id,optionId:o.id});render();};d.append(b);}
+  if(sent.length)d.append(el('p','Sent — waiting for Claude to research and update the design.','meta'));box.append(d);}
+ if(box.childNodes.length)box.append(el('div'));}
+
+function renderInspector(){const box=$('inspector');box.replaceChildren();
+ if(!sel){sel={type:'edge',id:step().edge};}
+ const item=sel.type==='node'?nodeById(sel.id):edgeById(sel.id);if(!item){sel=null;return renderInspector();}
+ box.append(el('div',sel.type==='node'?'Selected component':'Selected connection','meta'));
+ if(sel.type==='node'){box.append(el('h3',item.label));const t=el('div');t.append(el('span',item.level,'tag'),el('span',item.status,'tag'));box.append(t);if(item.parent)box.append(el('div','Inside '+nodeById(item.parent).label,'meta'));}
+ else{const a=nodeById(item.from),b=nodeById(item.to);box.append(el('h3',`${a.label} → ${b.label}`));const t=el('div');t.append(el('span',item.kind,'tag'),el('span',item.status,'tag'),el('span',item.label,'tag'));box.append(t);}
+ if(item.description)box.append(el('p',item.description,'step-text'));
+ if(item.explain){const d=el('div',undefined,'explain');d.append(el('strong','Claude explains'),document.createTextNode(item.explain));box.append(d);}
+ else if(pendingFor(sel.type,item.id).some(p=>p.type==='explain'))box.append(el('p','Claude is writing an explanation…','meta'));
+ if(item.source){try{const u=new URL(item.source);if(u.protocol==='https:'){const a=el('a','View source');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}}catch{}}
+ for(const i of item.issues||[]){const d=el('div',undefined,'issue-box');d.append(el('strong','Rule: '+i.rule));if(i.source)d.append(el('div',i.source,'meta'));box.append(d);}
+ if(item.alternatives?.length){box.append(el('div','Alternatives Claude found','label'));const sent=pendingFor(sel.type,item.id);
+  for(const a of item.alternatives){const d=el('div',undefined,'alt');d.append(el('strong',a.title));if(a.summary)d.append(el('p',a.summary));if(a.tradeoff)d.append(el('p','Trade-off: '+a.tradeoff));
+   const b=el('button',sent.some(p=>p.optionId===a.id)?'Sent ✓':'Use this instead','btn');b.type='button';b.onclick=()=>submit({type:'challenge',targetType:sel.type,targetId:item.id,optionId:a.id,text:$('note').value});d.append(b);box.append(d);}}
+ if(pendingFor(sel.type,item.id).length)box.append(el('p','Feedback on this is waiting for Claude.','meta'));
+ $('note-label').textContent=`About ${sel.type==='node'?item.label:'this connection'} (step ${index+1})`;}
+
+async function submit(body){if(busy)return;busy=true;const msg=$('feedback-status');
+ try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':token},body:JSON.stringify({...body,flowId:flow().id,stepId:step().id,version})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not send');
+  pending.push({id:d.id,type:body.type,targetType:body.targetType,targetId:body.targetId,optionId:body.optionId});if(body.type!=='choose')$('note').value='';
+  msg.textContent='Sent. Claude picks this up if it is watching this review; otherwise send any message in chat.';render();}
+ catch(e){msg.textContent=e.message+(body.text?' Your note is still here.':'');}finally{busy=false;}}
+$('send-explain').onclick=()=>{if(!sel)return;submit({type:'explain',targetType:sel.type,targetId:sel.id,text:$('note').value});};
+$('send-note').onclick=()=>{if(!sel)return;submit({type:'note',targetType:sel.type,targetId:sel.id,text:$('note').value});};
+$('send-challenge').onclick=()=>{if(!sel)return;if(!$('note').value.trim()){$('feedback-status').textContent='Say what is wrong, or pick one of the alternatives.';$('note').focus();return;}submit({type:'challenge',targetType:sel.type,targetId:sel.id,text:$('note').value});};
+
+function go(i){index=Math.max(0,Math.min(flow().steps.length-1,i));sel={type:'edge',id:step().edge};reveal();render();focusStep();}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play';}
+$('prev').onclick=()=>{stop();go(index-1);};$('next').onclick=()=>{stop();go(index+1);};
+$('play').onclick=()=>{if(timer){stop();return;}if(index===flow().steps.length-1)go(0);$('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(index>=flow().steps.length-1){stop();return;}go(index+1);},1800);};
+$('flow').onchange=e=>{stop();flowId=e.target.value;history.replaceState(null,'','#flow='+encodeURIComponent(flowId));go(0);};
+addEventListener('hashchange',()=>{const id=hashFlow();if(model&&id!==flowId&&model.flows.some(f=>f.id===id)){stop();flowId=id;onlyFlow=true;go(0);}});
+$('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;render();};
+$('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
+$('reset').onclick=()=>{for(const n of model.nodes){positions[n.id]={x:n.x,y:n.y};if(hasKids(n.id))expanded[n.id]=!n.collapsed;}render();};
+
+const INTRO={
+ design:['Claude drafted this design for you to review.','Step through a flow on the right, or press Play. Click any box or arrow to see what it is. Explain this, Ask, This is wrong and Use this instead reach Claude, who updates the graph here. Browsing, dragging and collapsing change nothing.'],
+ explain:['How this change works, mapped from the code.','Step through a flow on the right, or press Play. Click any box or arrow, then Explain this for a plain answer in this panel. Ask sends a question. Browsing, dragging and collapsing change nothing.'],
+ snapshot:['Read-only copy of a Claude walkthrough.','Step through a flow on the right, or press Play. Click any box or arrow to read what it is. Nothing here is sent anywhere.']};
+function introKey(){return 'dfw-intro-'+(SNAP?'snapshot':model.mode||'design');}
+function renderIntro(){const [t,x]=INTRO[SNAP?'snapshot':model.mode||'design'];$('intro-title').textContent=t;$('intro-text').textContent=x;
+ let seen=false;try{seen=localStorage.getItem(introKey())==='1';}catch{}$('intro').hidden=seen;
+ $('header-kind').textContent=model.mode==='explain'?'Code walkthrough':'Design walkthrough';
+ const terms=model.terms||[];$('terms-box').hidden=!terms.length;$('terms').replaceChildren(...terms.flatMap(t=>[el('dt',t.term),el('dd',t.meaning)]));}
+$('intro-close').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem(introKey(),'1');}catch{}};
+function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=model&&step()?.edge,before=new Set(pending.map(p=>p.id));model=next;version=hash;pending=pend||[];
+ const handled=[...before].filter(id=>model.acknowledgedFeedback.includes(id)).length;if(handled)$('feedback-status').textContent=`Claude handled ${handled} item(s) in revision ${model.revision}.`;
+ if(sel?.type==='edge'&&sel.id===oldEdge)sel=null;
+ for(const n of model.nodes){if(!positions[n.id])positions[n.id]={x:n.x,y:n.y};if(expanded[n.id]===undefined)expanded[n.id]=!n.collapsed;}
+ if(first&&model.flows.some(f=>f.id===hashFlow())){flowId=hashFlow();onlyFlow=true;}
+ // '#image=1' with no flow is the whole map, every group open and no step numbers: the system context picture.
+ else if(first&&IMAGE){onlyFlow=false;for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;}
+ if(!model.flows.some(f=>f.id===flowId))flowId=model.flows[0].id;index=Math.max(0,flow().steps.findIndex(s=>s.id===oldStep));
+ if(IMAGE&&onlyFlow)for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;
+ if(sel&&!(sel.type==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;
+ $('title').textContent=model.title;document.title=model.title;$('subtitle').textContent=model.subtitle;
+ renderIntro();reveal();render();
+ // The picture is as wide as the diagram; the legend wraps to fit it.
+ if(IMAGE){const p=document.querySelector('.panel');p.style.width=Math.ceil(canvasW)+'px';const r=p.getBoundingClientRect();document.body.dataset.size=`${Math.ceil(r.width)}x${Math.ceil(r.height)}`;}
+ const waiting=pending.length?` ${pending.length} item(s) waiting for Claude.`:'';
+ setStatus(first?`Revision ${model.revision}. ${model.revisionNote||''}${waiting}`:`Updated to revision ${model.revision}: ${model.revisionNote||'review the changed steps.'}${waiting}`);}
+async function poll(){try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+ if(!model||d.version!==version)load(d.model,d.version,d.pending,!model);else if(JSON.stringify(d.pending)!==JSON.stringify(pending)){pending=d.pending;render();}
+ if(offline)setStatus(`Reconnected. Revision ${model.revision}.`);offline=false;}
+ catch(e){if(e)console.error(e);if(!offline)setStatus('Local session unavailable. Your view is kept; reconnect before sending feedback.',true);offline=true;}}
+legend();
+// Read-only snapshot (snapshot.mjs): the model is embedded and nothing is sent anywhere.
+if(SNAP){document.body.classList.add('snapshot');load(SNAP.model,SNAP.version,[],true);setStatus(`Read-only snapshot of revision ${SNAP.model.revision}, taken ${SNAP.takenAt}. ${SNAP.model.revisionNote||''}`);return;}
+if(!token){setStatus('This page needs the session link printed by the server.',true);return;}poll();setInterval(poll,1500);
+})();
+</script></body></html>
