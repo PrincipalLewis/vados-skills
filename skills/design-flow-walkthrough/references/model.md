@@ -23,6 +23,7 @@
 - Tell each flow from the side of the person who uses the feature: the first step is what they do (or, on a failure path, what goes wrong), the last is what they see or get. What they do and see are steps of their own; the system's steps go in between.
 - One action is one step. When one action uses several arrows (a call and the read it makes), name the extra arrows in the step's `also` instead of giving each a step.
 - Use the words the product and the page show people, and one word for one thing.
+- Where the change moves a number (a score, a count, a limit), one step of the flow gives a real case: the input and the number before and after.
 - Define every domain word once in `terms`, not in each description.
 
 ## nodes
