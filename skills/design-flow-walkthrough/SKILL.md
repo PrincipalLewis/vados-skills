@@ -24,7 +24,7 @@ State the mode and what the result will be in your first message.
 ## 1. Research
 
 - Read the brief or the PRs, the repos involved and their CLAUDE.md / AGENTS.md. Find the real entry points, contracts, owners and datastores. For more than ~2,000 changed lines, send one Explore agent per repo, asking for components, calls and flows with `path:line` at the head commit.
-- Draft the whole main flow end to end before showing anything, plus the failure paths that matter.
+- Draft the whole main flow end to end before showing anything, from what the user does to what they see, plus the failure paths that change what they see.
 - Check each edge against the repos' written rules (ownership, cross-domain calls, shared DBs). Put each violation in `issues` with the quoted rule.
 - `design` mode: at real decision points, research 2–3 options as `alternatives` or `choices`. Skip invented choices.
 - Write findings that don't fit the graph (merge order, migrations, rollout) to `design-notes.md`.
@@ -39,13 +39,13 @@ Write `<folder>/model.json`. Use the folder the user names; otherwise use `recap
 node <skill>/live/model.mjs <folder>/model.json
 ```
 
-Mark something `existing` only when `source` points at the code; everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
+Mark something `existing` only when `source` points at the code (people, `actor`, and results, `outcome`, need none); everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
 
 ## 3. Start the session
 
 1. Start the server with Bash `run_in_background`: `node <skill>/live/server.mjs <folder> 47800` (pick a free port). Read the `REVIEW_URL` line from its output. Open that exact `127.0.0.1` URL in a browser — the server rejects `localhost`.
 2. Load Monitor (`ToolSearch select:Monitor`) and arm it: command `node <skill>/live/feedback.mjs watch <folder>`, `timeout_ms: 1800000`. It prints `PENDING` lines for unhandled feedback, then one `NEW` line per click. Re-arm it on every expiry notice while the review is open.
-3. Send the user, in this order: what they are looking at (one line), the URL, what to do first ("pick a flow on the right and press Next; click any box, then Explain this"), and the 3–5 things you found that most need their attention. If nothing happens within a minute of a click, they should send any chat message; then run step 4 and re-arm.
+3. Send the user, in this order: what they are looking at (one line), the URL, what to do first ("pick a flow on the right and press Next; click any box, then Explain this"), the 3–5 things you found that most need their attention, and that saying "done" in chat ends the review. The page shows whether you are watching; when it says you are not, they send any chat message; then run step 4 and re-arm.
 
 ## 4. Handle feedback
 
@@ -55,7 +55,7 @@ On a `NEW`/`PENDING` event or a chat message:
 2. Research it: read the newly implicated code and check the rules again.
 3. Copy `model.json` to a draft and change it:
    - `explain`: write `explain` on the target (model.md says how), and simplify its `description` if it caused the question.
-   - `note` asking a question: answer in chat; put the answer into the model if it would help the next reader.
+   - `note` asking a question: answer in chat, and write the same answer as `explain` on the target so it shows on the page.
    - `challenge` or `choose`: update nodes, edges and every affected flow; add a `decisions` entry. Also add one for anything the user confirmed in chat.
    - A new domain word in your answer goes into `terms`.
    - Always update `revisionNote`.
@@ -75,7 +75,7 @@ The local page is reachable only from this machine. To share a read-only copy, r
 
 When the user says the flow is done:
 
-- Stop the Monitor (TaskStop) and the server.
+- Publish one last revision with `closed: {doc: "<path of the doc>"}`, so the open page says the review is closed and where the doc will be. Then stop the Monitor (TaskStop) and the server.
 - `design` mode: write `<folder>/design.md` from [references/design-doc.md](references/design-doc.md), or the format the user or the repo asks for. It is an architecture doc (requirements, solution, APIs, data storage, deploy, options, questions), not the map retold: research the parts the map does not hold (protos, schemas, routes, deploy order) before writing them.
 - `explain` mode: write `<folder>/walkthrough.md`: what it does in 3–4 lines, terms, the system context picture, the main flows as below, the `explain` answers, and open questions.
 - Pictures, in both modes:

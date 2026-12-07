@@ -26,7 +26,8 @@
     {"id": "calc", "from": "cart_svc", "to": "tax", "kind": "grpc", "status": "proposed", "label": "CalculateTax(products)"},
     {"id": "merge", "from": "cart_svc", "to": "cart_svc", "kind": "internal", "status": "proposed", "label": "add tax per item"},
     {"id": "respond", "from": "cart_svc", "to": "result", "kind": "internal", "status": "proposed", "label": "cart + tax"},
-    {"id": "degrade", "from": "cart_svc", "to": "partial", "kind": "internal", "status": "proposed", "label": "tax unavailable"}
+    {"id": "degrade", "from": "cart_svc", "to": "partial", "kind": "internal", "status": "proposed", "label": "tax unavailable"},
+    {"id": "show", "from": "result", "to": "app", "kind": "http", "status": "proposed", "label": "cart with tax"}
   ],
   "flows": [
     {"id": "main", "title": "Open the cart", "description": "Happy path for one cart.", "steps": [
@@ -34,8 +35,8 @@
       {"id": "s2", "edge": "load", "title": "Load the cart", "text": "Existing handler delegates to the service."},
       {"id": "s3", "edge": "read_products", "title": "Fetch products", "text": "Proposed: read product rows directly. Flagged: crosses the Catalog ownership boundary."},
       {"id": "s4", "edge": "calc", "title": "Calculate tax", "text": "Send the products to a tax calculator."},
-      {"id": "s5", "edge": "merge", "title": "Add tax per item", "text": "Attach tax to each item of the cart."},
-      {"id": "s6", "edge": "respond", "title": "Return the cart", "text": "The response carries tax per item."}
+      {"id": "s6", "edge": "respond", "also": ["merge"], "title": "Return the cart", "text": "The service adds tax to each item and returns the cart."},
+      {"id": "s8", "edge": "show", "title": "App shows tax", "text": "The person sees each item's tax in the cart."}
     ]},
     {"id": "degraded", "title": "Tax unavailable", "description": "The calculator fails or times out.", "steps": [
       {"id": "s1", "edge": "open", "title": "App asks for the cart", "text": "Same entry point."},
