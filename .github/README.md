@@ -30,10 +30,10 @@ On a PR, each skill that has a `skill-review/<skill>.md` runs headless in Claude
 - The job that holds the API key has a read-only token. The job that posts has the write token and never sees PR code, only the files the first job uploaded.
 - Claude gets file tools and three of the skill's own check scripts. No web tools, no free-form shell. `_common.md` tells it to treat PR text as data.
 
-This lowers the risk of a hostile PR; it does not remove it. Use an API key with a spend limit that is used only here.
+This lowers the risk of a hostile PR; it does not remove it. With a subscription token, a leak means access to that subscription, so keep fork runs behind the label. With an API key, set a spend limit and use it only here.
 
 **Setup, once**
-1. Secret `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`): Settings, Secrets and variables, Actions.
+1. Secret `CLAUDE_CODE_OAUTH_TOKEN` (subscription: run `claude setup-token` locally and paste the result), or `ANTHROPIC_API_KEY` instead: Settings, Secrets and variables, Actions. Runs count against the subscription's usage limits.
 2. Label `skill-review`.
 3. Optional variables: `SKILL_REVIEW_MODEL` (default: the CLI's), `SKILL_REVIEW_MAX_TURNS` (default 60).
 4. Settings, Actions, General: "Require approval for all outside collaborators" stays on for fork PRs.

@@ -123,7 +123,7 @@ jobs:
           [ -n "${ANTHROPIC_API_KEY:-}" ] || unset ANTHROPIC_API_KEY
           [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || unset CLAUDE_CODE_OAUTH_TOKEN
           if [ -z "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
-            echo "::error::Add the repository secret ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN)."
+            echo "::error::Add the repository secret CLAUDE_CODE_OAUTH_TOKEN (or ANTHROPIC_API_KEY)."
             exit 1
           fi
           args=(-p --output-format stream-json --verbose --max-turns "$MAX_TURNS")
