@@ -181,7 +181,7 @@ function arrange(edgeIds){
    y+=rows*ROWH-(ROWH-H);prev=ch;}};
  place();
  const mid=id=>{const ys=nbr.get(id).map(o=>positions[o].y);return ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:positions[id].y;};
- for(let pass=0;pass<3;pass++){for(const byCol of cells.values())for(const ids of byCol.values()){const m=new Map(ids.map(id=>[id,mid(id)]));ids.sort((a,b)=>m.get(a)-m.get(b));}place();}
+ for(let pass=0;pass<3;pass++){for(const byCol of cells.values())for(const ids of byCol.values()){const m=new Map(ids.map(id=>[id,mid(id)]));ids.sort((a,b)=>(m.get(a)-m.get(b))||(first.get(a)-first.get(b)));}place();}
  // A group's own position is where it draws when collapsed: the top-left of its boxes.
  for(const n of model.nodes)if(hasKids(n.id)){const ks=descendants(n.id).filter(id=>isLeaf.has(id));if(ks.length)positions[n.id]={x:Math.min(...ks.map(k=>positions[k].x)),y:Math.min(...ks.map(k=>positions[k].y))};}}
 // 'Only this flow' is arranged automatically the first time each flow is shown; the full map keeps the model's x and y.
@@ -228,7 +228,8 @@ function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');
   if(isActive)p.style.stroke='var(--accent)';svg.append(p);
   const hit=sv('path',{d:g.d,class:'hit'});hit.addEventListener('click',()=>select('edge',e.id));const t=sv('title');t.textContent=`${e.label} (${e.kind}, ${e.status})`;hit.append(t);svg.append(hit);
   if(e.issues?.length){svg.append(sv('circle',{cx:g.mx,cy:g.my,r:9,class:'issue-dot'}));const x=sv('text',{x:g.mx,y:g.my+4,'text-anchor':'middle',class:'step-num'});x.textContent='!';svg.append(x);}
-  else if(onPath){const nums=stepsByEdge.get(e.id).map(i=>i+1).join(',');const r=Math.max(9,4+nums.length*3.5);svg.append(sv('circle',{cx:g.mx,cy:g.my,r,class:'step-dot'+(isActive?' active':'')}));const x=sv('text',{x:g.mx,y:g.my+3.5,'text-anchor':'middle',class:'step-num'});x.textContent=nums;svg.append(x);}
+  else if(onPath){// An arrow many steps use shows its first and last step, so the dot stays small.
+   const ns=stepsByEdge.get(e.id).map(i=>i+1),nums=ns.length>3?`${ns[0]}…${ns[ns.length-1]}`:ns.join(',');const r=Math.max(9,4+nums.length*3.5);svg.append(sv('circle',{cx:g.mx,cy:g.my,r,class:'step-dot'+(isActive?' active':'')}));const x=sv('text',{x:g.mx,y:g.my+3.5,'text-anchor':'middle',class:'step-num'});x.textContent=nums;svg.append(x);}
   if(isActive&&e.label)labels.push([g,`${e.label} · ${e.kind}`]);}
  for(const [g,txt] of labels){const t=sv('text',{x:g.mx,y:g.my-14,'text-anchor':'middle',class:'wire-label'});t.textContent=txt;svg.append(t);}
  const g=geo.get(active);if(g&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=sv('circle',{r:6,class:'packet'});const a=sv('animateMotion',{dur:'1.1s',path:g.d,fill:'freeze',begin:'indefinite'});c.append(a);svg.append(c);requestAnimationFrame(()=>a.beginElement?.());}}
