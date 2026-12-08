@@ -30,6 +30,7 @@ cp -R /tmp/vados-skills/skills/<skill> ~/.claude/skills/
 ```
 skills/<skill>/                    one skill: SKILL.md plus the scripts and references it uses
 .claude-plugin/marketplace.json    one plugin entry per skill
+.github/                           CI: skills that review pull requests (see .github/README.md)
 ```
 
 ## Rules for every skill here
@@ -37,3 +38,4 @@ skills/<skill>/                    one skill: SKILL.md plus the scripts and refe
 - Works on its own: copied alone into `~/.claude/skills/`, it needs nothing else from this repo. No paths into other skills.
 - Nothing private: no secrets, no company names, data, internal docs or paths to a company's repos and folders. Where a skill needs a place's rules, it says "follow the place's own rules".
 - Adding a skill takes three things in one PR: its folder under `skills/`, its entry in `marketplace.json`, its row in the table above (with what it needs to run).
+- A skill that should also review pull requests adds a fourth, in a later PR: `.github/skill-review/<skill>.md`.

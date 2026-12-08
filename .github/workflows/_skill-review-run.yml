@@ -1,0 +1,208 @@
+name: Skill review (one skill, one PR)
+
+# Reusable workflow, called by skill-review.yml. Two jobs, split on purpose:
+#   run      reads untrusted PR content and holds the API key; token is read-only
+#   publish  holds the write token; never sees PR code, only the files `run` uploaded
+
+on:
+  workflow_call:
+    inputs:
+      skill:
+        description: Folder name under skills/
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+      head_sha:
+        required: true
+        type: string
+      head_repo:
+        description: owner/name of the repository the PR comes from (a fork, or this repo)
+        required: true
+        type: string
+      model:
+        description: Claude model alias or id; empty uses the CLI default
+        required: false
+        type: string
+        default: ''
+      max_turns:
+        required: false
+        type: string
+        default: '60'
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: false
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  run:
+    name: Run ${{ inputs.skill }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      SKILL: ${{ inputs.skill }}
+      PR: ${{ inputs.pr_number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check inputs
+        env:
+          HEAD_SHA: ${{ inputs.head_sha }}
+          MAX_TURNS: ${{ inputs.max_turns }}
+        run: |
+          set -euo pipefail
+          [[ "$SKILL" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::bad skill name"; exit 1; }
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::bad PR number"; exit 1; }
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad sha"; exit 1; }
+          [[ "$MAX_TURNS" =~ ^[0-9]+$ ]] || { echo "::error::bad max_turns"; exit 1; }
+
+      # Trusted side: base branch (or the dispatched ref). Skill, prompts and scripts come from here.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Untrusted side: the PR's head commit, in its own folder, read-only for Claude.
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.head_repo }}
+          ref: ${{ inputs.head_sha }}
+          path: pr-head
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect PR context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+          HEAD_REPO: ${{ inputs.head_repo }}
+        run: |
+          set -euo pipefail
+          test -f "skills/$SKILL/SKILL.md" || { echo "::error::skills/$SKILL/SKILL.md not found on the base branch"; exit 1; }
+          test -f ".github/skill-review/$SKILL.md" || { echo "::error::no reviewer file for $SKILL"; exit 1; }
+          mkdir -p ci-out
+          gh api "repos/$REPO/pulls/$PR" --jq '{number, title, body, author: .user.login, base: .base.ref, head: .head.ref, draft}' > ci-out/pr.json
+          gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | {filename, status, additions, deletions}' | jq -s . > ci-out/pr-files.json
+          gh api -H 'Accept: application/vnd.github.diff' "repos/$REPO/pulls/$PR" > ci-out/pr.diff \
+            || echo "The diff was not available (PR too large). Use pr-files.json and read pr-head/." > ci-out/pr.diff
+          cat > ci-out/context.md <<EOF
+          - Repository: $REPO
+          - Pull request: #$PR
+          - Head commit under review: $HEAD_SHA (from $HEAD_REPO), checked out in pr-head/
+          - Skill to run: $SKILL
+          EOF
+
+      - name: Install the skill from the base branch
+        run: |
+          set -euo pipefail
+          mkdir -p .claude/skills
+          cp -R "skills/$SKILL" ".claude/skills/$SKILL"
+          cat .github/skill-review/_common.md ".github/skill-review/$SKILL.md" > ci-out/prompt.md
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the skill
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          MODEL: ${{ inputs.model }}
+          MAX_TURNS: ${{ inputs.max_turns }}
+          # Keep credentials out of the processes Claude starts (Bash tool).
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
+        run: |
+          set -euo pipefail
+          [ -n "${ANTHROPIC_API_KEY:-}" ] || unset ANTHROPIC_API_KEY
+          [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          if [ -z "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+            echo "::error::Add the repository secret ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN)."
+            exit 1
+          fi
+          args=(-p --output-format stream-json --verbose --max-turns "$MAX_TURNS")
+          [ -z "$MODEL" ] || args+=(--model "$MODEL")
+          # Tools: read anything, write files, run only the skill's own checking scripts.
+          # No WebFetch, WebSearch or free-form Bash.
+          args+=(--allowedTools
+            "Read" "Glob" "Grep" "Write" "Edit" "Skill" "Agent" "Task"
+            "Bash(node *model.mjs*)" "Bash(node *snapshot.mjs*)" "Bash(node *flow-mermaid.mjs*)"
+            "Bash(mkdir:*)" "Bash(ls:*)" "Bash(wc:*)")
+          timeout 25m claude "${args[@]}" < ci-out/prompt.md | tee ci-out/transcript.jsonl > /dev/null
+          rm -f ci-out/prompt.md
+
+      - name: Check the result
+        run: |
+          set -euo pipefail
+          test -s ci-out/pr-comment.md || { echo "::error::The skill did not write ci-out/pr-comment.md"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skill-review-${{ inputs.skill }}-pr${{ inputs.pr_number }}
+          path: ci-out/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish ${{ inputs.skill }}
+    needs: run
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check inputs
+        env:
+          SKILL: ${{ inputs.skill }}
+          PR: ${{ inputs.pr_number }}
+        run: |
+          [[ "$SKILL" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [[ "$PR" =~ ^[0-9]+$ ]]
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: skill-review-${{ inputs.skill }}-pr${{ inputs.pr_number }}
+          path: ci-out
+
+      - name: Post the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKILL: ${{ inputs.skill }}
+          PR: ${{ inputs.pr_number }}
+          SHA: ${{ inputs.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_RESULT: ${{ needs.run.result }}
+        run: |
+          set -euo pipefail
+          short=${SHA:0:7}
+          out=$RUNNER_TEMP/comment.md
+          if [ "$RUN_RESULT" = success ] && [ -s ci-out/pr-comment.md ]; then
+            {
+              echo "### Skill review: \`$SKILL\`"
+              echo
+              cat ci-out/pr-comment.md
+              echo
+              echo "---"
+              echo "<sub>Commit \`$short\` · [run]($RUN_URL) · full model and walkthrough in the run's artifacts (14 days)</sub>"
+            } > "$out"
+          else
+            {
+              echo "### Skill review: \`$SKILL\`"
+              echo
+              echo "The review of \`$short\` did not finish. See the [run]($RUN_URL)."
+            } > "$out"
+          fi
+          .github/scripts/upsert-pr-comment.sh "$PR" "$SKILL" "$out"
