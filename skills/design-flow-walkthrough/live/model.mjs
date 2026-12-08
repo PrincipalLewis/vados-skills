@@ -78,6 +78,7 @@ export function validate(m) {
     stepIds.set(f.id, ids(f.steps, `flow ${f.id} step`, errs));
     for (const s of f.steps) {
       if (!es.has(s.edge) || !text(s.title) || !str(s.text)) errs.push(`flow ${f.id} step ${s.id}: an existing edge, title and text are required`);
+      if (s.change !== undefined && !text(s.change)) errs.push(`flow ${f.id} step ${s.id}: change must be non-empty text`);
       if (s.also !== undefined && (!Array.isArray(s.also) || s.also.some(x => !es.has(x)))) errs.push(`flow ${f.id} step ${s.id}: also must be an array of edge ids`);
     }
   }
