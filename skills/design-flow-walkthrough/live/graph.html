@@ -10,19 +10,23 @@ font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--ink);ba
 :root[data-theme="dark"]{--bg:#0f1719;--panel:#162125;--ink:#e3ece9;--muted:#9fb3b0;--line:#2c3d41;--grid:#24343a;--canvas:#121c1f;--accent:#3fb7a6;--soft:#1d3a36;
 --existing:#8fb0a8;--proposed:#6ea8ec;--changed:#e0a040;--removed:#e07a7a;--uncertain:#e070cc;--issue:#ff6060;--pending:#e070cc;--warn-bg:#3a2a12;--warn-ink:#f3cf9a;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+/* Author display rules (.intro{display:flex}) beat the browser's [hidden]; without this, Got it could not hide the intro. */
+[hidden]{display:none!important}
 .snapshot #feedback-box,.snapshot .alt .btn{display:none}button,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 24px}header small{color:var(--accent);font-weight:700}h1{font-size:24px;letter-spacing:-.02em;margin:4px 0}header p{margin:0;max-width:110ch;color:var(--muted);line-height:1.45}
-.status{font-size:13px;padding:8px 24px;background:var(--soft);border-bottom:1px solid var(--line)}.status.warning{background:var(--warn-bg);color:var(--warn-ink)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px 20px;max-width:1900px;margin:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 20px;display:flex;align-items:baseline;gap:10px;min-width:0}header small{color:var(--accent);font-weight:700;font-size:12px;white-space:nowrap}h1{font-size:17px;letter-spacing:-.01em;margin:0;white-space:nowrap}header p{margin:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.status{font-size:12px;padding:5px 20px;background:var(--soft);border-bottom:1px solid var(--line)}.status.warning{background:var(--warn-bg);color:var(--warn-ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;padding:12px 16px;max-width:1900px;margin:auto}
+.layout.side-off{grid-template-columns:minmax(0,1fr);max-width:none}.layout.side-off .side{display:none}.layout.side-off .viewport{height:calc(100vh - 150px)}
+.mini-step{font-size:13px;color:var(--muted);max-width:60ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-step b{color:var(--ink)}
 .panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.graph-head{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.graph-head h2{margin:0;font-size:16px;margin-right:auto}
-.btn{min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.graph-head{padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.graph-head h2{margin:0;font-size:16px;margin-right:auto}
+.btn{min-height:32px;padding:4px 10px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 10px;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}
 .swatch{width:22px;height:12px;border:2px solid var(--existing);border-radius:3px;display:inline-block}
-.viewport{overflow:auto;border-top:1px solid var(--line);background:var(--canvas);height:calc(100vh - 250px);min-height:420px;position:relative}
+.viewport{overflow:auto;border-top:1px solid var(--line);background:var(--canvas);height:calc(100vh - 190px);min-height:420px;position:relative}
 .viewport{cursor:grab}.viewport.panning{cursor:grabbing;user-select:none}.viewport .node,.viewport .hit{cursor:pointer}
-.sizer{position:relative;overflow:hidden}.zoom{display:inline-flex;gap:4px}.zoom .btn{min-width:38px;padding:7px 9px}#zoom-level{min-width:58px}
+.sizer{position:relative;overflow:hidden}.zoom{display:inline-flex;gap:4px}.zoom .btn{min-width:32px;padding:4px 8px}#zoom-level{min-width:58px}
 .canvas{position:absolute;left:0;top:0;transform-origin:0 0;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px}
 svg.wires{position:absolute;inset:0;overflow:visible}
 .frame{position:absolute;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 35%,transparent)}
@@ -56,7 +60,8 @@ svg.wires{position:absolute;inset:0;overflow:visible}
 .meta{font-size:12px;color:var(--muted)}.tag{display:inline-block;border-radius:4px;padding:2px 6px;background:var(--soft);font-size:12px;margin-right:4px}
 .issue-box{border-left:3px solid var(--issue);padding:4px 8px;margin:6px 0;font-size:13px}
 .alt{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}.alt strong{display:block}.alt p{margin:3px 0;color:var(--muted)}
-.choice.nav{border-color:var(--line)}.choice.nav .opt[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.watch{font-size:13px;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:var(--soft)}.watch.off{background:var(--warn-bg);color:var(--warn-ink)}
+/* A navigation-only choice ('which flow first?') is one row of small pills, not a decision card. */
+.choice.nav{border:0;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px}.choice.nav h3{font-size:12px;color:var(--muted);margin:0 4px 0 0;font-weight:700}.choice.nav .opt{display:inline-block;width:auto;margin:0;padding:3px 10px;border-radius:999px;font-size:12px}.choice.nav .opt span,.choice.nav .meta{display:none}.choice.nav .opt[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.watch{font-size:13px;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:var(--soft)}.watch.off{background:var(--warn-bg);color:var(--warn-ink)}
 .choice{border:1px solid var(--pending);border-radius:10px;padding:10px;margin:8px 0}.choice h3{margin:0 0 6px;font-size:14px}.choice .opt{display:block;width:100%;text-align:left;margin:5px 0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px}.choice .opt[aria-pressed=true]{border-color:var(--pending);background:color-mix(in srgb,var(--pending) 12%,var(--panel))}.choice .opt span{display:block;color:var(--muted);font-size:12px}
 textarea{width:100%;min-height:72px;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:var(--panel)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.notice{min-height:18px;margin-top:6px;font-size:13px;color:var(--muted)}
@@ -64,30 +69,31 @@ textarea{width:100%;min-height:72px;padding:8px;border:1px solid var(--line);bor
 a{color:var(--proposed)}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);padding:10px}.side{max-height:none}.viewport{height:460px}}
 @media(prefers-reduced-motion:reduce){.packet{display:none}}
-.intro{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}.intro p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45;max-width:110ch}
+.intro{display:flex;gap:10px;align-items:center;padding:5px 20px;background:var(--soft);border-bottom:1px solid var(--line);font-size:13px}.intro p{margin:0;color:var(--muted);flex:1;min-width:0}.intro .btn{min-height:26px;padding:2px 9px}
 .terms{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.terms summary{cursor:pointer;font-weight:700;font-size:14px}.terms dt{font-weight:700;font-size:13px;margin-top:8px}.terms dd{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
 .explain{border-left:3px solid var(--accent);background:var(--soft);padding:8px 10px;border-radius:0 8px 8px 0;margin:8px 0;font-size:14px;line-height:1.45}.explain strong{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
-@media(max-width:700px){.intro{flex-direction:column;align-items:flex-start;padding:12px 16px}}
-.image header,.image .status,.image .intro,.image .side,.image .graph-head{display:none}.image .layout{display:block;padding:0;max-width:none}.image .panel{display:inline-block;border:0;border-radius:0}.image .legend{padding-top:10px}.image .frame-head button{display:none}.image .viewport{height:auto;min-height:0;overflow:visible;border-top:0}
+@media(max-width:700px){header{flex-wrap:wrap}header p{white-space:normal}}
+.change{margin:8px 0;padding:8px 10px;border-radius:8px;border-left:4px solid var(--existing);background:var(--soft);font-size:13px;line-height:1.45}.change b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.change.s-proposed{border-left-color:var(--proposed)}.change.s-changed{border-left-color:var(--changed)}.change.s-removed{border-left-color:var(--removed)}.change.s-uncertain{border-left-color:var(--uncertain)}
+.image header,.image .status,.image .intro,.image .change,.image .side,.image .graph-head{display:none}.image .layout{display:block;padding:0;max-width:none}.image .panel{display:inline-block;border:0;border-radius:0}.image .legend{padding-top:10px}.image .frame-head button{display:none}.image .viewport{height:auto;min-height:0;overflow:visible;border-top:0}
 </style></head><body>
 <header><small id="header-kind">Design walkthrough</small><h1 id="title">Loading…</h1><p id="subtitle"></p></header>
 <div id="status" class="status" role="status" aria-live="polite">Connecting to the local review session…</div>
-<div id="intro" class="intro" hidden><div><strong id="intro-title"></strong><p id="intro-text"></p></div><button class="btn" id="intro-close" type="button">Got it</button></div>
+<div id="intro" class="intro" hidden><strong id="intro-title"></strong><p id="intro-text"></p><button class="btn" id="intro-close" type="button" aria-label="Hide this tip">Got it ✕</button></div>
 <div class="layout">
 <section class="panel" aria-label="Architecture graph">
- <div class="graph-head"><h2>Architecture and flow</h2>
+ <div class="graph-head"><h2>Architecture and flow</h2><span class="mini-step" id="mini-step" hidden></span>
   <button class="btn" id="prev" type="button">◀ Prev</button><button class="btn primary" id="play" type="button">▶ Play</button><button class="btn" id="next" type="button">Next ▶</button>
-  <button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button">Reset layout</button><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button>
-  <span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span></div>
+  <button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button" title="Lay the boxes out again: flow order left to right, each group in its own band">Arrange</button><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button>
+  <span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span><button class="btn" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" title="Hide or show the side panel ([)">Hide panel ▸</button></div>
  <div class="legend" id="legend"></div>
  <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable architecture canvas. Drag empty space to pan; Ctrl or Command plus scroll to zoom."><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="svg" aria-hidden="true"></svg><div id="frames"></div><div id="nodes"></div></div></div></div>
 </section>
-<aside class="panel side">
+<aside class="panel side" id="side">
  <div id="choices"></div>
  <details id="terms-box" class="terms" hidden><summary>Terms used here</summary><dl id="terms"></dl></details>
  <h2>Flow</h2><label class="label" for="flow">Scenario</label><select class="select" id="flow"></select><p class="meta" id="flow-description"></p>
+ <div class="meta" id="step-count"></div><h3 id="step-title" style="margin:4px 0;font-size:16px"></h3><p class="step-text" id="step-text"></p><div class="change" id="step-change" hidden></div>
  <ol class="steps" id="steps"></ol>
- <div class="meta" id="step-count"></div><h3 id="step-title" style="margin:4px 0;font-size:16px"></h3><p class="step-text" id="step-text"></p>
  <section id="inspector" aria-label="Selected element"></section>
  <section aria-label="Feedback" id="feedback-box"><h2>Tell Claude</h2><p class="watch" id="watch" role="status" hidden></p>
   <label class="label" for="note" id="note-label">About the selected element</label><textarea id="note" placeholder="Ask a question, or say what should change"></textarea>
@@ -101,7 +107,7 @@ const SNAP=window.__SNAPSHOT__,token=new URLSearchParams(location.search).get('t
 // '#flow=<id>' opens that flow in 'only this flow' view; '&image=1' draws just its diagram, with no current step, for flow-images.mjs.
 const hashFlow=()=>new URLSearchParams(location.hash.slice(1)).get('flow'),IMAGE=new URLSearchParams(location.hash.slice(1)).get('image')==='1';
 if(IMAGE){document.documentElement.dataset.theme='light';document.body.classList.add('image');}
-let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';}catch{}
+let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},mapPos={},flowPos={},sideOpen=true,expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';sideOpen=localStorage.getItem('dfw-side')!=='0';}catch{}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const sv=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
 const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow().steps[index];
@@ -140,7 +146,49 @@ function focusStep(){const e=edgeById(step().edge);if(!e)return;const v=$('viewp
  const axis=(lo,hi,srcLo,srcHi,size)=>hi-lo<=size?(lo+hi-size)/2:Math.min(srcLo-m,Math.max(srcHi+m-size,(lo+hi-size)/2));
  v.scrollTo({left:Math.max(0,axis(x1,x2,a.x,a.x+a.w,v.clientWidth)),top:Math.max(0,axis(y1,y2,a.y,a.y+a.h,v.clientHeight)),
   behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function render(){if(!model)return;inFlow=flowNodes();
+
+// Arrange: columns follow the order the arrows are first used, so a flow reads left to right.
+// Every distinct group chain (top group, then subgroup) gets its own horizontal band, so group
+// frames never overlap; inside a band, boxes are ordered next to the boxes they connect to.
+const COLW=W+110,ROWH=H+44,GAP=36;
+function flowEdgeIds(f){return f.steps.flatMap(stepEdges);}
+function arrange(edgeIds){
+ const leaves=model.nodes.filter(n=>visible(n.id)&&!isFrame(n.id)&&shown(n.id)).map(n=>n.id),isLeaf=new Set(leaves);if(!leaves.length)return;
+ const unit=id=>{const r=rep(id);return isLeaf.has(r)?r:null;},col=new Map(),first=new Map(),nbr=new Map(leaves.map(id=>[id,[]]));let seq=0;
+ for(const eid of edgeIds){const e=edgeById(eid);if(!e)continue;const a=unit(e.from),b=unit(e.to);
+  for(const x of [a,b])if(x&&!first.has(x))first.set(x,seq++);
+  if(a&&b&&a!==b){if(!col.has(a)&&col.has(b))col.set(a,Math.max(0,col.get(b)-1));if(!col.has(a))col.set(a,0);if(!col.has(b))col.set(b,col.get(a)+1);nbr.get(a).push(b);nbr.get(b).push(a);}
+  else for(const x of [a,b])if(x&&!col.has(x))col.set(x,0);}
+ for(const id of leaves){if(!col.has(id))col.set(id,0);if(!first.has(id))first.set(id,seq++);}
+ const key=id=>ancestors(id).reverse().join('/'),top=k=>k.split('/')[0],bands=new Map(),chainOf=new Map(),add=(k,id,ch)=>{if(!bands.has(k)){bands.set(k,[]);chainOf.set(k,ch);}bands.get(k).push(id);};
+ for(const id of leaves){const k=key(id);if(k)add(k,id,k.split('/'));}
+ const span=new Map();for(const [k,ids] of bands)for(const id of ids){const t=top(k),c=col.get(id),r=span.get(t)||[c,c];span.set(t,[Math.min(r[0],c),Math.max(r[1],c)]);}
+ // A box outside every group goes with the nearest group it connects to: in that group's own rows when its column is
+ // free of the group's frame, else in a row of its own just below the group. Only boxes linked to no group share the top rows.
+ for(const id of leaves){if(key(id))continue;const seen=new Set([id]);let q=[id],t=null;
+  while(q.length&&!t){const nq=[];for(const x of q)for(const o of nbr.get(x)){if(seen.has(o))continue;seen.add(o);if(key(o)){t=t||top(key(o));}else nq.push(o);}q=nq;}
+  if(!t){add('',id,[]);continue;}const [lo,hi]=span.get(t),c=col.get(id);
+  if(c<lo||c>hi){const k=[...bands.keys()].filter(b=>b&&top(b)===t).sort()[0];bands.get(k).push(id);}else add(t+'/￿',id,[]);}
+ const topFirst=new Map();for(const [k,ids] of bands){const t=top(k),m=Math.min(...ids.map(i=>first.get(i)));topFirst.set(t,Math.min(topFirst.get(t)??Infinity,m));}
+ // Bands of one top group stay together (sorted by path, so a group's own boxes sit above its subgroups); top groups in order of first use.
+ const order=[...bands.keys()].sort((x,y)=>(topFirst.get(top(x))-topFirst.get(top(y)))||(x<y?-1:x>y?1:0));
+ const depthMax=Math.max(0,...leaves.map(id=>ancestors(id).length)),x0=24+depthMax*PAD;
+ const cells=new Map();for(const k of order){const byCol=new Map();for(const id of bands.get(k).sort((a,b)=>first.get(a)-first.get(b))){const c=col.get(id);if(!byCol.has(c))byCol.set(c,[]);byCol.get(c).push(id);}cells.set(k,byCol);}
+ const place=()=>{let y=8,prev=[];
+  for(const k of order){const ch=chainOf.get(k);let same=0;while(same<ch.length&&same<prev.length&&ch[same]===prev[same])same++;
+   y+=(prev.length-same)*PAD+(ch.length-same)*(HEAD+PAD)+(prev.length||ch.length?GAP:GAP/2);
+   let rows=1;for(const [c,ids] of cells.get(k)){ids.forEach((id,i)=>{positions[id]={x:x0+c*COLW,y:y+i*ROWH};});rows=Math.max(rows,ids.length);}
+   y+=rows*ROWH-(ROWH-H);prev=ch;}};
+ place();
+ const mid=id=>{const ys=nbr.get(id).map(o=>positions[o].y);return ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:positions[id].y;};
+ for(let pass=0;pass<3;pass++){for(const byCol of cells.values())for(const ids of byCol.values()){const m=new Map(ids.map(id=>[id,mid(id)]));ids.sort((a,b)=>m.get(a)-m.get(b));}place();}
+ // A group's own position is where it draws when collapsed: the top-left of its boxes.
+ for(const n of model.nodes)if(hasKids(n.id)){const ks=descendants(n.id).filter(id=>isLeaf.has(id));if(ks.length)positions[n.id]={x:Math.min(...ks.map(k=>positions[k].x)),y:Math.min(...ks.map(k=>positions[k].y))};}}
+// 'Only this flow' is arranged automatically the first time each flow is shown; the full map keeps the model's x and y.
+function usePositions(){if(!onlyFlow){positions=mapPos;return;}
+ if(!flowPos[flowId]){for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;positions=Object.assign({},mapPos);for(const k in positions)positions[k]=Object.assign({},positions[k]);flowPos[flowId]=positions;inFlow=flowNodes();arrange(flowEdgeIds(flow()));}
+ positions=flowPos[flowId];}
+function render(){if(!model)return;usePositions();inFlow=flowNodes();
  $('only').setAttribute('aria-pressed',String(onlyFlow));$('only').textContent=onlyFlow?'Show full map':'Only this flow';
  const frames=$('frames'),nodes=$('nodes');frames.replaceChildren();nodes.replaceChildren();
  let maxX=880,maxY=620,minX=Infinity,minY=Infinity;
@@ -228,6 +276,9 @@ function renderSide(){const f=flow(),s=step();
  $('flow-description').textContent=f.description;
  $('steps').replaceChildren(...f.steps.map((x,i)=>{const li=el('li'),b=el('button');b.type='button';if(i===index)b.setAttribute('aria-current','step');b.append(el('span',String(i+1)),el('span',x.title));b.onclick=()=>go(i);li.append(b);return li;}));
  $('step-count').textContent=`Step ${index+1} of ${f.steps.length}`;$('step-title').textContent=s.title;$('step-text').textContent=s.text;
+ // What this step changes compared with today. A step's own 'change' text wins; otherwise the arrow's status says it, and an unchanged arrow shows nothing.
+ {const e=edgeById(s.edge),c=$('step-change'),W2={proposed:'New: not in the code yet.',changed:'Changed from today.',removed:'Removed.',uncertain:'Not confirmed in the code.'},t=s.change||W2[e.status];c.hidden=!t;c.className='change s-'+e.status;if(t)c.replaceChildren(el('b','What changes'),el('div',t));}
+ {const m=$('mini-step');m.hidden=sideOpen;m.replaceChildren(el('b',`${index+1}/${f.steps.length} ${s.title}`),document.createTextNode(s.change?' — '+s.change:s.text?' — '+s.text:''));m.title=m.textContent;}
  $('prev').disabled=index===0;$('next').disabled=index===f.steps.length-1;
  renderChoices();renderInspector();
  const ds=model.decisions||[];$('decisions-box').hidden=!ds.length;$('decisions').replaceChildren(...ds.map(d=>{const li=el('li');li.append(el('strong',d.summary));if(d.rationale)li.append(el('div',d.rationale,'meta'));return li;}));}
@@ -278,7 +329,12 @@ $('flow').onchange=e=>{stop();flowId=e.target.value;history.replaceState(null,''
 addEventListener('hashchange',()=>{const id=hashFlow();if(model&&id!==flowId&&model.flows.some(f=>f.id===id)){stop();flowId=id;onlyFlow=true;go(0);}});
 $('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;render();};
 $('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
-$('reset').onclick=()=>{for(const n of model.nodes){positions[n.id]={x:n.x,y:n.y};if(hasKids(n.id))expanded[n.id]=!n.collapsed;}render();};
+$('reset').onclick=()=>{if(onlyFlow){delete flowPos[flowId];render();return;}usePositions();inFlow=flowNodes();arrange(model.flows.flatMap(flowEdgeIds).concat(model.edges.map(e=>e.id)));render();};
+// Side panel: hide it to give the diagram the full width; the current step stays readable in the diagram header.
+function applySide(){$('side').parentElement.classList.toggle('side-off',!sideOpen);const b=$('side-toggle');b.textContent=sideOpen?'Hide panel ▸':'◂ Show panel';b.setAttribute('aria-expanded',String(sideOpen));try{localStorage.setItem('dfw-side',sideOpen?'1':'0');}catch{}if(model)render();}
+$('side-toggle').onclick=()=>{sideOpen=!sideOpen;applySide();};
+addEventListener('keydown',ev=>{if(ev.key==='['&&!ev.target.closest('textarea,input,select')){sideOpen=!sideOpen;applySide();}});
+applySide();
 
 const INTRO={
  design:['Claude drafted this design for you to review.','Step through a flow on the right, or press Play. Click any box or arrow to see what it is. Explain this, Ask, This is wrong and Use this instead reach Claude, who updates the graph here. Browsing, dragging and collapsing change nothing.'],
@@ -290,17 +346,19 @@ function renderIntro(){const [t,x]=INTRO[SNAP?'snapshot':model.mode||'design'];$
  $('header-kind').textContent=model.mode==='explain'?'Code walkthrough':'Design walkthrough';
  const terms=model.terms||[];$('terms-box').hidden=!terms.length;$('terms').replaceChildren(...terms.flatMap(t=>[el('dt',t.term),el('dd',t.meaning)]));}
 $('intro-close').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem(introKey(),'1');}catch{}};
-function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=model&&step()?.edge,before=new Set(pending.map(p=>p.id));model=next;version=hash;pending=pend||[];
+function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=model&&step()?.edge,before=new Set(pending.map(p=>p.id)),oldVersion=version;model=next;version=hash;pending=pend||[];
  const handled=[...before].filter(id=>model.acknowledgedFeedback.includes(id)).length;if(handled)$('feedback-status').textContent=`Claude handled ${handled} item(s) in revision ${model.revision}.`;
  if(sel?.type==='edge'&&sel.id===oldEdge)sel=null;
- for(const n of model.nodes){if(!positions[n.id])positions[n.id]={x:n.x,y:n.y};if(expanded[n.id]===undefined)expanded[n.id]=!n.collapsed;}
+ for(const n of model.nodes){if(!mapPos[n.id])mapPos[n.id]={x:n.x,y:n.y};if(expanded[n.id]===undefined)expanded[n.id]=!n.collapsed;}
+ // A new revision can add boxes or arrows to any flow, so each flow is arranged again.
+ if(hash!==oldVersion||first)flowPos={};
  if(first&&model.flows.some(f=>f.id===hashFlow())){flowId=hashFlow();onlyFlow=true;}
  // '#image=1' with no flow is the whole map, every group open and no step numbers: the system context picture.
  else if(first&&IMAGE){onlyFlow=false;for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;}
  if(!model.flows.some(f=>f.id===flowId))flowId=model.flows[0].id;index=Math.max(0,flow().steps.findIndex(s=>s.id===oldStep));
  if(IMAGE&&onlyFlow)for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;
  if(sel&&!(sel.type==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;
- $('title').textContent=model.title;document.title=model.title;$('subtitle').textContent=model.subtitle;
+ $('title').textContent=model.title;document.title=model.title;$('subtitle').textContent=model.subtitle;$('subtitle').title=model.subtitle;
  renderIntro();if(first)legend();reveal();render();
  // The picture is as wide as the diagram; the legend wraps to fit it.
  if(IMAGE){const p=document.querySelector('.panel');p.style.width=Math.ceil(canvasW)+'px';const r=p.getBoundingClientRect();document.body.dataset.size=`${Math.ceil(r.width)}x${Math.ceil(r.height)}`;}

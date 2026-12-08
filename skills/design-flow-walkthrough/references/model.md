@@ -35,7 +35,7 @@
 - `level`: `actor | domain | service | api | component | datastore | queue | external | outcome`. Pick per part of the flow: a domain where the detail doesn't matter, an endpoint where it does.
 - `parent`: the containing node's id. An expanded parent draws as a frame around its children; a collapsed one draws as a single node at its own `x`,`y` with edges rerouted to it. `collapsed: true` starts it closed. The page always opens groups that hide the current step.
 - `status`: `existing` (cite `source`), `proposed`, `changed`, `removed`, `uncertain` (Claude isn't sure — a hot spot).
-- `x`,`y`: top-left in px, tiles are 170×70. Space columns ~300 px, rows ~170 px. Leave 46 px above the top child of a group for its header. The canvas grows to fit.
+- `x`,`y`: top-left in px, tiles are 170×70, used by the full map ("Show full map"). Space columns ~300 px, rows ~170 px. Leave 46 px above the top child of a group for its header. The canvas grows to fit. A single flow's view, and its picture from `flow-images.mjs`, ignore `x`,`y`: the page arranges it, columns in the order the flow uses its arrows and each group in its own band. "Arrange" applies the same layout to the full map for the session.
 - `source`: https link pinned to a commit (`/blob/<sha>/path#L10-L20`).
 
 ## edges
@@ -52,7 +52,9 @@
 
 ## flows
 
-`id`, `title`, `description`, `steps: [{id, edge, also?, title, text}]`. One flow per scenario a person would recognise: main path, then the failure paths that change what they see. Something that happens only sometimes is its own flow or one sentence in a step, not a step of the main path. The page opens on the first flow, so order `flows` the way to read them. A flow of more than ~12 steps usually has steps that `also` can absorb. The page shows only the boxes and arrows the selected flow's steps touch, `also` included ("Show full map" shows everything), so a flow must reach every arrow its scenario needs. Keep a step's `id` stable across revisions — the page uses it to keep the user on the same step after a refresh. 
+`id`, `title`, `description`, `steps: [{id, edge, also?, title, text, change?}]`. One flow per scenario a person would recognise: main path, then the failure paths that change what they see. Something that happens only sometimes is its own flow or one sentence in a step, not a step of the main path. The page opens on the first flow, so order `flows` the way to read them. A flow of more than ~12 steps usually has steps that `also` can absorb. The page shows only the boxes and arrows the selected flow's steps touch, `also` included ("Show full map" shows everything), so a flow must reach every arrow its scenario needs. Keep a step's `id` stable across revisions — the page uses it to keep the user on the same step after a refresh. 
+
+`change` (optional): one sentence on what this step changes compared with today, shown as "What changes" under the step text ("New: today Sharing writes Gitea itself"). Without it the page says what the arrow's status implies, and nothing for an unchanged arrow. In a today flow, use it to say what the plan changes ("In the plan: …").
 
 ## choices
 
