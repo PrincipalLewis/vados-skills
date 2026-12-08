@@ -244,10 +244,13 @@ function dragNode(b,id){let d=null;
  b.addEventListener('pointerup',()=>{if(!d)return;const moved=d.moved;d=null;if(moved)render();else select('node',id);});
  b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
 function descendants(id){return children(id).flatMap(c=>[c.id,...descendants(c.id)]);}
-function dragGroup(head,id){let d=null;
- head.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.tagName==='BUTTON')return;d={sx:ev.clientX,sy:ev.clientY,start:Object.fromEntries([id,...descendants(id)].map(k=>[k,{...positions[k]}])),moved:false};head.setPointerCapture(ev.pointerId);});
- head.addEventListener('pointermove',ev=>{if(!d)return;const dx=(ev.clientX-d.sx)/zoom,dy=(ev.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){for(const k in d.start)positions[k]={x:Math.max(0,d.start[k].x+dx),y:Math.max(0,d.start[k].y+dy)};render();}});
- head.addEventListener('pointerup',()=>{d=null;});}
+// render() replaces the header mid-drag, so the drag listens on window rather than on the header.
+function dragGroup(head,id){
+ head.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.tagName==='BUTTON')return;ev.preventDefault();
+  const d={sx:ev.clientX,sy:ev.clientY,start:Object.fromEntries([id,...descendants(id)].map(k=>[k,{...positions[k]}])),moved:false};
+  const move=e=>{const dx=(e.clientX-d.sx)/zoom,dy=(e.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){for(const k in d.start)positions[k]={x:Math.max(0,d.start[k].x+dx),y:Math.max(0,d.start[k].y+dy)};render();}};
+  const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);};
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);});}
 let raf=0;function liveRedraw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;wires();});}
 
 // Zoom scales the canvas with a CSS transform; the sizer gives the scroll area the scaled size.
