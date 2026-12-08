@@ -17,7 +17,10 @@ font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--ink);ba
 header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 20px;display:flex;align-items:baseline;gap:10px;min-width:0}header small{color:var(--accent);font-weight:700;font-size:12px;white-space:nowrap}h1{font-size:17px;letter-spacing:-.01em;margin:0;white-space:nowrap}header p{margin:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .status{font-size:12px;padding:5px 20px;background:var(--soft);border-bottom:1px solid var(--line)}.status.warning{background:var(--warn-bg);color:var(--warn-ink)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;padding:12px 16px;max-width:1900px;margin:auto}
-.layout.side-off{grid-template-columns:minmax(0,1fr);max-width:none}.layout.side-off .side{display:none}.layout.side-off .viewport{height:calc(100vh - 150px)}
+.layout.side-off{grid-template-columns:minmax(0,1fr);max-width:none;padding-right:44px}.layout.side-off .side{display:none}.layout.side-off .viewport{height:calc(100vh - 150px)}
+/* The panel's own corner hides it; when hidden, a tab on the right edge brings it back, where the panel was. */
+.side-hide{float:right;position:sticky;top:0;z-index:2;margin:-6px -6px 4px 8px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;color:var(--muted)}.side-hide:hover{color:var(--ink)}
+.side-show{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:5;writing-mode:vertical-rl;padding:12px 6px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--panel);font-weight:700;font-size:13px;box-shadow:0 2px 8px #0000001a}.image .side-show{display:none!important}
 .mini-step{font-size:13px;color:var(--muted);max-width:60ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-step b{color:var(--ink)}
 .panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .graph-head{padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.graph-head h2{margin:0;font-size:16px;margin-right:auto}
@@ -79,16 +82,17 @@ a{color:var(--proposed)}
 <header><small id="header-kind">Design walkthrough</small><h1 id="title">Loading…</h1><p id="subtitle"></p></header>
 <div id="status" class="status" role="status" aria-live="polite">Connecting to the local review session…</div>
 <div id="intro" class="intro" hidden><strong id="intro-title"></strong><p id="intro-text"></p><button class="btn" id="intro-close" type="button" aria-label="Hide this tip">Got it ✕</button></div>
+<button class="side-show" id="side-show" type="button" aria-controls="side" title="Show panel ([)" hidden>◂ Panel</button>
 <div class="layout">
 <section class="panel" aria-label="Architecture graph">
  <div class="graph-head"><h2>Architecture and flow</h2><span class="mini-step" id="mini-step" hidden></span>
   <button class="btn" id="prev" type="button">◀ Prev</button><button class="btn primary" id="play" type="button">▶ Play</button><button class="btn" id="next" type="button">Next ▶</button>
   <button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button" title="Lay the boxes out again: flow order left to right, each group in its own band">Arrange</button><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button>
-  <span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span><button class="btn" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" title="Hide or show the side panel ([)">Hide panel ▸</button></div>
+  <span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span></div>
  <div class="legend" id="legend"></div>
  <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable architecture canvas. Drag empty space to pan; Ctrl or Command plus scroll to zoom."><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="svg" aria-hidden="true"></svg><div id="frames"></div><div id="nodes"></div></div></div></div>
 </section>
-<aside class="panel side" id="side">
+<aside class="panel side" id="side"><button class="side-hide" id="side-hide" type="button" aria-controls="side" aria-label="Hide panel" title="Hide panel ([)">Hide ▸</button>
  <div id="choices"></div>
  <details id="terms-box" class="terms" hidden><summary>Terms used here</summary><dl id="terms"></dl></details>
  <h2>Flow</h2><label class="label" for="flow">Scenario</label><select class="select" id="flow"></select><p class="meta" id="flow-description"></p>
@@ -332,8 +336,8 @@ $('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.
 $('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
 $('reset').onclick=()=>{if(onlyFlow){delete flowPos[flowId];render();return;}usePositions();inFlow=flowNodes();arrange(model.flows.flatMap(flowEdgeIds).concat(model.edges.map(e=>e.id)));render();};
 // Side panel: hide it to give the diagram the full width; the current step stays readable in the diagram header.
-function applySide(){$('side').parentElement.classList.toggle('side-off',!sideOpen);const b=$('side-toggle');b.textContent=sideOpen?'Hide panel ▸':'◂ Show panel';b.setAttribute('aria-expanded',String(sideOpen));try{localStorage.setItem('dfw-side',sideOpen?'1':'0');}catch{}if(model)render();}
-$('side-toggle').onclick=()=>{sideOpen=!sideOpen;applySide();};
+function applySide(){$('side').parentElement.classList.toggle('side-off',!sideOpen);$('side-show').hidden=sideOpen;$('side-hide').setAttribute('aria-expanded',String(sideOpen));$('side-show').setAttribute('aria-expanded',String(sideOpen));try{localStorage.setItem('dfw-side',sideOpen?'1':'0');}catch{}if(model)render();}
+$('side-hide').onclick=()=>{sideOpen=false;applySide();$('side-show').focus();};$('side-show').onclick=()=>{sideOpen=true;applySide();$('side-hide').focus();};
 addEventListener('keydown',ev=>{if(ev.key==='['&&!ev.target.closest('textarea,input,select')){sideOpen=!sideOpen;applySide();}});
 applySide();
 
