@@ -23,8 +23,8 @@ header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 2
 .side-show{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:5;writing-mode:vertical-rl;padding:12px 6px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--panel);font-weight:700;font-size:13px;box-shadow:0 2px 8px #0000001a}.image .side-show{display:none!important}
 .mini-step{font-size:13px;color:var(--muted);max-width:60ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-step b{color:var(--ink)}
 .panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.graph-head{padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.graph-head h2{margin:0;font-size:16px;margin-right:auto}
-.btn{min-height:32px;padding:4px 10px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.graph-head{padding:8px 12px;display:flex;flex-direction:column;gap:6px}.head-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head-row.controls{gap:6px 14px}.spacer{flex:1}.group{display:inline-flex;gap:4px}.seg-label{font-size:13px;color:var(--muted);margin-right:-8px}.mini-step{flex:1 1 auto;max-width:none}.mini-step:not([hidden])+.spacer{display:none}#play{min-width:6.5em}#zoom-level{min-width:4.5em}#only{min-width:8.5em}#expand{min-width:7.5em}.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px;min-width:5.5em}.seg .btn:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg .btn:last-child{border-radius:0 8px 8px 0}.seg .btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent);color:var(--ink);position:relative;z-index:1}.graph-head h2{margin:0;font-size:16px}
+.btn{min-height:32px;padding:4px 10px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.3;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 10px;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}
 .swatch{width:22px;height:12px;border:2px solid var(--existing);border-radius:3px;display:inline-block}
 .viewport{overflow:auto;border-top:1px solid var(--line);background:var(--canvas);height:calc(100vh - 190px);min-height:420px;position:relative}
@@ -85,10 +85,11 @@ a{color:var(--proposed)}
 <button class="side-show" id="side-show" type="button" aria-controls="side" title="Show panel ([)" hidden>◂ Panel</button>
 <div class="layout">
 <section class="panel" aria-label="Architecture graph">
- <div class="graph-head"><h2>Architecture and flow</h2><span class="mini-step" id="mini-step" hidden></span>
-  <button class="btn" id="prev" type="button">◀ Prev</button><button class="btn primary" id="play" type="button">▶ Play</button><button class="btn" id="next" type="button">Next ▶</button>
-  <button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button" title="Lay the boxes out again: flow order left to right, each group in its own band">Arrange</button><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button>
-  <span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span></div>
+ <div class="graph-head">
+  <div class="head-row"><h2>Architecture and flow</h2><span class="mini-step" id="mini-step" hidden></span><span class="spacer"></span>
+   <span class="group" role="group" aria-label="Step through the flow"><button class="btn" id="prev" type="button">◀ Prev</button><button class="btn primary" id="play" type="button">▶ Play</button><button class="btn" id="next" type="button">Next ▶</button></span></div>
+  <div class="head-row controls"><span class="seg-label" id="seg-label">Show:</span><span class="seg" role="group" aria-labelledby="seg-label"><button class="btn" id="v-today" type="button" title="Only what exists today; runs the today version of a paired flow">Today</button><button class="btn" id="v-planned" type="button" title="Only the plan: hides what goes away; runs the planned version of a paired flow">Planned</button><button class="btn" id="v-compare" type="button" title="Both on one diagram: going away in red, new in blue">Compare</button></span><span class="spacer"></span>
+   <span class="group" role="group" aria-label="View"><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button><button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button" title="Lay the boxes out again: flow order left to right, each group in its own band">Arrange</button></span><span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span></div></div>
  <div class="legend" id="legend"></div>
  <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable architecture canvas. Drag empty space to pan; Ctrl or Command plus scroll to zoom."><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="svg" aria-hidden="true"></svg><div id="frames"></div><div id="nodes"></div></div></div></div>
 </section>
@@ -118,6 +119,18 @@ const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow
 const nodeById=id=>model.nodes.find(n=>n.id===id), edgeById=id=>model.edges.find(e=>e.id===id);
 // A step's main arrow plus any 'also' arrows it lights up with it.
 const stepEdges=s=>[s.edge,...(s.also||[])];
+// Version switch. 'today' hides what is not built yet, 'planned' hides what goes away, 'compare' shows both.
+let view='compare';try{view=localStorage.getItem('dfw-view')||'compare';}catch{}
+const HIDE={today:['proposed','uncertain'],planned:['removed'],compare:[]};
+const hideStatus=st=>(HIDE[view]||[]).includes(st);
+// The today flow names its planned version in 'pair'. In 'compare' the pair's arrows draw on the same diagram, unnumbered.
+const pairOf=f=>f.pair?model.flows.find(x=>x.id===f.pair):model.flows.find(x=>x.pair===f.id);
+const todayOf=f=>f.pair?f:(model.flows.find(x=>x.pair===f.id)||f),plannedOf=f=>f.pair?(pairOf(f)||f):f;
+// Only 'compare' draws the other version: in Today or Planned its unchanged arrows would float, cut off from the hidden ones.
+function pairEdgeIds(){const p=pairOf(flow());if(!p||view!=='compare')return[];const own=new Set(flowEdgeIds(flow()));return flowEdgeIds(p).filter(id=>!own.has(id));}
+// The switch never hides what the current flow's own steps use, or its steps would point at nothing.
+function hidden(e){return hideStatus(e.status)&&!flowEdgeIds(flow()).includes(e.id);}
+function posKey(){const p=pairOf(flow());return p?[flowId,p.id].sort().join('|'):flowId;}
 const children=id=>model.nodes.filter(n=>n.parent===id), hasKids=id=>model.nodes.some(n=>n.parent===id);
 function ancestors(id){const out=[];let p=nodeById(id)?.parent;while(p){out.push(p);p=nodeById(p)?.parent;}return out;}
 function visible(id){return ancestors(id).every(a=>expanded[a]);}
@@ -125,18 +138,24 @@ function visible(id){return ancestors(id).every(a=>expanded[a]);}
 function rep(id){const a=ancestors(id).reverse().find(x=>!expanded[x]);return a||id;}
 const isFrame=id=>hasKids(id)&&expanded[id]&&visible(id);
 // 'Only this flow' hides every box and arrow the selected flow does not touch; groups shrink to what is left.
-function flowNodes(){const s=new Set();for(const st of flow().steps)for(const eid of stepEdges(st)){const e=edgeById(eid);if(!e)continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
-const shown=id=>onlyFlow?inFlow.has(id):!(IMAGE&&nodeById(id)?.status==='removed');
+function flowNodes(){const s=new Set(),own=new Set();for(const eid of flowEdgeIds(flow())){const e=edgeById(eid);if(e)own.add(e.from).add(e.to);}
+ const off=id=>!own.has(id)&&hideStatus(nodeById(id)?.status);
+ for(const eid of flowEdgeIds(flow()).concat(pairEdgeIds())){const e=edgeById(eid);if(!e||hidden(e)||off(e.from)||off(e.to))continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
+const shown=id=>onlyFlow?inFlow.has(id):!((IMAGE&&nodeById(id)?.status==='removed')||hideStatus(nodeById(id)?.status));
 function rectOf(id){if(isFrame(id)){const kids=children(id).filter(c=>shown(c.id)),rs=(kids.length?kids:children(id)).map(c=>rectOf(c.id));const x=Math.min(...rs.map(r=>r.x))-PAD,y=Math.min(...rs.map(r=>r.y))-PAD-HEAD,x2=Math.max(...rs.map(r=>r.x+r.w))+PAD,y2=Math.max(...rs.map(r=>r.y+r.h))+PAD;return{x,y,w:x2-x,h:y2-y};}const p=positions[id];return{x:p.x,y:p.y,w:W,h:H};}
 function pendingFor(type,id){return pending.filter(p=>p.targetType===type&&p.targetId===id);}
 function setStatus(msg,warn){$('status').textContent=msg;$('status').className='status'+(warn?' warning':'');}
 
+// The legend lists only what is on screen, so a hidden status (Today, Planned) drops out of it.
 function legend(){const L=$('legend');L.replaceChildren();
+ const sts=new Set([...document.querySelectorAll('.node')].map(n=>n.dataset.status)),wcls=[...document.querySelectorAll('path.wire')].map(w=>w.getAttribute('class'));
+ for(const c of wcls){const m=/ s-(\w+)/.exec(c);if(m)sts.add(m[1]);}
+ const kinds=new Set(wcls.map(c=>/k-db/.test(c)?'db':/k-event/.test(c)?'event':'call'));
  const add=(make,label)=>{const s=el('span');s.append(make(),document.createTextNode(label));L.append(s);};
- const explainMode=model?.mode==='explain';for(const [st,style,words] of [['existing','solid',explainMode?'existing: in the code before this change':'existing: in the code today'],['proposed','dashed',explainMode?'proposed: added by this change':'proposed: new, not in the code yet'],['changed','solid','changed: exists, being modified'],['uncertain','dotted','uncertain: Claude could not confirm it'],['removed','solid','removed: going away']])add(()=>{const b=el('i','', 'swatch');b.style.borderColor=`var(--${st})`;b.style.borderStyle=style;return b;},words);
- for(const [k,d] of [['call / grpc / http',''],['db','2 5'],['event','10 6']])add(()=>{const s=sv('svg',{width:28,height:10});s.append(sv('line',{x1:1,y1:5,x2:27,y2:5,stroke:'currentColor','stroke-width':2,'stroke-dasharray':d}));return s;},k);
- add(()=>{const b=el('i','!');b.style.cssText='background:var(--issue);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-style:normal;font-weight:800;font-size:11px';return b;},'rule issue');
- if(!IMAGE)add(()=>{const b=el('i','','swatch');b.style.boxShadow='0 0 0 2px var(--panel),0 0 0 4px var(--pending)';return b;},'waiting for Claude');}
+ const explainMode=model?.mode==='explain';for(const [st,style,words] of [['existing','solid',explainMode?'existing: in the code before this change':'existing: in the code today'],['proposed','dashed',explainMode?'proposed: added by this change':'proposed: new, not in the code yet'],['changed','solid','changed: exists, being modified'],['uncertain','dotted','uncertain: Claude could not confirm it'],['removed','solid','removed: going away']])if(sts.has(st))add(()=>{const b=el('i','', 'swatch');b.style.borderColor=`var(--${st})`;b.style.borderStyle=style;return b;},words);
+ for(const [k,d,kind] of [['call / grpc / http','','call'],['db','2 5','db'],['event','10 6','event']])if(kinds.has(kind))add(()=>{const s=sv('svg',{width:28,height:10});s.append(sv('line',{x1:1,y1:5,x2:27,y2:5,stroke:'currentColor','stroke-width':2,'stroke-dasharray':d}));return s;},k);
+ if(document.querySelector('#nodes .issue,#frames .issue'))add(()=>{const b=el('i','!');b.style.cssText='background:var(--issue);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-style:normal;font-weight:800;font-size:11px';return b;},'rule issue');
+ if(!IMAGE&&pending.length)add(()=>{const b=el('i','','swatch');b.style.boxShadow='0 0 0 2px var(--panel),0 0 0 4px var(--pending)';return b;},' waiting for Claude');}
 
 // Bring the current step on screen: open any group hiding its endpoints. Called on step changes only,
 // so the user can still collapse a group afterwards.
@@ -189,11 +208,14 @@ function arrange(edgeIds){
  // A group's own position is where it draws when collapsed: the top-left of its boxes.
  for(const n of model.nodes)if(hasKids(n.id)){const ks=descendants(n.id).filter(id=>isLeaf.has(id));if(ks.length)positions[n.id]={x:Math.min(...ks.map(k=>positions[k].x)),y:Math.min(...ks.map(k=>positions[k].y))};}}
 // 'Only this flow' is arranged automatically the first time each flow is shown; the full map keeps the model's x and y.
+// A flow and its pair share one layout, so switching between them keeps every box in place; removed boxes keep their place while hidden.
 function usePositions(){if(!onlyFlow){positions=mapPos;return;}
- if(!flowPos[flowId]){for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;positions=Object.assign({},mapPos);for(const k in positions)positions[k]=Object.assign({},positions[k]);flowPos[flowId]=positions;inFlow=flowNodes();arrange(flowEdgeIds(flow()));}
- positions=flowPos[flowId];}
+ const key=posKey();
+ if(!flowPos[key]){const v=view;view='compare';for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;positions=Object.assign({},mapPos);for(const k in positions)positions[k]=Object.assign({},positions[k]);flowPos[key]=positions;inFlow=flowNodes();
+  const p=pairOf(flow()),fs=p?[flow(),p].sort((a,b)=>model.flows.indexOf(a)-model.flows.indexOf(b)):[flow()];arrange(fs.flatMap(flowEdgeIds));view=v;}
+ positions=flowPos[key];}
 function render(){if(!model)return;usePositions();inFlow=flowNodes();
- $('only').setAttribute('aria-pressed',String(onlyFlow));$('only').textContent=onlyFlow?'Show full map':'Only this flow';
+ $('only').setAttribute('aria-pressed',String(onlyFlow));$('only').textContent=onlyFlow?'Show full map':'Only this flow';for(const v of ['today','planned','compare'])$('v-'+v).setAttribute('aria-pressed',String(view===v));
  const frames=$('frames'),nodes=$('nodes');frames.replaceChildren();nodes.replaceChildren();
  let maxX=880,maxY=620,minX=Infinity,minY=Infinity;
  const order=model.nodes.filter(n=>isFrame(n.id)).sort((a,b)=>ancestors(a.id).length-ancestors(b.id).length);
@@ -213,7 +235,7 @@ function render(){if(!model)return;usePositions();inFlow=flowNodes();
  // In 'only this flow' the visible boxes are shifted to the top-left corner instead of keeping their full-map margin.
  ox=onlyFlow&&isFinite(minX)?Math.max(0,minX-40):0;oy=onlyFlow&&isFinite(minY)?Math.max(0,minY-40):0;
  $('canvas').style.width=maxX+'px';$('canvas').style.height=maxY+'px';canvasW=maxX-ox;canvasH=maxY-oy;applyZoom();const svg=$('svg');svg.setAttribute('width',maxX);svg.setAttribute('height',maxY);
- wires();renderSide();}
+ wires();legend();renderSide();}
 
 function clip(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const t=Math.min(Math.abs((r.w/2+4)/(dx||1e-9)),Math.abs((r.h/2+4)/(dy||1e-9)));return[cx+dx*t,cy+dy*t];}
 function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
@@ -223,8 +245,8 @@ function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
  const p1=clip(ra,c[0],c[1]),p2=clip(rb,c[0],c[1]);return{d:`M ${p1[0]} ${p1[1]} Q ${c[0]} ${c[1]} ${p2[0]} ${p2[1]}`,mx:.25*p1[0]+.5*c[0]+.25*p2[0],my:.25*p1[1]+.5*c[1]+.25*p2[1]};}
 function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');for(const [id,c] of [['a','var(--existing)'],['a-on','var(--accent)']]){const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(sv('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.append(m);}svg.append(defs);
  const f=flow(),active=IMAGE?null:step().edge,activeSet=new Set(IMAGE?[]:stepEdges(step())),stepsByEdge=new Map();f.steps.forEach((s,i)=>{for(const id of stepEdges(s)){if(!stepsByEdge.has(id))stepsByEdge.set(id,[]);if(!stepsByEdge.get(id).includes(i))stepsByEdge.get(id).push(i);}});
- const groups=new Map(),geo=new Map();
- for(const e of model.edges){if(onlyFlow&&!stepsByEdge.has(e.id))continue;if(IMAGE&&!onlyFlow&&(e.status==='removed'||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
+ const groups=new Map(),geo=new Map(),pairSet=new Set(onlyFlow?pairEdgeIds():[]);
+ for(const e of model.edges){if(onlyFlow&&(!(stepsByEdge.has(e.id)||pairSet.has(e.id))||hidden(e)||!inFlow.has(e.from)||!inFlow.has(e.to)))continue;if(!onlyFlow&&((IMAGE&&e.status==='removed')||hideStatus(e.status)||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
  const labels=[];
  for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=activeSet.has(e.id),onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
   if(pendingFor('edge',e.id).length)svg.append(sv('path',{d:g.d,class:'halo'}));
@@ -337,7 +359,9 @@ $('flow').onchange=e=>{stop();flowId=e.target.value;history.replaceState(null,''
 addEventListener('hashchange',()=>{const id=hashFlow();if(model&&id!==flowId&&model.flows.some(f=>f.id===id)){stop();flowId=id;onlyFlow=true;go(0);}});
 $('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;render();};
 $('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
-$('reset').onclick=()=>{if(onlyFlow){delete flowPos[flowId];render();return;}usePositions();inFlow=flowNodes();arrange(model.flows.flatMap(flowEdgeIds).concat(model.edges.map(e=>e.id)));render();};
+function setView(v){view=v;try{localStorage.setItem('dfw-view',v);}catch{}const t=v==='today'?todayOf(flow()):v==='planned'?plannedOf(flow()):flow();if(t.id!==flowId){stop();flowId=t.id;go(0);return;}render();}
+for(const v of ['today','planned','compare'])$('v-'+v).onclick=()=>setView(v);
+$('reset').onclick=()=>{if(onlyFlow){delete flowPos[posKey()];render();return;}usePositions();inFlow=flowNodes();arrange(model.flows.flatMap(flowEdgeIds).concat(model.edges.map(e=>e.id)));render();};
 // Side panel: hide it to give the diagram the full width; the current step stays readable in the diagram header.
 function applySide(){$('side').parentElement.classList.toggle('side-off',!sideOpen);$('side-show').hidden=sideOpen;$('side-hide').setAttribute('aria-expanded',String(sideOpen));$('side-show').setAttribute('aria-expanded',String(sideOpen));try{localStorage.setItem('dfw-side',sideOpen?'1':'0');}catch{}if(model)render();}
 $('side-hide').onclick=()=>{sideOpen=false;applySide();$('side-show').focus();};$('side-show').onclick=()=>{sideOpen=true;applySide();$('side-hide').focus();};

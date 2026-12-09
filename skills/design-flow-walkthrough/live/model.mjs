@@ -76,6 +76,7 @@ export function validate(m) {
   for (const f of m.flows) {
     if (!text(f.title) || !str(f.description) || !Array.isArray(f.steps) || !f.steps.length) { errs.push(`flow ${f.id}: title, description and steps are required`); continue; }
     stepIds.set(f.id, ids(f.steps, `flow ${f.id} step`, errs));
+    if (f.pair !== undefined && (f.pair === f.id || !m.flows.some(x => x.id === f.pair))) errs.push(`flow ${f.id}: pair must name another flow`);
     for (const s of f.steps) {
       if (!es.has(s.edge) || !text(s.title) || !str(s.text)) errs.push(`flow ${f.id} step ${s.id}: an existing edge, title and text are required`);
       if (s.change !== undefined && !text(s.change)) errs.push(`flow ${f.id} step ${s.id}: change must be non-empty text`);
