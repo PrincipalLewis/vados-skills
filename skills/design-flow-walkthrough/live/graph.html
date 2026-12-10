@@ -340,9 +340,9 @@ function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(c
  const steps=!!(d.steps?.today?.length||d.steps?.planned?.length),form=chgForm==='flow'&&!steps?'rows':chgForm,sw=el('div',undefined,'seg'),parts=[head,why,sw];
  for(const k of ['rows','flow','sentences']){const b=el('button',T[k],'btn');b.type='button';b.dataset.form=k;b.setAttribute('aria-pressed',String(k===form));sw.append(b);
   if(k==='flow'&&!steps){const no=el('span',T.noSteps);no.id='chg-no-steps';no.hidden=true;parts.push(no);b.title=T.noSteps;b.setAttribute('aria-disabled','true');b.setAttribute('aria-describedby',no.id);continue;}
-  b.onclick=()=>{const had=document.activeElement===b,x0=c.style.left,y0=parseFloat(c.style.top),h0=c.offsetHeight;chgForm=k;try{localStorage.setItem('dfw-chg-form',k);}catch{}drawChange();
-   // The pointer is on the switch: a form that is no taller, or that would only drop the card, leaves it where it was.
-   if((c.offsetHeight<=h0||parseFloat(c.style.top)>y0)&&y0+c.offsetHeight<=innerHeight-12){c.style.left=x0;c.style.top=y0+'px';}
+  b.onclick=()=>{const had=document.activeElement===b,x0=c.style.left,y0=c.style.top,h0=c.offsetHeight;chgForm=k;try{localStorage.setItem('dfw-chg-form',k);}catch{}drawChange();
+   // The pointer is on the switch: a form that is no taller leaves the card where it was.
+   if(c.offsetHeight<=h0){c.style.left=x0;c.style.top=y0;}
    if(had)c.querySelector(`[data-form=${k}]`).focus();};}
  parts.push(form==='flow'?flowForm(d,x.status):form==='sentences'?sentencesForm(d):rowsForm(d,x.status));
  for(const o of d.open||[]){const p=el('div',undefined,'chg-open');p.append(el('strong',T.open),document.createTextNode(o));parts.push(p);}
