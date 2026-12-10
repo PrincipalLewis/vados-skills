@@ -99,6 +99,7 @@ const strictOnly = [
   ['a changed element with no Planned steps', m => { cart(m).steps.planned = []; }, 'node cart_svc: change detail: no Planned steps; a changed element needs one'],
   ['a proposed element with no Planned steps', m => { edge(m, 'calc').changeDetail.steps = { today: [], planned: [] }; }, 'edge calc: change detail: no Planned steps; a proposed element needs one'],
   ['a removed element with no Today steps', m => { node(m, 'price_cache').changeDetail = { ...gone(), steps: { today: [], planned: [] } }; }, 'node price_cache: change detail: no Today steps; a removed element needs one'],
+  ['a detail over a cap on an existing box', m => { node(m, 'product_db').changeDetail = { ...full(), why: words(31) }; }, 'node product_db: change detail is not allowed on an existing element'],
   ['a cap broken on a removed element', m => { node(m, 'price_cache').changeDetail = { ...gone(), why: words(26) }; }, 'node price_cache: change detail: why is 26 words; at most 25'],
 ];
 for (const [name, change, line] of strictOnly) test(`strict refuses ${name}; the read level accepts it`, () => {
