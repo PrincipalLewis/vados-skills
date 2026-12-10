@@ -271,12 +271,10 @@ test('the command line check gives no pointer line when no fault is about change
   assert.equal(r.status, 1);
 });
 
-test('the caps fixture passes the strict level and sits at every cap', () => {
+test('the caps fixture passes the strict level, sits at every cap, and has a flagged group and steps with an empty side', () => {
   const m = JSON.parse(fs.readFileSync(capsFile, 'utf8'));
   model.validate(m, STRICT);
-  const changed = m.nodes.filter(n => n.status === 'changed');
-  assert.equal(changed.length, 1);
-  const d = changed[0].changeDetail;
+  const d = m.nodes.find(n => n.id === 'cart_svc').changeDetail;
   assert.equal(count(d.why), 25);
   assert.equal(d.rows.length, 4);
   assert.equal(Math.max(...d.rows.map(r => count(r.what))), 3);
@@ -296,4 +294,9 @@ test('the caps fixture passes the strict level and sits at every cap', () => {
   assert.ok(sources.length > 0 && sources.every(s => s.startsWith('https://example.com/')));
   const arrows = new Set(m.flows.flatMap(f => f.steps.map(s => s.edge)));
   assert.ok(m.edges.every(e => arrows.has(e.id)));
+  const groups = m.nodes.filter(n => m.nodes.some(k => k.parent === n.id));
+  assert.deepEqual(groups.map(n => [n.status, n.changeDetail !== undefined]), [['changed', true]]);
+  const steps = id => [...m.nodes, ...m.edges].find(x => x.id === id).changeDetail.steps;
+  assert.deepEqual([steps('calc').today.length, steps('price_cache').planned.length], [0, 0]);
+  assert.ok(steps('calc').planned.length > 0 && steps('price_cache').today.length > 0, 'a small flow with one empty side has no steps on the other');
 });

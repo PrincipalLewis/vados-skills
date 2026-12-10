@@ -158,11 +158,13 @@ function browser() {
 }
 
 test('flow-images.mjs writes one picture per flow of the example', t => {
+  // On the workflow's runner a missing browser is a fault of the run, so the case fails there.
+  const none = why => (process.env.CI ? assert.fail(why) : t.skip(why));
   const bin = browser();
-  if (!bin) return t.skip('no Chrome or Chromium found');
+  if (!bin) return none('no Chrome or Chromium found');
   const dir = folder(t, example);
   const probe = spawnSync(bin, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${path.join(dir, 'profile')}`, '--dump-dom', 'about:blank'], { encoding: 'utf8', timeout: 30000 });
-  if (probe.status !== 0) return t.skip(`${bin} did not run headless: ${probe.error?.message ?? `exit ${probe.status}, signal ${probe.signal}`}`);
+  if (probe.status !== 0) return none(`${bin} did not run headless: ${probe.error?.message ?? `exit ${probe.status}, signal ${probe.signal}`}`);
   const r = run('flow-images.mjs', dir);
   assert.equal(r.status, 0, said(r));
   assert.deepEqual(fs.readdirSync(path.join(dir, 'flows')).sort(), read(example).flows.map(f => `${f.id}.png`).sort(), said(r));

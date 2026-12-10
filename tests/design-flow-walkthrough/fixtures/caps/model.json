@@ -1,11 +1,16 @@
 {
   "title": "Cart tax at every cap",
-  "subtitle": "Made-up test model: one changed box whose change detail sits at every cap.",
+  "subtitle": "Made-up test model: a changed box whose change detail sits at every cap, inside a changed group.",
   "revision": 1,
   "acknowledgedFeedback": [],
   "nodes": [
     {"id": "app", "label": "Mobile app", "level": "actor", "status": "existing", "description": "Opens the cart.", "x": 30, "y": 230},
-    {"id": "cart_svc", "label": "CartService", "level": "service", "status": "changed", "description": "Loads the cart for the signed-in user.", "x": 280, "y": 230,
+    {"id": "orders", "label": "Orders", "level": "domain", "status": "changed", "description": "Owns carts and what they need.", "x": 280, "y": 230,
+     "changeDetail": {
+       "why": "The domain stops keeping its own copy of product prices.",
+       "rows": [{"what": "prices", "today": "read from its own copy", "planned": "read from the product rows"}]
+     }},
+    {"id": "cart_svc", "label": "CartService", "level": "service", "status": "changed", "parent": "orders", "description": "Loads the cart for the signed-in user.", "x": 280, "y": 230,
      "changeDetail": {
        "why": "The cart must show the <b>tax</b> of every single item before checkout, and today the service returns prices only, so the app shows none yet.",
        "rows": [
@@ -35,10 +40,14 @@
          "The design does not say whether $& in a price text is shown as written."
        ]
      }},
-    {"id": "price_cache", "label": "Price cache", "level": "datastore", "status": "removed", "description": "A copy of product prices kept beside the cart.", "x": 280, "y": 440,
+    {"id": "price_cache", "label": "Price cache", "level": "datastore", "status": "removed", "parent": "orders", "description": "A copy of product prices kept beside the cart.", "x": 280, "y": 440,
      "changeDetail": {
        "why": "Prices are read from the product rows, so the copy kept beside the cart is not needed.",
-       "rows": [{"what": "holds", "today": "a copy of each product price"}]
+       "rows": [{"what": "holds", "today": "a copy of each product price"}],
+       "steps": {
+         "today": [{"text": "copy product prices every night", "mark": "gone"}, {"text": "answer the price reads of the cart", "mark": "gone"}],
+         "planned": []
+       }
      }},
     {"id": "tax", "label": "TaxService", "level": "service", "status": "uncertain", "description": "Would own the tax maths. Not confirmed that a service is needed.", "x": 600, "y": 230, "source": "https://example.com/cart/tax.ts"},
     {"id": "rates", "label": "Tax rates", "level": "datastore", "status": "uncertain", "description": "Where the tax rates would be kept. Not confirmed.", "x": 600, "y": 440}
@@ -49,7 +58,11 @@
     {"id": "calc", "from": "cart_svc", "to": "tax", "kind": "grpc", "status": "proposed", "label": "CalculateTax(products)",
      "changeDetail": {
        "why": "Tax maths gets one owner instead of living inside CartService.",
-       "rows": [{"what": "call", "planned": "CalculateTax(products), tax per product back"}]
+       "rows": [{"what": "call", "planned": "CalculateTax(products), tax per product back"}],
+       "steps": {
+         "today": [],
+         "planned": [{"text": "send the product rows", "mark": "new"}, {"text": "get the tax of each product back", "mark": "new"}]
+       }
      }},
     {"id": "read_rates", "from": "tax", "to": "rates", "kind": "db", "status": "uncertain", "label": "read rates"}
   ],
