@@ -63,6 +63,11 @@ test('the pop-up gives its table the font of the card and is not shown in a flow
   assert.match(style, /\.image\s+\.chg\s*(?:,[^{}]*)?\{[^{}]*display\s*:\s*none/);
 });
 
+test('a step marked changed takes the changed colour in its style rule', () => {
+  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.match(style, /\.chg-step\.m-changed\s*\{[^{}]*var\(--changed\)/);
+});
+
 test('the page has no HTML sink and evaluates no text', () => {
   for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
     assert.ok(!html.includes(sink), `${sink} is in the page`);
