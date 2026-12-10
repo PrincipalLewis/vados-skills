@@ -23,7 +23,7 @@ header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 2
 .side-show{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:5;writing-mode:vertical-rl;padding:12px 6px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--panel);font-weight:700;font-size:13px;box-shadow:0 2px 8px #0000001a}.image .side-show{display:none!important}
 .mini-step{font-size:13px;color:var(--muted);max-width:60ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-step b{color:var(--ink)}
 .panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.graph-head{padding:8px 12px;display:flex;flex-direction:column;gap:6px}.head-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head-row.controls{gap:6px 14px}.spacer{flex:1}.group{display:inline-flex;gap:4px}.seg-label{font-size:13px;color:var(--muted);margin-right:-8px}.mini-step{flex:1 1 auto;max-width:none}.mini-step:not([hidden])+.spacer{display:none}#play{min-width:6.5em}#zoom-level{min-width:4.5em}#only{min-width:8.5em}#expand{min-width:7.5em}.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px;min-width:5.5em}.seg .btn:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg .btn:last-child{border-radius:0 8px 8px 0}.seg .btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent);color:var(--ink);position:relative;z-index:1}.graph-head h2{margin:0;font-size:16px}
+.graph-head{padding:8px 12px;display:flex;flex-direction:column;gap:6px}.head-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head-row.controls{gap:6px 14px}.spacer{flex:1}.group{display:inline-flex;gap:4px}.seg-label{font-size:13px;color:var(--muted);margin-right:-8px}.mini-step{flex:1 1 auto;max-width:none}.mini-step:not([hidden])~.spacer{display:none}#play{min-width:6.5em}#zoom-level{min-width:4.5em}#only{min-width:8.5em}#expand{min-width:7.5em}.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px;min-width:5.5em}.seg .btn:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg .btn:last-child{border-radius:0 8px 8px 0}.seg .btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent);color:var(--ink);position:relative;z-index:1}.graph-head h2{margin:0;font-size:16px}
 .btn{min-height:32px;padding:4px 10px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.3;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 10px;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}
 .swatch{width:22px;height:12px;border:2px solid var(--existing);border-radius:3px;display:inline-block}
@@ -34,6 +34,8 @@ header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 2
 svg.wires{position:absolute;inset:0;overflow:visible}
 .frame{position:absolute;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 35%,transparent)}
 .frame-head{position:absolute;top:4px;left:8px;right:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);cursor:grab;touch-action:none;user-select:none}
+/* A frame lies over the arrows inside it, so only its header and its issue mark take the pointer. */
+.frame{pointer-events:none}.frame>*{pointer-events:auto}
 .frame-head button,.node .toggle{border:1px solid var(--line);background:var(--panel);border-radius:5px;font-size:12px;line-height:1;padding:2px 6px}
 .node{position:absolute;width:170px;min-height:70px;border:2px solid var(--existing);border-left-width:6px;border-radius:10px;background:var(--panel);padding:7px 10px;text-align:left;box-shadow:0 2px 8px #0000000f;touch-action:none;user-select:none}
 .node small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.node strong{display:block;font-size:14px;line-height:1.2;margin-top:2px}
@@ -53,6 +55,8 @@ svg.wires{position:absolute;inset:0;overflow:visible}
 .halo{fill:none;stroke:var(--pending);stroke-width:9;opacity:.35}.hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
 .wire-label{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--canvas);stroke-width:5px;stroke-linejoin:round;font-weight:600}
 .step-num{font-size:10px;font-weight:700;fill:#fff}.step-dot{fill:var(--muted)}.step-dot.active{fill:var(--accent)}.issue-dot{fill:var(--issue)}
+/* These lie over an arrow's hit path, which must get the click. */
+.step-dot,.step-num,.issue-dot{pointer-events:none}
 .packet{fill:var(--accent)}
 .side{padding:16px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}.side h2{font-size:16px;margin:0 0 8px}.side section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
 .label{font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 4px;display:block}.select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
@@ -78,6 +82,29 @@ a{color:var(--proposed)}
 @media(max-width:700px){header{flex-wrap:wrap}header p{white-space:normal}}
 .change{margin:8px 0;padding:8px 10px;border-radius:8px;border-left:4px solid var(--existing);background:var(--soft);font-size:13px;line-height:1.45}.change b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.change.s-proposed{border-left-color:var(--proposed)}.change.s-changed{border-left-color:var(--changed)}.change.s-removed{border-left-color:var(--removed)}.change.s-uncertain{border-left-color:var(--uncertain)}
 .image header,.image .status,.image .intro,.image .change,.image .side,.image .graph-head{display:none}.image .layout{display:block;padding:0;max-width:none}.image .panel{display:inline-block;border:0;border-radius:0}.image .legend{padding-top:10px}.image .frame-head button{display:none}.image .viewport{height:auto;min-height:0;overflow:visible;border-top:0}
+.chg{position:fixed;z-index:6;max-height:80vh;overflow:auto;overscroll-behavior:contain;padding:12px;background:var(--panel);border:1px solid var(--existing);border-radius:12px;box-shadow:0 8px 24px #00000026;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.chg>:last-child{margin-bottom:0}.image .chg,.image .chg-link{display:none}
+/* One host shows the copy without a doctype, and there a table does not take its parent's font. */
+.chg table{font:inherit}
+.chg-head{display:flex;align-items:center;gap:8px}.chg-head strong{flex:1;min-width:0;font-size:14px}.chg-head .tag{flex:none;margin:0}
+.chg-x{flex:none;width:26px;height:26px;padding:0;border:0;background:none;color:var(--muted)}.chg-x:hover{color:var(--ink)}
+.chg .explain{font-size:13px}.chg .seg{display:flex}.chg .seg .btn{min-height:26px;padding:2px 9px;font-size:12px}.chg .seg .btn[aria-disabled=true]{opacity:.3;cursor:default}
+.chg-rows{width:100%;table-layout:fixed;border-spacing:0;margin:8px 0}.chg-rows th,.chg-rows td{padding:6px 10px 6px 0;text-align:left;vertical-align:top;font-weight:400;color:var(--muted)}
+.chg-rows tr>:first-child{width:94px}.chg-rows tbody th,.chg-rows tbody td{border-top:1px solid var(--line)}.chg-rows tbody th{font-size:12px;font-weight:700}
+.chg-rows .chg-p{border-left:3px solid transparent;padding-left:8px;padding-right:0}.chg-rows tbody .chg-p{color:var(--ink)}
+.chg-rows thead th,.chg-th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.chg-rows thead th{padding-top:0}.chg-th{margin-bottom:4px}
+.chg-rows tbody .chg-none,.chg-none{color:var(--muted);font-style:italic}
+.chg-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0}
+.chg-step{font-size:12px;line-height:1.35;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.chg-step .tag{padding:0 4px;font-size:10px;font-weight:700}
+.chg-step.m-new{border:1px dashed var(--proposed)}.chg-step.m-changed{border-color:var(--changed);border-left-width:3px}.chg-step.m-gone{border-color:var(--removed);text-decoration:line-through}
+.chg-arrow{margin:2px 0;text-align:center;color:var(--muted)}
+.chg-sent{margin:8px 0}.chg-sent p{margin:0}.chg-sent p+p{margin-top:6px}.chg-sent p:first-child,.chg-sent b{color:var(--muted)}
+.chg-open{margin-top:6px;padding:2px 8px;border-left:3px dotted var(--uncertain)}.chg-open strong{margin-right:6px;font-size:12px;color:var(--muted)}
+.node .badge.has-change{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}.node .badge.has-change:hover{background:var(--soft)}
+/* The flag is about 14 px high; an unseen area makes its target 24 px and moves nothing. */
+.node .badge.has-change::after{content:"";position:absolute;inset:-6px 0}
+.chg-link{display:block;flex:none;min-height:24px;padding:4px 0;border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;white-space:nowrap}.chg-link:hover,.chg-link:focus-visible{text-decoration:underline}
+.chg-why{margin:6px 0;font-size:13px}.chg-why b{color:var(--muted)}
 </style></head><body>
 <header><small id="header-kind">Design walkthrough</small><h1 id="title">Loading…</h1><p id="subtitle"></p></header>
 <div id="status" class="status" role="status" aria-live="polite">Connecting to the local review session…</div>
@@ -86,7 +113,7 @@ a{color:var(--proposed)}
 <div class="layout">
 <section class="panel" aria-label="Architecture graph">
  <div class="graph-head">
-  <div class="head-row"><h2>Architecture and flow</h2><span class="mini-step" id="mini-step" hidden></span><span class="spacer"></span>
+  <div class="head-row"><h2>Architecture and flow</h2><span class="mini-step" id="mini-step" hidden></span><button id="mini-chg" class="chg-link" type="button" hidden>Today → Planned ▸</button><span class="spacer"></span>
    <span class="group" role="group" aria-label="Step through the flow"><button class="btn" id="prev" type="button">◀ Prev</button><button class="btn primary" id="play" type="button">▶ Play</button><button class="btn" id="next" type="button">Next ▶</button></span></div>
   <div class="head-row controls"><span class="seg-label" id="seg-label">Show:</span><span class="seg" role="group" aria-labelledby="seg-label"><button class="btn" id="v-today" type="button" title="Only what exists today; runs the today version of a paired flow">Today</button><button class="btn" id="v-planned" type="button" title="Only the plan: hides what goes away; runs the planned version of a paired flow">Planned</button><button class="btn" id="v-compare" type="button" title="Both on one diagram: going away in red, new in blue">Compare</button></span><span class="spacer"></span>
    <span class="group" role="group" aria-label="View"><button class="btn" id="only" type="button" aria-pressed="true" title="Hide boxes and arrows the current flow does not use">Show full map</button><button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="reset" type="button" title="Lay the boxes out again: flow order left to right, each group in its own band">Arrange</button></span><span class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (Ctrl/⌘ + scroll, or −)">−</button><button class="btn" id="zoom-level" type="button" title="Reset zoom to 100%">100%</button><button class="btn" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (Ctrl/⌘ + scroll, or +)">+</button><button class="btn" id="zoom-fit" type="button" title="Fit the whole graph">Fit</button></span></div></div>
@@ -106,13 +133,24 @@ a{color:var(--proposed)}
   <div class="notice" id="feedback-status" role="status" aria-live="polite"></div></section>
  <section id="decisions-box" hidden><h2>Decisions</h2><ol class="decisions" id="decisions"></ol></section>
 </aside></div>
+<div id="chg" class="chg" role="dialog" tabindex="-1" hidden></div>
 <script>
 (()=>{'use strict';
+// Wordings a test pins: plain strings only, so the literal can be cut out and evaluated alone.
+const CHG_TEXT={
+ intro:'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.',
+ faulty:'The model file has faults; showing the last loaded version.',
+ why:'Why',today:'Today',planned:'Planned',open:'Open',notThere:'Not there',gone:'Gone',marks:{new:'new',changed:'changed',gone:'gone'},
+ rows:'Rows',flow:'Small flow',sentences:'Sentences',close:'Close',noSteps:'No inner steps for this element.',
+ todayNone:'Today: not there.',plannedNone:'Planned: gone.',toPlanned:'Today → Planned',link:'Today → Planned ▸',
+ notWritten:'Change detail was not written for this map.'};
 const SNAP=window.__SNAPSHOT__,token=new URLSearchParams(location.search).get('token'),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=170,H=70,PAD=18,HEAD=28;
 // '#flow=<id>' opens that flow in 'only this flow' view; '&image=1' draws just its diagram, with no current step, for flow-images.mjs.
 const hashFlow=()=>new URLSearchParams(location.hash.slice(1)).get('flow'),IMAGE=new URLSearchParams(location.hash.slice(1)).get('image')==='1';
 if(IMAGE){document.documentElement.dataset.theme='light';document.body.classList.add('image');}
-let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},mapPos={},flowPos={},sideOpen=true,expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';sideOpen=localStorage.getItem('dfw-side')!=='0';}catch{}
+let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},mapPos={},flowPos={},sideOpen=true,expanded={},timer=null,offline=false,faults='',busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';sideOpen=localStorage.getItem('dfw-side')!=='0';}catch{}
+// The open pop-up's element, the element whose pop-up the last press closed, the last tap, the reader's form, the arrows as last drawn.
+let chg=null,chgWas=null,lastTap=null,chgForm='rows',geo=new Map();try{const f=localStorage.getItem('dfw-chg-form');if(f==='flow'||f==='sentences')chgForm=f;}catch{}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const sv=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
 const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow().steps[index];
@@ -122,14 +160,15 @@ const stepEdges=s=>[s.edge,...(s.also||[])];
 // Version switch. 'today' hides what is not built yet, 'planned' hides what goes away, 'compare' shows both.
 let view='compare';try{view=localStorage.getItem('dfw-view')||'compare';}catch{}
 const HIDE={today:['proposed','uncertain'],planned:['removed'],compare:[]};
-const hideStatus=st=>(HIDE[view]||[]).includes(st);
+// An 'uncertain' element that cites a source exists today, so Today keeps it.
+const viewHides=x=>(HIDE[view]||[]).includes(x?.status)&&!(view==='today'&&x.status==='uncertain'&&x.source);
 // The today flow names its planned version in 'pair'. In 'compare' the pair's arrows draw on the same diagram, unnumbered.
 const pairOf=f=>f.pair?model.flows.find(x=>x.id===f.pair):model.flows.find(x=>x.pair===f.id);
 const todayOf=f=>f.pair?f:(model.flows.find(x=>x.pair===f.id)||f),plannedOf=f=>f.pair?(pairOf(f)||f):f;
 // Only 'compare' draws the other version: in Today or Planned its unchanged arrows would float, cut off from the hidden ones.
 function pairEdgeIds(){const p=pairOf(flow());if(!p||view!=='compare')return[];const own=new Set(flowEdgeIds(flow()));return flowEdgeIds(p).filter(id=>!own.has(id));}
 // The switch never hides what the current flow's own steps use, or its steps would point at nothing.
-function hidden(e){return hideStatus(e.status)&&!flowEdgeIds(flow()).includes(e.id);}
+function hidden(e){return viewHides(e)&&!flowEdgeIds(flow()).includes(e.id);}
 function posKey(){const p=pairOf(flow());return p?[flowId,p.id].sort().join('|'):flowId;}
 const children=id=>model.nodes.filter(n=>n.parent===id), hasKids=id=>model.nodes.some(n=>n.parent===id);
 function ancestors(id){const out=[];let p=nodeById(id)?.parent;while(p){out.push(p);p=nodeById(p)?.parent;}return out;}
@@ -139,9 +178,9 @@ function rep(id){const a=ancestors(id).reverse().find(x=>!expanded[x]);return a|
 const isFrame=id=>hasKids(id)&&expanded[id]&&visible(id);
 // 'Only this flow' hides every box and arrow the selected flow does not touch; groups shrink to what is left.
 function flowNodes(){const s=new Set(),own=new Set();for(const eid of flowEdgeIds(flow())){const e=edgeById(eid);if(e)own.add(e.from).add(e.to);}
- const off=id=>!own.has(id)&&hideStatus(nodeById(id)?.status);
+ const off=id=>!own.has(id)&&viewHides(nodeById(id));
  for(const eid of flowEdgeIds(flow()).concat(pairEdgeIds())){const e=edgeById(eid);if(!e||hidden(e)||off(e.from)||off(e.to))continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
-const shown=id=>onlyFlow?inFlow.has(id):!((IMAGE&&nodeById(id)?.status==='removed')||hideStatus(nodeById(id)?.status));
+const shown=id=>onlyFlow?inFlow.has(id):!((IMAGE&&nodeById(id)?.status==='removed')||viewHides(nodeById(id)));
 function rectOf(id){if(isFrame(id)){const kids=children(id).filter(c=>shown(c.id)),rs=(kids.length?kids:children(id)).map(c=>rectOf(c.id));const x=Math.min(...rs.map(r=>r.x))-PAD,y=Math.min(...rs.map(r=>r.y))-PAD-HEAD,x2=Math.max(...rs.map(r=>r.x+r.w))+PAD,y2=Math.max(...rs.map(r=>r.y+r.h))+PAD;return{x,y,w:x2-x,h:y2-y};}const p=positions[id];return{x:p.x,y:p.y,w:W,h:H};}
 function pendingFor(type,id){return pending.filter(p=>p.targetType===type&&p.targetId===id);}
 function setStatus(msg,warn){$('status').textContent=msg;$('status').className='status'+(warn?' warning':'');}
@@ -220,22 +259,22 @@ function render(){if(!model)return;usePositions();inFlow=flowNodes();
  let maxX=880,maxY=620,minX=Infinity,minY=Infinity;
  const order=model.nodes.filter(n=>isFrame(n.id)).sort((a,b)=>ancestors(a.id).length-ancestors(b.id).length);
  for(const n of order){if(!shown(n.id))continue;const r=rectOf(n.id);maxX=Math.max(maxX,r.x+r.w+40);maxY=Math.max(maxY,r.y+r.h+40);minX=Math.min(minX,r.x);minY=Math.min(minY,r.y);
-  const f=el('div',undefined,'frame');Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  const f=el('div',undefined,'frame');f.dataset.id=n.id;Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
   const head=el('div',undefined,'frame-head');const t=el('button','−');t.type='button';t.title='Collapse '+n.label;t.setAttribute('aria-label','Collapse '+n.label);t.onclick=ev=>{ev.stopPropagation();expanded[n.id]=false;render();};
-  const name=el('span',`${n.level.toUpperCase()} · ${n.label}${n.status!=='existing'?' · '+n.status:''}`);head.append(t,name);head.onclick=()=>select('node',n.id);
+  const name=el('span',`${n.level.toUpperCase()} · ${n.label}${n.status!=='existing'?' · '+n.status:''}`);head.append(t,name);head.onclick=ev=>{select('node',n.id);tap('node',n.id,false,ev);};
   dragGroup(head,n.id);f.append(head);if(n.issues?.length)f.append(el('span','!','issue'));frames.append(f);}
  const activeEnds=new Set(IMAGE?[]:stepEdges(step()).flatMap(id=>{const x=edgeById(id);return[rep(x.from),rep(x.to)];}));
  for(const n of model.nodes){if(!visible(n.id)||isFrame(n.id)||!shown(n.id))continue;const p=positions[n.id];maxX=Math.max(maxX,p.x+W+40);maxY=Math.max(maxY,p.y+H+40);minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);
   const b=el('button',undefined,'node'+(activeEnds.has(n.id)?' active':'')+(!IMAGE&&sel?.type==='node'&&sel.id===n.id?' selected':'')+(pendingFor('node',n.id).length?' pending':''));
   b.type='button';b.dataset.id=n.id;b.dataset.status=n.status;b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.borderLeftColor=`var(--l-${n.level})`;
   b.setAttribute('aria-label',`${n.label}, ${n.level}, ${n.status}. Select to inspect; shift and arrow keys move it.`);
-  b.append(el('small',n.level),el('strong',n.label));if(n.status!=='existing')b.append(el('span',n.status,'badge'));if(n.issues?.length)b.append(el('span','!','issue'));
+  b.append(el('small',n.level),el('strong',n.label));if(n.status!=='existing'){const way=detailOf('node',n.id),f=el('span',n.status,way?'badge has-change':'badge');if(way)f.title=CHG_TEXT.toPlanned;b.append(f);}if(n.issues?.length)b.append(el('span','!','issue'));
   if(hasKids(n.id)){const t=el('span','+ open','toggle');t.onclick=ev=>{ev.stopPropagation();expanded[n.id]=true;render();};b.append(t);}
   dragNode(b,n.id);nodes.append(b);}
  // In 'only this flow' the visible boxes are shifted to the top-left corner instead of keeping their full-map margin.
  ox=onlyFlow&&isFinite(minX)?Math.max(0,minX-40):0;oy=onlyFlow&&isFinite(minY)?Math.max(0,minY-40):0;
  $('canvas').style.width=maxX+'px';$('canvas').style.height=maxY+'px';canvasW=maxX-ox;canvasH=maxY-oy;applyZoom();const svg=$('svg');svg.setAttribute('width',maxX);svg.setAttribute('height',maxY);
- wires();legend();renderSide();}
+ wires();legend();renderSide();placeChange();}
 
 function clip(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const t=Math.min(Math.abs((r.w/2+4)/(dx||1e-9)),Math.abs((r.h/2+4)/(dy||1e-9)));return[cx+dx*t,cy+dy*t];}
 function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
@@ -245,14 +284,14 @@ function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
  const p1=clip(ra,c[0],c[1]),p2=clip(rb,c[0],c[1]);return{d:`M ${p1[0]} ${p1[1]} Q ${c[0]} ${c[1]} ${p2[0]} ${p2[1]}`,mx:.25*p1[0]+.5*c[0]+.25*p2[0],my:.25*p1[1]+.5*c[1]+.25*p2[1]};}
 function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');for(const [id,c] of [['a','var(--existing)'],['a-on','var(--accent)']]){const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(sv('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.append(m);}svg.append(defs);
  const f=flow(),active=IMAGE?null:step().edge,activeSet=new Set(IMAGE?[]:stepEdges(step())),stepsByEdge=new Map();f.steps.forEach((s,i)=>{for(const id of stepEdges(s)){if(!stepsByEdge.has(id))stepsByEdge.set(id,[]);if(!stepsByEdge.get(id).includes(i))stepsByEdge.get(id).push(i);}});
- const groups=new Map(),geo=new Map(),pairSet=new Set(onlyFlow?pairEdgeIds():[]);
- for(const e of model.edges){if(onlyFlow&&(!(stepsByEdge.has(e.id)||pairSet.has(e.id))||hidden(e)||!inFlow.has(e.from)||!inFlow.has(e.to)))continue;if(!onlyFlow&&((IMAGE&&e.status==='removed')||hideStatus(e.status)||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
+ geo=new Map();const groups=new Map(),pairSet=new Set(onlyFlow?pairEdgeIds():[]);
+ for(const e of model.edges){if(onlyFlow&&(!(stepsByEdge.has(e.id)||pairSet.has(e.id))||hidden(e)||!inFlow.has(e.from)||!inFlow.has(e.to)))continue;if(!onlyFlow&&((IMAGE&&e.status==='removed')||viewHides(e)||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
  const labels=[];
  for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=activeSet.has(e.id),onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
   if(pendingFor('edge',e.id).length)svg.append(sv('path',{d:g.d,class:'halo'}));
   const p=sv('path',{d:g.d,class:`wire k-${e.kind} s-${e.status}${e.issues?.length?' has-issue':''}${isActive?' active':onPath?' path':''}${!IMAGE&&sel?.type==='edge'&&sel.id===e.id?' selected':''}`,'marker-end':`url(#${isActive?'a-on':'a'})`});
   if(isActive)p.style.stroke='var(--accent)';svg.append(p);
-  const hit=sv('path',{d:g.d,class:'hit'});hit.addEventListener('click',()=>select('edge',e.id));const t=sv('title');t.textContent=`${e.label} (${e.kind}, ${e.status})`;hit.append(t);svg.append(hit);
+  const hit=sv('path',{d:g.d,class:'hit'});hit.addEventListener('click',ev=>{select('edge',e.id);tap('edge',e.id,false,ev);});const t=sv('title');t.textContent=`${e.label} (${e.kind}, ${e.status})`;hit.append(t);svg.append(hit);
   if(e.issues?.length){svg.append(sv('circle',{cx:g.mx,cy:g.my,r:9,class:'issue-dot'}));const x=sv('text',{x:g.mx,y:g.my+4,'text-anchor':'middle',class:'step-num'});x.textContent='!';svg.append(x);}
   else if(onPath){// An arrow many steps use shows its first and last step, so the dot stays small.
    const ns=stepsByEdge.get(e.id).map(i=>i+1),nums=ns.length>3?`${ns[0]}…${ns[ns.length-1]}`:ns.join(',');const r=Math.max(9,4+nums.length*3.5);svg.append(sv('circle',{cx:g.mx,cy:g.my,r,class:'step-dot'+(isActive?' active':'')}));const x=sv('text',{x:g.mx,y:g.my+3.5,'text-anchor':'middle',class:'step-num'});x.textContent=nums;svg.append(x);}
@@ -261,10 +300,10 @@ function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');
  const g=geo.get(active);if(g&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=sv('circle',{r:6,class:'packet'});const a=sv('animateMotion',{dur:'1.1s',path:g.d,fill:'freeze',begin:'indefinite'});c.append(a);svg.append(c);requestAnimationFrame(()=>a.beginElement?.());}}
 
 function dragNode(b,id){let d=null;
- b.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.classList.contains('toggle'))return;d={sx:ev.clientX,sy:ev.clientY,x:positions[id].x,y:positions[id].y,moved:false};b.setPointerCapture(ev.pointerId);});
+ b.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.classList.contains('toggle'))return;d={sx:ev.clientX,sy:ev.clientY,x:positions[id].x,y:positions[id].y,moved:false,flag:ev.target.classList.contains('has-change')};b.setPointerCapture(ev.pointerId);});
  b.addEventListener('pointermove',ev=>{if(!d)return;const dx=(ev.clientX-d.sx)/zoom,dy=(ev.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){const top=ancestors(id).length*(HEAD+PAD);positions[id]={x:Math.max(ancestors(id).length*PAD,d.x+dx),y:Math.max(top,d.y+dy)};b.style.left=positions[id].x+'px';b.style.top=positions[id].y+'px';liveRedraw();}});
- b.addEventListener('pointerup',()=>{if(!d)return;const moved=d.moved;d=null;if(moved)render();else select('node',id);});
- b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
+ b.addEventListener('pointerup',ev=>{if(!d)return;const {moved,flag}=d;d=null;if(moved)render();else{select('node',id);tap('node',id,flag,ev);}});
+ b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
 function descendants(id){return children(id).flatMap(c=>[c.id,...descendants(c.id)]);}
 // render() replaces the header mid-drag, so the drag listens on window rather than on the header.
 function dragGroup(head,id){
@@ -279,7 +318,7 @@ let raf=0;function liveRedraw(){if(raf)return;raf=requestAnimationFrame(()=>{raf
 // Positions stay in unscaled canvas pixels, so pointer deltas are divided by zoom.
 function applyZoom(){$('canvas').style.transform=`scale(${zoom}) translate(${-ox}px,${-oy}px)`;$('sizer').style.width=canvasW*zoom+'px';$('sizer').style.height=canvasH*zoom+'px';$('zoom-level').textContent=Math.round(zoom*100)+'%';}
 // Zoom to z, keeping the canvas point under (px,py) — viewport-relative, default the centre — where it is.
-function setZoom(z,px,py){const v=$('viewport');px??=v.clientWidth/2;py??=v.clientHeight/2;
+function setZoom(z,px,py){closeChange();const v=$('viewport');px??=v.clientWidth/2;py??=v.clientHeight/2;
  const nz=Math.min(2,Math.max(.2,Math.round(z*100)/100));if(nz===zoom)return;
  const cx=(v.scrollLeft+px)/zoom,cy=(v.scrollTop+py)/zoom;zoom=nz;applyZoom();v.scrollLeft=cx*zoom-px;v.scrollTop=cy*zoom-py;}
 $('zoom-in').onclick=()=>setZoom(zoom*1.25);$('zoom-out').onclick=()=>setZoom(zoom/1.25);$('zoom-level').onclick=()=>setZoom(1);
@@ -298,6 +337,77 @@ $('viewport').addEventListener('keydown',ev=>{if(ev.target!==$('viewport')||ev.m
  const end=()=>{d=null;v.classList.remove('panning');};v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);})();
 
 function select(type,id){sel={type,id};render();}
+function detailOf(type,id){const x=type==='node'?nodeById(id):edgeById(id);return !IMAGE&&x&&['changed','proposed','removed'].includes(x.status)?x.changeDetail:undefined;}
+// A press outside closes the pop-up before its click arrives, so the element it closed is remembered: its flag and its link toggle.
+function openChange(type,id,ev,kb){if(!detailOf(type,id))return;if(!kb&&chgWas===type+':'+id){chgWas=null;return;}
+ // The select has redrawn the arrows, so a click on one is told by its class; the point is kept in canvas pixels to stay on the arrow.
+ const r=$('canvas').getBoundingClientRect(),at=type==='edge'&&ev?.target.classList.contains('hit');
+ stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined};if(ev?.target.closest('.chg-link'))showAnchor();drawChange();if(kb)$('chg').focus();}
+function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(chg.id):edgeById(chg.id),d=detailOf(chg.type,chg.id),name=chg.type==='node'?x.label:`${nodeById(x.from).label} → ${nodeById(x.to).label}`;
+ const head=el('div',undefined,'chg-head'),close=el('button','✕','chg-x');close.type='button';close.setAttribute('aria-label',T.close);close.onclick=()=>closeChange(true);head.append(el('strong',name),el('span',x.status,'tag'),close);
+ const why=el('div',undefined,'explain');why.append(el('strong',T.why),document.createTextNode(d.why));
+ // A remembered 'Small flow' shows the rows of an element without steps and stays remembered.
+ const steps=!!(d.steps?.today?.length||d.steps?.planned?.length),form=chgForm==='flow'&&!steps?'rows':chgForm,sw=el('div',undefined,'seg'),parts=[head,why,sw];
+ for(const k of ['rows','flow','sentences']){const b=el('button',T[k],'btn');b.type='button';b.dataset.form=k;b.setAttribute('aria-pressed',String(k===form));sw.append(b);
+  if(k==='flow'&&!steps){const no=el('span',T.noSteps);no.id='chg-no-steps';no.hidden=true;parts.push(no);b.title=T.noSteps;b.setAttribute('aria-disabled','true');b.setAttribute('aria-describedby',no.id);continue;}
+  b.onclick=()=>{const had=document.activeElement===b,x0=c.style.left,y0=c.style.top,h0=c.offsetHeight;chgForm=k;try{localStorage.setItem('dfw-chg-form',k);}catch{}drawChange();
+   // The pointer is on the switch: a form that is no taller leaves the card where it was.
+   if(c.offsetHeight<=h0){c.style.left=x0;c.style.top=y0;}
+   if(had)c.querySelector(`[data-form=${k}]`).focus();};}
+ parts.push(form==='flow'?flowForm(d,x.status):form==='sentences'?sentencesForm(d):rowsForm(d,x.status));
+ for(const o of d.open||[]){const p=el('div',undefined,'chg-open');p.append(el('strong',T.open),document.createTextNode(o));parts.push(p);}
+ c.replaceChildren(...parts);c.setAttribute('aria-label',T.toPlanned+': '+name);c.hidden=false;placeChange();}
+function rowsForm(d,status){const T=CHG_TEXT,t=el('table',undefined,'chg-rows'),head=el('thead'),body=el('tbody'),hr=el('tr'),th=(text,scope,cls)=>{const c=el('th',text,cls);c.scope=scope;return c;};
+ hr.append(el('td'),th(T.today,'col'),th(T.planned,'col','chg-p'));head.append(hr);t.append(head,body);
+ for(const r of d.rows){const tr=el('tr'),a=el('td',r.today||T.notThere,r.today?'':'chg-none'),b=el('td',r.planned||T.gone,'chg-p'+(r.planned?'':' chg-none'));b.style.borderLeftColor=`var(--${status})`;tr.append(th(r.what,'row'),a,b);body.append(tr);}
+ return t;}
+function flowForm(d,status){const T=CHG_TEXT,box=el('div',undefined,'chg-flow');
+ for(const [k,none] of [['today',T.notThere],['planned',T.gone]]){const col=el('div'),steps=d.steps?.[k]||[];col.append(el('div',T[k],'chg-th'));if(!steps.length)col.append(el('div',none,'chg-none'));
+  // Only a mark the page has a word for gets a tag and a border; any other step is drawn plain.
+  steps.forEach((s,i)=>{const tag=Object.hasOwn(T.marks,s.mark)?T.marks[s.mark]:'',b=el('div',undefined,'chg-step'+(tag?' m-'+s.mark:''));if(i)col.append(el('div','↓','chg-arrow'));
+   if(tag)b.append(el('span',tag,'tag'));b.append(document.createTextNode(s.text));col.append(b);});
+  box.append(col);}
+ return box;}
+function sentencesForm(d){const T=CHG_TEXT,box=el('div',undefined,'chg-sent');
+ for(const [k,none] of [['today',T.todayNone],['planned',T.plannedNone]]){const said=d.rows.filter(r=>r[k]).map(r=>r.what+': '+r[k]),s=said.length?T[k]+': '+said.join('; ').replace(/\.?\s*$/,'.'):none,i=s.indexOf(':')+1,p=el('p');
+  p.append(el('b',s.slice(0,i)),document.createTextNode(s.slice(i)));box.append(p);}
+ return box;}
+function anchorOf(c){const q=id=>`[data-id="${CSS.escape(id)}"]`,box=id=>($('nodes').querySelector(q(id))||$('frames').querySelector(q(id)+' .frame-head'))?.getBoundingClientRect()||null;
+ if(c.type==='node')return box(rep(c.id));
+ const e=edgeById(c.id),g=geo.get(c.id);if(!e)return null;
+ if(g){const r=$('canvas').getBoundingClientRect(),x=r.left+(c.x??g.mx)*zoom,y=r.top+(c.y??g.my)*zoom;return{left:x,right:x,top:y,bottom:y};}
+ // An arrow inside one closed group is not drawn; the group's box stands for both its ends.
+ return rep(e.from)===rep(e.to)?box(rep(e.from)):null;}
+function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.min(430,innerWidth-24);if(!a){closeChange();return;}
+ c.style.width=w+'px';const h=c.offsetHeight,inX=v=>Math.max(12,Math.min(v,innerWidth-12-w)),inY=v=>Math.max(12,Math.min(v,innerHeight-12-h)),r=a.right+12,l=a.left-12-w,under=a.bottom+12,over=a.top-12-h;
+ // Beside it when a side has room, else under or over it; if nothing fits, the side with the smaller move, on a tie the left, which leaves the flag free.
+ let x=inX(a.left),y=inY(a.top);
+ if(inX(r)===r)x=r;else if(inX(l)===l)x=l;else if(inY(under)===under)y=under;else if(inY(over)===over)y=over;else x=Math.abs(r-inX(r))<Math.abs(l-inX(l))?inX(r):inX(l);
+ c.style.left=x+'px';c.style.top=y+'px';}
+// Only a pop-up opened by keyboard took the focus, so only that one gives it back to the link.
+function closeChange(focusBack){const back=focusBack&&chg?.kb;chg=null;$('chg').hidden=true;if(back)chgLink()?.focus();}
+// The side panel redraws its link and the head row hides its own, so the link is looked up when it is needed, never kept.
+function chgLink(){return sideOpen?$('inspector').querySelector('.chg-link'):$('mini-chg').hidden?null:$('mini-chg');}
+// The link can be far from its element: the map, then the window, scrolls by the least that shows the anchor.
+function showAnchor(){const v=$('viewport'),r=v.getBoundingClientRect(),by=(lo,hi,a,b)=>a<lo?a-lo:b>hi?b-hi:0;let a=anchorOf(chg);if(!a)return;
+ v.scrollLeft+=by(r.left+12,r.left+v.clientWidth-12,a.left,a.right);v.scrollTop+=by(r.top+12,r.top+v.clientHeight-12,a.top,a.bottom);a=anchorOf(chg);
+ scrollBy(by(12,innerWidth-12,a.left,a.right),by(12,innerHeight-12,a.top,a.bottom));}
+// A select redraws every box and arrow, so the browser reports no double-click: two taps on one element within TAP_MS stand for it.
+const TAP_MS=450;
+function tap(type,id,flag,ev){const key=type+':'+id,t=Date.now(),twice=lastTap?.key===key&&t-lastTap.t<=TAP_MS;lastTap=twice?null:{key,t};
+ // The second tap's own press may have just closed this pop-up; a double-click still ends open.
+ if(twice)chgWas=null;if(twice||flag)openChange(type,id,ev);}
+$('mini-chg').onclick=ev=>{if(sel)openChange(sel.type,sel.id,ev,ev.detail===0);};
+// The card stands last in the page, so Tab at its ends closes it and goes on from the link: forward to the control after it, back to the link itself.
+$('chg').addEventListener('keydown',ev=>{const all=[...$('chg').querySelectorAll('button')];if(ev.key!=='Tab'||!(ev.shiftKey?[all[0],$('chg')]:[all[all.length-1]]).includes(ev.target))return;
+ const link=chgLink();closeChange();if(ev.shiftKey)ev.preventDefault();link?.focus();});
+document.addEventListener('pointerdown',ev=>{chgWas=null;if(chg&&!$('chg').contains(ev.target)){chgWas=chg.type+':'+chg.id;closeChange();}},true);
+// The reader's own scrolling closes it: the wheel, or a scroll key the page did not handle and that is not on a control.
+addEventListener('wheel',ev=>{if(chg&&!ev.ctrlKey&&!ev.metaKey&&!$('chg').contains(ev.target))closeChange();},{passive:true});
+addEventListener('keydown',ev=>{if(!chg)return;if(ev.key==='Escape')closeChange(true);
+ else if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(ev.key)&&!ev.defaultPrevented&&!ev.target.closest('button,a,input,textarea,select,summary,#chg'))closeChange();});
+// When the page itself moves the map, the pop-up takes its place beside its element again.
+addEventListener('resize',placeChange);addEventListener('scroll',placeChange,{passive:true});$('viewport').addEventListener('scroll',placeChange,{passive:true});
 function renderWatch(){const w=$('watch');if(SNAP||watching===null){w.hidden=true;return;}w.hidden=false;w.className='watch'+(watching?'':' off');
  w.textContent=watching?'Claude is watching: feedback reaches Claude within seconds.':'Claude is not watching right now: feedback is saved, but write any message in chat so Claude picks it up.';}
 function renderClosed(){const c=model.closed;$('feedback-box').hidden=!!c;if(c)setStatus(`Review closed at revision ${model.revision}.${c.doc?' The doc is at '+c.doc+'.':''} This page no longer updates.`);return !!c;}
@@ -310,7 +420,7 @@ function renderSide(){const f=flow(),s=step();
  {const e=edgeById(s.edge),c=$('step-change'),W2={proposed:'New: not in the code yet.',changed:'Changed from today.',removed:'Removed.',uncertain:'Not confirmed in the code.'},t=s.change||W2[e.status];c.hidden=!t;c.className='change s-'+e.status;if(t)c.replaceChildren(el('b','What changes'),el('div',t));}
  {const m=$('mini-step');m.hidden=sideOpen;m.replaceChildren(el('b',`${index+1}/${f.steps.length} ${s.title}`),document.createTextNode(s.change?' — '+s.change:s.text?' — '+s.text:''));m.title=m.textContent;}
  $('prev').disabled=index===0;$('next').disabled=index===f.steps.length-1;
- renderChoices();renderInspector();
+ renderChoices();renderInspector();$('mini-chg').hidden=sideOpen||!detailOf(sel.type,sel.id)||!anchorOf(sel);
  const ds=model.decisions||[];$('decisions-box').hidden=!ds.length;$('decisions').replaceChildren(...ds.map(d=>{const li=el('li');li.append(el('strong',d.summary));if(d.rationale)li.append(el('div',d.rationale,'meta'));return li;}));}
 
 function renderChoices(){const box=$('choices');box.replaceChildren();const f=flow(),s=step();
@@ -321,7 +431,7 @@ function renderChoices(){const box=$('choices');box.replaceChildren();const f=fl
    // A choice whose options all switch flows is navigation: switch locally, tell no one.
    if(nav)b.setAttribute('aria-pressed',String(o.flow===flowId));
    if(SNAP&&!nav)b.disabled=true;
-   b.onclick=async()=>{if(o.flow&&o.flow!==flowId){flowId=o.flow;index=0;sel=null;reveal();}if(nav||SNAP){render();return;}await submit({type:'choose',targetType:'choice',targetId:c.id,optionId:o.id});render();};d.append(b);}
+   b.onclick=async()=>{if(o.flow&&o.flow!==flowId){closeChange();flowId=o.flow;index=0;sel=null;reveal();}if(nav||SNAP){render();return;}await submit({type:'choose',targetType:'choice',targetId:c.id,optionId:o.id});render();};d.append(b);}
   if(sent.length)d.append(el('p','Sent — waiting for Claude to research and update the design.','meta'));box.append(d);}
  if(box.childNodes.length)box.append(el('div'));}
 
@@ -331,7 +441,12 @@ function renderInspector(){const box=$('inspector');box.replaceChildren();
  box.append(el('div',sel.type==='node'?'Selected component':'Selected connection','meta'));
  if(sel.type==='node'){box.append(el('h3',item.label));const t=el('div');t.append(el('span',item.level,'tag'),el('span',item.status,'tag'));box.append(t);if(item.parent)box.append(el('div','Inside '+nodeById(item.parent).label,'meta'));}
  else{const a=nodeById(item.from),b=nodeById(item.to);box.append(el('h3',`${a.label} → ${b.label}`));const t=el('div');t.append(el('span',item.kind,'tag'),el('span',item.status,'tag'),el('span',item.label,'tag'));box.append(t);}
+ // The description of a changed element is about today, so it stands under that label when the detail tells the plan.
+ const det=detailOf(sel.type,item.id),type=sel.type;if(det&&item.status==='changed'&&item.description)box.append(el('div',CHG_TEXT.today,'label'));
  if(item.description)box.append(el('p',item.description,'step-text'));
+ if(det){const p=el('p',undefined,'chg-why'),b=el('button',CHG_TEXT.link,'chg-link');p.append(el('b',CHG_TEXT.why+':'),document.createTextNode(' '+det.why));box.append(p);
+  b.type='button';b.onclick=ev=>openChange(type,item.id,ev,ev.detail===0);if(anchorOf(sel))box.append(b);}
+ else if(!item.changeDetail&&['changed','proposed'].includes(item.status))box.append(el('p',CHG_TEXT.notWritten,'meta'));
  if(item.explain){const d=el('div',undefined,'explain');d.append(el('strong','Claude explains'),document.createTextNode(item.explain));box.append(d);}
  else if(pendingFor(sel.type,item.id).some(p=>p.type==='explain'||p.type==='note'))box.append(el('p','Claude is writing an answer…','meta'));
  if(item.source){try{const u=new URL(item.source);if(u.protocol==='https:'){const a=el('a','View source');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}}catch{}}
@@ -351,7 +466,7 @@ $('send-explain').onclick=()=>{if(!sel)return;submit({type:'explain',targetType:
 $('send-note').onclick=()=>{if(!sel)return;submit({type:'note',targetType:sel.type,targetId:sel.id,text:$('note').value});};
 $('send-challenge').onclick=()=>{if(!sel)return;if(!$('note').value.trim()){$('feedback-status').textContent='Say what is wrong, or pick one of the alternatives.';$('note').focus();return;}submit({type:'challenge',targetType:sel.type,targetId:sel.id,text:$('note').value});};
 
-function go(i){index=Math.max(0,Math.min(flow().steps.length-1,i));sel={type:'edge',id:step().edge};reveal();render();focusStep();}
+function go(i){closeChange();index=Math.max(0,Math.min(flow().steps.length-1,i));sel={type:'edge',id:step().edge};reveal();render();focusStep();}
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play';}
 $('prev').onclick=()=>{stop();go(index-1);};$('next').onclick=()=>{stop();go(index+1);};
 $('play').onclick=()=>{if(timer){stop();return;}if(index===flow().steps.length-1)go(0);$('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(index>=flow().steps.length-1){stop();return;}go(index+1);},1800);};
@@ -359,7 +474,7 @@ $('flow').onchange=e=>{stop();flowId=e.target.value;history.replaceState(null,''
 addEventListener('hashchange',()=>{const id=hashFlow();if(model&&id!==flowId&&model.flows.some(f=>f.id===id)){stop();flowId=id;onlyFlow=true;go(0);}});
 $('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;render();};
 $('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
-function setView(v){view=v;try{localStorage.setItem('dfw-view',v);}catch{}const t=v==='today'?todayOf(flow()):v==='planned'?plannedOf(flow()):flow();if(t.id!==flowId){stop();flowId=t.id;go(0);return;}render();}
+function setView(v){closeChange();view=v;try{localStorage.setItem('dfw-view',v);}catch{}const t=v==='today'?todayOf(flow()):v==='planned'?plannedOf(flow()):flow();if(t.id!==flowId){stop();flowId=t.id;go(0);return;}render();}
 for(const v of ['today','planned','compare'])$('v-'+v).onclick=()=>setView(v);
 $('reset').onclick=()=>{if(onlyFlow){delete flowPos[posKey()];render();return;}usePositions();inFlow=flowNodes();arrange(model.flows.flatMap(flowEdgeIds).concat(model.edges.map(e=>e.id)));render();};
 // Side panel: hide it to give the diagram the full width; the current step stays readable in the diagram header.
@@ -372,8 +487,10 @@ const INTRO={
  design:['Claude drafted this design for you to review.','Step through a flow on the right, or press Play. Click any box or arrow to see what it is. Explain this, Ask, This is wrong and Use this instead reach Claude, who updates the graph here. Browsing, dragging and collapsing change nothing.'],
  explain:['How this change works, mapped from the code.','Step through a flow on the right, or press Play. Click any box or arrow, then Explain this for a plain answer in this panel. Ask sends a question. Browsing, dragging and collapsing change nothing.'],
  snapshot:['Read-only copy of a Claude walkthrough.','Step through a flow on the right, or press Play. Click any box or arrow to read what it is. Nothing here is sent anywhere.']};
-function introKey(){return 'dfw-intro-'+(SNAP?'snapshot':model.mode||'design');}
-function renderIntro(){const [t,x]=INTRO[SNAP?'snapshot':model.mode||'design'];$('intro-title').textContent=t;$('intro-text').textContent=x;
+// A map with no change detail keeps the earlier text and key: none of its flags opens anything.
+const anyDetail=()=>[...model.nodes,...model.edges].some(x=>x.changeDetail);
+function introKey(){return (anyDetail()?'dfw-intro2-':'dfw-intro-')+(SNAP?'snapshot':model.mode||'design');}
+function renderIntro(){const [t,x]=INTRO[SNAP?'snapshot':model.mode||'design'];$('intro-title').textContent=t;$('intro-text').textContent=anyDetail()?x+' '+CHG_TEXT.intro:x;
  let seen=false;try{seen=localStorage.getItem(introKey())==='1';}catch{}$('intro').hidden=seen;
  $('header-kind').textContent=model.mode==='explain'?'Code walkthrough':'Design walkthrough';
  const terms=model.terms||[];$('terms-box').hidden=!terms.length;$('terms').replaceChildren(...terms.flatMap(t=>[el('dt',t.term),el('dd',t.meaning)]));}
@@ -391,16 +508,16 @@ function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=mode
  if(IMAGE&&onlyFlow)for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;
  if(sel&&!(sel.type==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;
  $('title').textContent=model.title;document.title=model.title;$('subtitle').textContent=model.subtitle;$('subtitle').title=model.subtitle;
- renderIntro();if(first)legend();reveal();render();
+ renderIntro();if(first)legend();reveal();render();if(chg){if(detailOf(chg.type,chg.id))drawChange();else closeChange();}
  // The picture is as wide as the diagram; the legend wraps to fit it.
  if(IMAGE){const p=document.querySelector('.panel');p.style.width=Math.ceil(canvasW)+'px';const r=p.getBoundingClientRect();document.body.dataset.size=`${Math.ceil(r.width)}x${Math.ceil(r.height)}`;}
  const waiting=pending.length?` ${pending.length} item(s) waiting for Claude.`:'';
 if(renderClosed())return;
  setStatus(first?`Revision ${model.revision}. ${model.revisionNote||''}${waiting}`:`Updated to revision ${model.revision}: ${model.revisionNote||'review the changed steps.'}${waiting}`);}
-async function poll(){try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(d.watching!==watching){watching=d.watching;renderWatch();}
+async function poll(){let f='';try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(r.status===503){const b=await r.json().catch(()=>0);if(typeof b?.faults==='string')f=b.faults;}if(!r.ok)throw 0;const d=await r.json();if(d.watching!==watching){watching=d.watching;renderWatch();}
  if(!model||d.version!==version)load(d.model,d.version,d.pending,!model);else if(JSON.stringify(d.pending)!==JSON.stringify(pending)){pending=d.pending;render();}
  if(offline&&!model.closed)setStatus(`Reconnected. Revision ${model.revision}.`);offline=false;}
- catch(e){if(e)console.error(e);if(!offline&&!model?.closed){setStatus('Local session unavailable. Your view is kept; reconnect before sending feedback.',true);watching=null;renderWatch();}offline=true;}}
+ catch(e){if(e)console.error(e);const lines=f.split('\n');if((!offline||f!==faults)&&!model?.closed){setStatus(f?CHG_TEXT.faulty+' '+lines[0]+(lines.length>1?` (+${lines.length-1} more)`:''):'Local session unavailable. Your view is kept; reconnect before sending feedback.',true);watching=null;renderWatch();}offline=true;faults=f;}}
 legend();
 // Read-only snapshot (snapshot.mjs): the model is embedded and nothing is sent anywhere.
 if(SNAP){document.body.classList.add('snapshot');load(SNAP.model,SNAP.version,[],true);setStatus(`Read-only snapshot of revision ${SNAP.model.revision}, taken ${SNAP.takenAt}. ${SNAP.model.revisionNote||''}`);return;}
