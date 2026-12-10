@@ -303,7 +303,7 @@ function dragNode(b,id){let d=null;
  b.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.classList.contains('toggle'))return;d={sx:ev.clientX,sy:ev.clientY,x:positions[id].x,y:positions[id].y,moved:false,flag:ev.target.classList.contains('has-change')};b.setPointerCapture(ev.pointerId);});
  b.addEventListener('pointermove',ev=>{if(!d)return;const dx=(ev.clientX-d.sx)/zoom,dy=(ev.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){const top=ancestors(id).length*(HEAD+PAD);positions[id]={x:Math.max(ancestors(id).length*PAD,d.x+dx),y:Math.max(top,d.y+dy)};b.style.left=positions[id].x+'px';b.style.top=positions[id].y+'px';liveRedraw();}});
  b.addEventListener('pointerup',ev=>{if(!d)return;const {moved,flag}=d;d=null;if(moved)render();else{select('node',id);tap('node',id,flag,ev);}});
- b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
+ b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
 function descendants(id){return children(id).flatMap(c=>[c.id,...descendants(c.id)]);}
 // render() replaces the header mid-drag, so the drag listens on window rather than on the header.
 function dragGroup(head,id){
@@ -342,7 +342,7 @@ function detailOf(type,id){const x=type==='node'?nodeById(id):edgeById(id);retur
 function openChange(type,id,ev,kb){if(!detailOf(type,id))return;if(!kb&&chgWas===type+':'+id){chgWas=null;return;}
  // The select has redrawn the arrows, so a click on one is told by its class; the point is kept in canvas pixels to stay on the arrow.
  const r=$('canvas').getBoundingClientRect(),at=type==='edge'&&ev?.target.classList.contains('hit');
- stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined};if(ev?.target.closest('.chg-link'))showAnchor();drawChange();}
+ stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined};if(ev?.target.closest('.chg-link'))showAnchor();drawChange();if(kb)$('chg').focus();}
 function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(chg.id):edgeById(chg.id),d=detailOf(chg.type,chg.id),name=chg.type==='node'?x.label:`${nodeById(x.from).label} → ${nodeById(x.to).label}`;
  const head=el('div',undefined,'chg-head'),close=el('button','✕','chg-x');close.type='button';close.setAttribute('aria-label',T.close);close.onclick=()=>closeChange(true);head.append(el('strong',name),el('span',x.status,'tag'),close);
  const why=el('div',undefined,'explain');why.append(el('strong',T.why),document.createTextNode(d.why));
@@ -384,7 +384,10 @@ function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.mi
  let x=inX(a.left),y=inY(a.top);
  if(inX(r)===r)x=r;else if(inX(l)===l)x=l;else if(inY(under)===under)y=under;else if(inY(over)===over)y=over;else x=Math.abs(r-inX(r))<Math.abs(l-inX(l))?inX(r):inX(l);
  c.style.left=x+'px';c.style.top=y+'px';}
-function closeChange(focusBack){chg=null;$('chg').hidden=true;}
+// Only a pop-up opened by keyboard took the focus, so only that one gives it back to the link.
+function closeChange(focusBack){const back=focusBack&&chg?.kb;chg=null;$('chg').hidden=true;if(back)chgLink()?.focus();}
+// The side panel redraws its link and the head row hides its own, so the link is looked up when it is needed, never kept.
+function chgLink(){return sideOpen?$('inspector').querySelector('.chg-link'):$('mini-chg').hidden?null:$('mini-chg');}
 // The link can be far from its element: the map, then the window, scrolls by the least that shows the anchor.
 function showAnchor(){const v=$('viewport'),r=v.getBoundingClientRect(),by=(lo,hi,a,b)=>a<lo?a-lo:b>hi?b-hi:0;let a=anchorOf(chg);if(!a)return;
  v.scrollLeft+=by(r.left+12,r.left+v.clientWidth-12,a.left,a.right);v.scrollTop+=by(r.top+12,r.top+v.clientHeight-12,a.top,a.bottom);a=anchorOf(chg);
@@ -395,6 +398,9 @@ function tap(type,id,flag,ev){const key=type+':'+id,t=Date.now(),twice=lastTap?.
  // The second tap's own press may have just closed this pop-up; a double-click still ends open.
  if(twice)chgWas=null;if(twice||flag)openChange(type,id,ev);}
 $('mini-chg').onclick=ev=>{if(sel)openChange(sel.type,sel.id,ev,ev.detail===0);};
+// The card stands last in the page, so Tab at its ends closes it and goes on from the link: forward to the control after it, back to the link itself.
+$('chg').addEventListener('keydown',ev=>{const all=[...$('chg').querySelectorAll('button')];if(ev.key!=='Tab'||!(ev.shiftKey?[all[0],$('chg')]:[all[all.length-1]]).includes(ev.target))return;
+ const link=chgLink();closeChange();if(ev.shiftKey)ev.preventDefault();link?.focus();});
 document.addEventListener('pointerdown',ev=>{chgWas=null;if(chg&&!$('chg').contains(ev.target)){chgWas=chg.type+':'+chg.id;closeChange();}},true);
 // The reader's own scrolling closes it: the wheel, or a scroll key the page did not handle and that is not on a control.
 addEventListener('wheel',ev=>{if(chg&&!ev.ctrlKey&&!ev.metaKey&&!$('chg').contains(ev.target))closeChange();},{passive:true});

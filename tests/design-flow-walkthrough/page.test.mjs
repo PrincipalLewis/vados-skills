@@ -99,6 +99,33 @@ test('the dots and numbers on an arrow leave the click to the arrow', () => {
   }
 });
 
+// The text of one function of the script, up to the next one.
+const fn = name => code.slice(code.indexOf(`function ${name}(`), code.indexOf('\nfunction ', code.indexOf(`function ${name}(`)));
+
+test('the pop-up can take focus without being a tab stop', () => {
+  assert.match(/<\w+[^<>]*\sid="chg"[^<>]*>/.exec(html)?.[0] ?? '', /\stabindex="-1"/);
+});
+
+test('the script names the dialog from the wording and marks the pressed and the disabled form', () => {
+  for (const attr of ['aria-pressed', 'aria-disabled', 'aria-describedby', 'aria-label']) assert.ok(code.includes(attr), `${attr} is not in the script`);
+  assert.match(fn('drawChange'), /'aria-label',\s*\w+\.toPlanned\s*\+\s*': '/);
+});
+
+test('the rows form sets the scope of its head cells and of the first cell of each row', () => {
+  assert.match(fn('rowsForm'), /\.scope\s*=/);
+  for (const scope of ['col', 'row']) assert.ok(fn('rowsForm').includes(`'${scope}'`), `no scope ${scope} in the rows form`);
+});
+
+test('Enter or Space on a box leaves focus on the redrawn box', () => {
+  assert.match(code, /ev\.key==='Enter'\|\|ev\.key===' '\)\{[^\n]*?select\('node',id\);[^\n]*?\.focus\(\);return;\}/);
+});
+
+test('the pop-up takes focus from the keyboard, gives it back and lets Tab leave at its ends', () => {
+  assert.match(fn('openChange'), /\.focus\(/, 'openChange() focuses nothing');
+  assert.match(fn('closeChange'), /function closeChange\(focusBack\)\{[^\n]*\bfocusBack\b[^\n]*\.focus\(/, 'closeChange() does not use focusBack');
+  assert.match(code, /\$\('chg'\)\.addEventListener\('keydown',[^\n]*'Tab'/, 'no Tab rule on the pop-up');
+});
+
 test('the page has no HTML sink and evaluates no text', () => {
   for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
     assert.ok(!html.includes(sink), `${sink} is in the page`);
