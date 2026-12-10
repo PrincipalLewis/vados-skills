@@ -8,13 +8,13 @@ const html = fs.readFileSync(path.join(import.meta.dirname, '../../skills/design
 const code = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
 const INTRO = 'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.';
 const FAULTY = 'The model file has faults; showing the last loaded version.';
-// The pop-up's wordings by their key in CHG_TEXT; a dot goes into the nested object of the marks.
+// The wordings of the pop-up, its link and the side panel by their key in CHG_TEXT; a dot goes into the nested object of the marks.
 const POP_UP = {
   why: 'Why', today: 'Today', planned: 'Planned', open: 'Open', notThere: 'Not there', gone: 'Gone',
   'marks.new': 'new', 'marks.changed': 'changed', 'marks.gone': 'gone',
   rows: 'Rows', flow: 'Small flow', sentences: 'Sentences', close: 'Close',
   noSteps: 'No inner steps for this element.', todayNone: 'Today: not there.', plannedNone: 'Planned: gone.',
-  toPlanned: 'Today → Planned',
+  toPlanned: 'Today → Planned', link: 'Today → Planned ▸', notWritten: 'Change detail was not written for this map.',
 };
 
 // Evaluated alone in an empty context, so the literal can hold plain values only.
@@ -66,6 +66,24 @@ test('the pop-up gives its table the font of the card and is not shown in a flow
 test('a step marked changed takes the changed colour in its style rule', () => {
   const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.match(style, /\.chg-step\.m-changed\s*\{[^{}]*var\(--changed\)/);
+});
+
+test('the link of the head row is one button after the step line, with the wording of the link', () => {
+  assert.equal(html.split('id="mini-chg"').length - 1, 1, 'elements with id="mini-chg"');
+  const tag = /<button[^<>]*\sid="mini-chg"[^<>]*>([^<]*)<\/button>/.exec(html), step = html.indexOf('id="mini-step"');
+  assert.ok(tag, 'id="mini-chg" is not on a button');
+  assert.ok(step >= 0 && tag.index > step, 'the link is not after the step line');
+  assert.equal(tag[1], POP_UP.link);
+});
+
+test('the spacer of the head row goes when the step line shows, whatever stands between them', () => {
+  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.match(style, /\.mini-step:not\(\[hidden\]\)\s*~\s*\.spacer/);
+  assert.doesNotMatch(style, /\.mini-step:not\(\[hidden\]\)\s*\+\s*\.spacer/);
+});
+
+test('the flag as a way in and the link have their classes', () => {
+  for (const name of ['has-change', 'chg-link']) assert.ok(html.includes(name), `${name} is not in the page`);
 });
 
 test('the page has no HTML sink and evaluates no text', () => {
