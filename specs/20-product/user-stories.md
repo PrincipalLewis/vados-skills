@@ -36,8 +36,8 @@ Sources: F = finding in `../10-research/product-research.md`; H = hypothesis in 
 | US-009 | As a reader, I want a small Today and Planned flow of the element's inner steps, with the differing steps marked, so that I can check how it changes. | H2 partially validated: fits 6 of 23 elements. Exploratory. |
 | US-010 | As a reader, I want to switch between rows, small flow and sentences, and have the page remember my choice, so that I read each change in the form that suits it. | V: the owner asked to keep all three. |
 | US-011 | As a reader, I want to see what the design leaves open on an element so that a gap is not hidden behind a complete-looking detail. | V: 12 of 23 elements had one; the owner chose "Open" lines. |
-| US-012 | As a reader of a map written before this change, I want it to open as before, and a flagged element without detail to say so, so that old maps stay usable and a missing detail never looks like "nothing changes". | The owner's choice: open as is, require on the next revision. |
-| US-013 | As a reader using the keyboard, I want to open and close the detail without a mouse so that the detail is not mouse-only. | F: a second level needs a visible, labelled way in. |
+| US-012 | As a reader of a map written before this change, I want it to open as before, and a flagged element without detail to say so, so that old maps stay usable and a missing detail never looks like "nothing changes". | The owner's choice (2026-12-10, `requirements.md`): open as is, require on the next revision. |
+| US-013 | As a reader using the keyboard, I want to open and close the detail without a mouse, for every element the keyboard can select today (boxes, and arrows on a step), so that the detail is not mouse-only. | F: a second level needs a visible, labelled way in. |
 | US-014 | As an author answering "Explain this" on a flagged element, I want the rule to say that I fix the detail when the question shows it was unclear so that the next reader does not ask again. | F1: half of the questions are a repeat on the same element. |
 
 ### P2 — Nice to Have

@@ -37,7 +37,7 @@ A small card that opens beside a changed or proposed box or arrow, says why it c
 
 ### Before
 - **Context:** the reader steps through a flow with Next, or clicks around the map.
-- **Trigger:** a box or arrow carries a `changed` or `proposed` flag, or a step says "What changes".
+- **Trigger:** a box or arrow carries a `changed` or `proposed` flag.
 - **Today's behaviour:** read one or two sentences in the side panel; press "Explain this" and wait; or move on without knowing.
 - **Emotion:** unsure whether they understood the change.
 
@@ -45,7 +45,7 @@ A small card that opens beside a changed or proposed box or arrow, says why it c
 
 | Step | User sees | User does | System responds | User's state |
 |------|-----------|-----------|-----------------|-------------|
-| 1 | A box with a `changed` flag | Clicks it | Selects it; the side panel shows its description under "Today", the why, and "What changes ▸" | Oriented: knows there is more |
+| 1 | A box with a `changed` flag | Clicks it | Selects it; the side panel shows its description under "Today", the why, and "Today → Planned ▸" | Oriented: knows there is more |
 | 2 | The flag, the box, the link | Double-clicks the box, or clicks the flag, or the link | The card opens beside the box in the form they used last; the box stays outlined | Reading |
 | 3 | Why, then rows | Reads; maybe switches to Small flow | The card redraws in place | Comparing Today with Planned |
 | 4 | The map behind, still live | Clicks anywhere else, ✕ or Esc | The card closes; a click on another element also selects it | Back in the flow |
@@ -121,10 +121,10 @@ One card, beside the element, never modal, in the page's existing visual languag
 ### Key Interactions
 
 #### Opening
-- **What the user sees:** on a box with a detail, the status flag shows a pointer and a dotted underline, with the tooltip "What changes". In the side panel, a selected element with a detail shows the link "What changes ▸".
+- **What the user sees:** on a box with a detail, the status flag shows a pointer and a dotted underline, with the tooltip "Today → Planned"; its clickable area is at least 20 by 20 px at 100% zoom. In the side panel, a selected element with a detail shows the link "Today → Planned ▸". When the side panel is hidden, the link sits at the end of the one-line step bar that replaces it.
 - **What the user can do:** double-click the box, the arrow or an open group's header; click the flag; activate the link.
 - **System behavior:** the first click of a double-click selects the element as today; the second opens the card. A click on the flag selects and opens. Opening the card stops Play.
-- **Edge cases:** a drag is never a click, so a drag never opens the card. The "+ open" control of a closed group is not part of the double-click. An element without a detail opens nothing; its flag is plain. In a flow picture nothing is clickable and the flag is plain.
+- **Edge cases:** a drag is never a click, so a drag never opens the card. The "+ open" control of a closed group is not part of the double-click. An element without a detail opens nothing; its flag is plain. In a flow picture nothing is clickable and the flag is plain. When the map is zoomed out so far that the flag is too small to hit, the double-click on the whole box and the link remain.
 
 #### Reading
 - **What the user sees**, top to bottom:
@@ -133,42 +133,46 @@ One card, beside the element, never modal, in the page's existing visual languag
   3. the form switch, the page's segmented control at a smaller size: Rows, Small flow, Sentences;
   4. the detail in the chosen form;
   5. "Open" lines, if any, each with a dotted left border in the page's colour for `uncertain`.
-- **Rows:** three columns: the *what* in bold muted text; Today in muted text; Planned in normal text with a left border in the element's status colour. Column heads "Today" and "Planned" in the page's small upper-case label style. "Not there" stands in for a missing Today text.
-- **Small flow:** two columns headed "Today" and "Planned". Each step is a small box in the style of the map's boxes, joined by "↓". A new step has a dashed border in the colour for `proposed`; a changed step a solid border in the colour for `changed`; a gone step the colour for `removed` and a strike-through. Unmarked steps use the plain border.
+- **Rows:** a table of three columns: the *what* in bold muted text; Today in muted text; Planned in normal text with a left border in the element's status colour. Column heads "Today" and "Planned" in the page's small upper-case label style. "Not there" stands in for a missing Today text, "Gone" for a missing Planned text on a `removed` element.
+- **Small flow:** two columns headed "Today" and "Planned". Each step is a small box in the style of the map's boxes, joined by "↓". A marked step carries a small word tag in the page's tag style, "new", "changed" or "gone", and a border: dashed in the colour for `proposed` for new, solid in the colour for `changed` for changed, the colour for `removed` and a strike-through for gone. Unmarked steps use the plain border and no tag.
 - **Sentences:** two short paragraphs, "Today: …" and "Planned: …", the label in bold muted text.
-- **Edge cases:** no steps: the line "No inner steps for this element." and then the rows. A `proposed` element with Planned steps only: "Not there" under "Today". Text longer than the card: the card grows to 72% of the window's height, then scrolls inside. A word longer than a cell wraps.
+- **Edge cases:** no steps: the choice "Small flow" is disabled, with the tooltip "No inner steps for this element.", and the rows show; a remembered "Small flow" stays remembered for the next element that has steps. A `proposed` element with Planned steps only: "Not there" under "Today". A `removed` element: "Gone" under "Planned". Text longer than the card: the card grows to 80% of the window's height, then scrolls inside, and that scrolling never scrolls the map. A word longer than a cell wraps. Measured in the mock: a detail at every cap is 476 px high in the rows form, about 615 px with two open lines.
 
 #### Placement
 - **A box:** the card's top edge lines up with the box's top edge, 12 px to the right of the box; if it would leave the window, 12 px to the left of the box; then it is moved up or down to stay inside the window with a 12 px margin. It never covers its own box unless the window is narrower than box plus card.
 - **An arrow:** beside the point clicked, by the same rule; opened from the panel link, beside the arrow's middle.
 - **An open group's header:** beside the header.
+- **Not on screen:** opened from the link, the element is brought into view first. An element that is not drawn (inside a closed group, or hidden by the version switch) opens the card beside the box that stands for it.
 - **Size:** 430 px wide at most, never wider than the window less 24 px. The card's size does not follow the map's zoom.
 - **Belonging:** the element is selected by the same gesture, so it carries the page's selection outline while the card is open, and the card's title names it.
 
 #### Closing
 - **What the user can do:** click anywhere outside the card, press Esc, or activate ✕.
-- **System behavior:** the card closes. The click outside also does what it would do without the card: select another element, start a pan, press a button. Scrolling or zooming the map closes the card, because the card would no longer sit beside its element. A step change (Next, Prev, Play, a step in the list), a flow change or a change of the version switch closes it.
-- **Edge cases:** a new revision of the model while the card is open: the card redraws from the new detail; if the element or its detail is gone, it closes.
+- **System behavior:** the card closes. The click outside also does what it would do without the card: select another element, start a pan, press a button. The reader scrolling or zooming the map, or scrolling the window, closes the card, because the card would no longer sit beside its element. A step change (Next, Prev, Play, a step in the list), a flow change or a change of the version switch closes it.
+- **Edge cases:** a new revision of the model while the card is open: the card redraws from the new detail and is placed again; if the element or its detail is gone, it closes. A click on "Ask / comment" or "This is wrong" is a click outside, so it closes the card (an open question below).
 
 #### Keyboard and focus
-- The side panel link is a button; Enter or Space opens the card and moves focus to the card.
-- Tab moves through the form switch and ✕; when focus leaves the card, the card closes.
-- Esc closes the card and returns focus to the link.
+- The link is a button; Enter or Space opens the card and moves focus to the card itself.
+- Tab goes through the form switch and ✕. After a form change the card redraws and focus stays on the chosen form.
+- Esc or ✕ closes the card and returns focus to the link. The side panel may have been redrawn meanwhile, so the link is found again by its element.
+- Tab past the last control closes the card; focus goes on to the control after the link.
 - Opened with the pointer, the card takes no focus; Esc still closes it.
-- The card is announced as a dialog named "What changes: " plus the element's name. The pressed form is announced as pressed.
+- The card is announced as a dialog named "Today → Planned: " plus the element's name. The pressed form is announced as pressed; the rows are read as a table; the step tags are read as text.
+- Reach: the keyboard selects boxes, and arrows by stepping through a flow, so the link reaches those. An arrow on no step and an open group's header cannot be selected by keyboard today; this build leaves that as it is.
 
 #### With the version switch
 - The card is the same in Today, Planned and Compare: it always shows both versions. The switch decides which elements are on the map, not what the card says.
 - A `proposed` element is not drawn in Today, so no card can be opened on it there.
 
 #### The side panel
-- For a `changed` element, the description sits under the small label "Today".
-- Under the description: "Why: " and the why sentence, then "What changes ▸".
-- For a flagged element without a detail (a map written before this change): "Change detail was not written for this map." in the page's muted text. No link.
+- For a `changed` element with a detail, the description sits under the small label "Today".
+- Under the description: "Why: " and the why sentence, then "Today → Planned ▸".
+- For a `changed` or `proposed` element without a detail (a map written before this change): "Change detail was not written for this map." in the page's muted text. No "Today" label, no link. A `removed` or `uncertain` element without a detail shows nothing more than today.
+- The step block keeps its heading "What changes" and its one line about the step. The link is worded "Today → Planned ▸" so the two are not taken for one: the block is about the step, the link about the selected element.
 
 #### The read-only copy and the intro line
 - The copy behaves the same; nothing is sent anywhere.
-- The intro line of all three kinds of page (design, explain, read-only) gains one sentence: "Double-click a changed or proposed box or arrow to see what changes."
+- The intro line of all three kinds of page (design, explain, read-only) gains one sentence: "Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned." A reader who dismissed the earlier intro sees the intro once more.
 
 ### Information Hierarchy
 1. **Why**: first, because it is the question asked most often after "what" and the shortest to read.
@@ -184,9 +188,10 @@ Each is a trade-off with a lean; the lean is what the rest of this file describe
 
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
-| A visible way in for arrows, which have no flag | The side panel link, shown as soon as the arrow is selected; no new mark on the arrow | Arrows drew 18 of 31 questions, so they need a visible way in; the link is one click away and labelled. A mark on every flagged arrow would crowd a map that already carries step numbers and issue marks. Choose a mark on the arrow if readers of the next maps miss the link. |
+| A visible way in for arrows, which have no flag | The link, shown as soon as the arrow is selected: in the side panel, or in the one-line step bar when the panel is hidden; no new mark on the arrow | Arrows drew 18 of 31 questions, so they need a visible way in; the link is one click away and labelled. A mark on every flagged arrow would crowd a map that already carries step numbers and issue marks. Choose a mark on the arrow if readers of the next maps miss the link. |
 | What a step change does to an open card | Closes it, and opening a card stops Play | The card belongs to one element; Play would close it under the reader. Choose "the card follows the current step" only if readers want to play a flow with the card open. |
 | Card size under zoom | Fixed | Text stays readable when the map is zoomed out to fit. |
+| The link's words | "Today → Planned ▸", not the mock's "What changes ▸" | The step block of the panel is already headed "What changes"; two things with one name in one panel would be taken for one. Choose the mock's words if the step block is renamed instead. |
 | Pinning a card | No | The owner asked for "close on a click outside"; one card at a time keeps the map clear. |
 | The why in the side panel as well as in the card | Yes | It answers the most common question on the first click, at no cost to the author. The rows stay in the card only, so the panel does not become a second card. |
 
@@ -198,11 +203,11 @@ Each is a trade-off with a lean; the lean is what the rest of this file describe
 |-----------|-----------------|
 | Details on demand | One gesture on the element opens its detail; nothing is sent, nothing loads |
 | Progressive disclosure, two levels | Level one: flag, description, why. Level two: the card. No third level |
-| Visible, labelled way in | The flag's pointer and tooltip, the "What changes ▸" link, one sentence in the intro |
+| Visible, labelled way in | The flag's pointer and tooltip, the "Today → Planned ▸" link, one sentence in the intro |
 | Non-modal | The map stays live; the next click closes the card and still counts |
 | Show the difference with the original beside it | Today next to Planned in every form; marks on the steps that differ |
 | Recognition over recall | The page's own words (Today, Planned), colours (status colours) and box style |
-| Not colour alone | Dashed border for new, strike-through for gone, "Not there" in words |
+| Not colour alone | Word tags "new", "changed", "gone" on the steps; "Not there" and "Gone" in words |
 
 ---
 
@@ -225,6 +230,8 @@ Each is a trade-off with a lean; the lean is what the rest of this file describe
 - Is 450 ms right for the two clicks, on a trackpad and for a slow double-click?
 - Does the card hide a neighbour the reader needed? The owner did not say so in one sitting.
 - Touch screens: a double-tap was not designed; the flag and the link work there.
+- A click on "Ask / comment" closes the card the reader may want to quote from. Should the feedback box keep it open? That would bend the owner's "closes on a click outside".
+- Arrows on no step and group headers have no keyboard way in, as before this build.
 
 ---
 

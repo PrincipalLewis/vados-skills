@@ -170,3 +170,7 @@ Success criteria MUST be based on these hypothesis predictions — do not invent
 - no question of the kind "is this new or existing" on a `changed` element;
 
 each over the next two design maps after release.
+
+## Correction (2026-12-10, phase 4 review)
+
+The predictions' baseline (about 16 questions per 100 flagged elements) was taken on the 7 reviews that had a page question; over all 18 reviews it is about 7 per 100 (31 on 442). The predictions keep their meaning, questions on flagged elements fall by half, and `../20-product/requirements.md` restates baseline, targets and window on all maps.

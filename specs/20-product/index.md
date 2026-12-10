@@ -10,7 +10,7 @@ Every box and arrow of a design-flow-walkthrough map whose status is `changed` o
 
 **Confidence:** LOW. The spec rests on one reader's reviews and one sitting with a mock (`../10-research/validation-results.md`: 1 hypothesis validated, 5 partially). Requirements marked exploratory need a second look after the first two maps.
 
-**Words:** a *flagged element* is a box or arrow whose status is `changed` or `proposed`. *Change detail* is the content this spec adds to it. *Today* and *Planned* are the words of the page's version switch, used in both modes of the skill. The *model check* is `live/model.mjs`. The *read-only copy* is the page `live/snapshot.mjs` writes.
+**Words:** a *flagged element* is a box or arrow whose status is `changed` or `proposed`. *Change detail* is the content this spec adds to it. *Today* and *Planned* are the words of the page's version switch. In a design map Today is the code as it is and Planned is the design; in a map that explains PRs, Today is the code before the PRs and Planned is the code with them. The *model check* is `live/model.mjs`; its *strict level* runs when a map is written or revised, its *read level* when a stored map is opened. The *read-only copy* is the page `live/snapshot.mjs` writes.
 
 ## Documents
 
