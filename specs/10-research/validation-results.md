@@ -21,17 +21,18 @@ decision: PENDING
 | Map | Flagged elements | Detail written | Today statement read in the code | Step lists made sense | Model size | Time |
 |---|---|---|---|---|---|---|
 | `references/example-model.json` | 9 (3 boxes, 6 arrows) | 9 | not applicable: the example is made up | 1 | 5,468 → 7,633 bytes (+40%, about 240 per element) | a few minutes, by hand |
-| One real design map of the owner (not in this repo) | 23 (9 boxes, 14 arrows) | 23 | 23, by a subagent at the map's pinned commits; 2 of the 23 read a second time and matched | 6 | 41 KB → 56 KB (+36%, about 640 per element) | 11 minutes, one subagent |
+| One real design map of the owner (not in this repo) | 23 (9 boxes, 14 arrows) | 23 | 23, by a subagent at the map's pinned commits; 2 of the 23 read a second time and matched | 6 | 41,389 → 56,161 bytes as compact JSON (+36%, about 640 per element); 51,930 bytes on disk before | 11 minutes, one subagent |
 
-For a `proposed` element, "read in the code" means reading what does that job today, or searching the pinned commits and finding nothing. The why sentences have a median of 20 words; an element has 2.9 rows on average. 11 of the 23 ended with a note of something the design does not say.
+For a `proposed` element, "read in the code" means reading what does that job today, or searching the pinned commits and finding nothing. The why sentences have a median of 20 words; an element has 2.9 rows on average. Of the 23: 11 are complete with no note; 9 have complete rows plus a note of an open question about the design; 3 have a Planned cell that says the design does not tell (13%; the invalidation line was a fifth). No Today cell is unknown.
 
-**Mock (H1, H2, H4, H5, H8).** A scratch copy of `live/graph.html` got a pop-up, and a read-only page was built from each map with its detail. Not in this repo; phase 6 builds it for real. Three ways in (double-click on a box or arrow, a click on the box's flag, a link in the side panel), three forms (rows, small flow, sentences drawn from the rows), closed by a click outside, ✕ or Esc. Checked in a browser: each way in opens it, on a box and on an arrow; each way out closes it. On the real map's busiest element the pop-up is 402 px high as rows and 461 px as a small flow in a 900 px window, with no scrolling; it sits beside the box and covers the boxes on that side.
+**Mock (H1, H2, H4, H5, H8).** A scratch copy of `live/graph.html` got a pop-up, and a read-only page was built from each map with its detail. Not in this repo; phase 6 builds it for real. Three ways in (double-click on a box or arrow, a click on the box's flag, a link in the side panel), three forms (rows, small flow, sentences drawn from the rows), closed by a click outside, ✕ or Esc. Checked in a browser: double-click opens it on a box and on an arrow, the flag and the panel link open it on a box; a click outside, ✕ and Esc each close it. On the real map's busiest element the pop-up is 402 px high as rows and 461 px as a small flow in a 900 px window, with no scrolling; it sits beside the box and covers the boxes on that side.
 
 **The owner's sitting.** The owner tried the real-map mock on a `changed` box, a `proposed` box and a `changed` arrow, and answered four questions (paraphrased):
 - Form: could not choose; asked to keep all three, with the switch.
 - Still unclear after reading: nothing.
 - Way in: asked to keep all three.
 - Rule: detail required for every flagged element.
+- The mock's counter after the sitting, less the two opens made while checking it: 8 by double-click, 1 by the flag, 2 by the panel link. The owner had been told all three ways in.
 
 ## Hypothesis Results
 
@@ -97,7 +98,7 @@ For a `proposed` element, "read in the code" means reading what does that job to
 **Supporting evidence:**
 1. It works on boxes and on arrows, next to click-to-select and drag (the mock).
 2. The detail fits without scrolling (the mock).
-3. The owner accepted the pop-up and its size (the sitting).
+3. The owner accepted the pop-up and its size, and opened it by double-click 8 times of 11 (the sitting).
 
 **Contradicting evidence:**
 1. The owner asked for all three ways in, not double-click alone.
@@ -111,9 +112,9 @@ For a `proposed` element, "read in the code" means reading what does that job to
 **Verdict:** VALIDATED
 **Confidence:** LOW → LOW
 **Supporting evidence:**
-1. Detail was written for 32 of 32 flagged elements; for 0 of 23 on the real map it could not be established (the invalidation line was a fifth).
+1. Detail was written for 32 of 32 flagged elements. On the real map no Today cell is unknown, and 3 of 23 elements (13%) have a Planned cell the design does not tell; the invalidation line was a fifth. Under the owner's rule those 3 are investigated before the map is shown, or marked `uncertain`.
 2. The owner accepted the cost (11 minutes, +36%) and chose "required for every flagged element" (the sitting).
-3. Writing it surfaced 11 things the design does not say, and three places where the code today is finer than the map's text: the investigation the owner asked to happen when the map is built.
+3. Writing it surfaced open questions about the design on 12 of 23 elements (3 inside a cell, 9 as a note), and three places where the code today is finer than the map's text: the investigation the owner asked to happen when the map is built.
 
 **Contradicting evidence:**
 1. None.
@@ -155,7 +156,7 @@ The following validated hypotheses should drive the product spec:
 - H8: a small pop-up beside the element; ways in: double-click, the flag on the box, a link in the side panel; ways out: a click outside, ✕, Esc. Three forms with a switch: rows, small flow, sentences.
 
 For the spec to settle, from the trial:
-- where a gap in the design goes ("the design does not say …"): 11 of 23 elements had one;
+- where a gap in the design goes ("the design does not say …"): 12 of 23 elements had one, 3 of them inside a Planned cell; and whether such an element may stay `changed` or `proposed`;
 - how a row says which of its facts were read in the code;
 - the wording for a `proposed` element's empty Today, and for rows about a measure;
 - a step that changes only for some inputs;
