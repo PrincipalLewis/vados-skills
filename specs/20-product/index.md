@@ -20,3 +20,4 @@ Every box and arrow of a design-flow-walkthrough map whose status is `changed` o
 | `requirements.md` | Functional and non-functional requirements with acceptance criteria, the measurement plan, and "consider the opposite" |
 | `spec-proof.md` | Shown values, expected outputs and renders of the pop-up and the check's messages |
 | `ux-spec.md` | The interaction design of the pop-up (written by `/ux`) |
+| `ui-spec.md` | How the pop-up and the link look, in the page's existing colours and type (written by `/ui` in phase 5) |

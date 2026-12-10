@@ -34,7 +34,7 @@ One row per value the pop-up, the side panel or the check shows. No value is a n
 | No steps | an element without steps: the choice "Small flow" is disabled and the rows show | — | tooltip "No inner steps for this element." |
 | Count printed when a stored map is opened | flagged elements without a detail, counted by the read level | 1 and up; nothing printed at 0 | "3 changed or proposed elements have no change detail; the next revision needs it" |
 
-Rules the check tests (the code that tests each is named in phase 5). The strict level tests all of them; the read level tests all but the first:
+Rules the check tests (the code that tests each is named in phase 5). The strict level tests all of them; the read level tests none of them, only that a detail that is present has the shape the page can draw (the parts are there and are non-empty text):
 - a `changed` or `proposed` box or arrow has a detail;
 - an `existing` or `uncertain` element has none;
 - 1–4 rows; on a `changed` element every row has both texts; on a `proposed` element a row may lack Today; on a `removed` element a row may lack Planned;
@@ -208,6 +208,29 @@ node cart_svc: change detail: row 2 has no Today text; a changed element needs o
 node cart_svc: change detail: row 1 Planned is 14 words; at most 12
 node cart_svc: change detail: 6 Planned steps; at most 5
 node cart_svc: change detail: 3 open lines; at most 2
+node cart_svc: change detail: row 1 what is 4 words; at most 3
+node cart_svc: change detail: Planned step 2 is 9 words; at most 8
+node cart_svc: change detail: open line 1 is 16 words; at most 15
+node cart_svc: change detail: row 2 has no Planned text; a changed element needs one
+node cart_svc: change detail: Planned step 2 mark must be new or changed
+node cart_svc: change detail: Today step 1 mark must be gone
+```
+
+Refusals of both levels (the shape the page needs):
+
+```
+node cart_svc: change detail must be an object with a why and rows
+node cart_svc: change detail: why is required
+node cart_svc: change detail: rows must be a non-empty list of rows, each with a what
+node cart_svc: change detail: row 2 Today must be text
+node cart_svc: change detail: steps must hold a Today list and a Planned list of steps with text
+node cart_svc: change detail: open lines must be a list of text
+```
+
+After the faults of the command line check, when one is about change detail:
+
+```
+See references/model.md, changeDetail.
 ```
 
 Extreme: several refusals come out together, one per line, as today.
@@ -218,7 +241,7 @@ Data missing, read level (a stored map with 3 flagged elements without a detail)
 3 changed or proposed elements have no change detail; the next revision needs it
 ```
 
-The read level gives every refusal above except the first two.
+The read level gives only the refusals of both levels.
 
 Data missing never reads as good: a flagged element without a detail fails the strict level when a map is written or revised, and on a page that opens an older map it reads "Change detail was not written for this map."; it never shows an empty pop-up.
 

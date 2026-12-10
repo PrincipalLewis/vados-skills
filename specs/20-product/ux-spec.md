@@ -121,7 +121,7 @@ One card, beside the element, never modal, in the page's existing visual languag
 ### Key Interactions
 
 #### Opening
-- **What the user sees:** on a box with a detail, the status flag shows a pointer and a dotted underline, with the tooltip "Today → Planned"; its clickable area is at least 20 by 20 px at 100% zoom. In the side panel, a selected element with a detail shows the link "Today → Planned ▸". When the side panel is hidden, the link sits at the end of the one-line step bar that replaces it.
+- **What the user sees:** on a box with a detail, the status flag shows a pointer and a dotted underline, with the tooltip "Today → Planned"; its clickable area is at least 24 by 24 px at 100% zoom. In the side panel, a selected element with a detail shows the link "Today → Planned ▸". When the side panel is hidden, the link sits at the end of the one-line step bar that replaces it.
 - **What the user can do:** double-click the box, the arrow or an open group's header; click the flag; activate the link.
 - **System behavior:** the first click of a double-click selects the element as today; the second opens the card. A click on the flag selects and opens. Opening the card stops Play.
 - **Edge cases:** a drag is never a click, so a drag never opens the card. The "+ open" control of a closed group is not part of the double-click. An element without a detail opens nothing; its flag is plain. In a flow picture nothing is clickable and the flag is plain. When the map is zoomed out so far that the flag is too small to hit, the double-click on the whole box and the link remain.
@@ -148,7 +148,7 @@ One card, beside the element, never modal, in the page's existing visual languag
 
 #### Closing
 - **What the user can do:** click anywhere outside the card, press Esc, or activate ✕.
-- **System behavior:** the card closes. The click outside also does what it would do without the card: select another element, start a pan, press a button. The reader scrolling or zooming the map, or scrolling the window, closes the card, because the card would no longer sit beside its element. A step change (Next, Prev, Play, a step in the list), a flow change or a change of the version switch closes it.
+- **System behavior:** the card closes. The click outside also does what it would do without the card: select another element, start a pan, press a button. The reader scrolling or zooming the map, or scrolling the window, closes the card, because the card would no longer sit beside its element. When the page itself moves the map (a group opens or closes, a box is moved, the window is resized, the side panel is hidden), the card takes its place again beside its element. A step change (Next, Prev, Play, a step in the list), a flow change or a change of the version switch closes it.
 - **Edge cases:** a new revision of the model while the card is open: the card redraws from the new detail and is placed again; if the element or its detail is gone, it closes. A click on "Ask / comment" or "This is wrong" is a click outside, so it closes the card (an open question below).
 
 #### Keyboard and focus
