@@ -114,7 +114,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Requirement:** A reader opens the pop-up of an element that has a change detail in three ways.
 **Acceptance Criteria:**
 1. A double-click on the box, on the arrow, or on the header of an open group: two clicks on the same element within 450 ms.
-2. A click on the box's status flag. The flag shows a pointer and the tooltip "Today → Planned". Its clickable area is at least 20 by 20 px at 100% zoom.
+2. A click on the box's status flag. The flag shows a pointer and the tooltip "Today → Planned". Its clickable area is at least 24 by 24 px at 100% zoom.
 3. The link "Today → Planned ▸" in the side panel, shown for the selected element under its why. It is a button a keyboard reaches. When the side panel is hidden, the link sits at the end of the one-line step bar that replaces the panel.
 4. A single click still selects the element and a drag still moves it, as today; a double-click also leaves the element selected.
 5. An element without a change detail has none of the three: no pop-up, a plain flag, no link.
