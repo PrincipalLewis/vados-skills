@@ -340,9 +340,9 @@ function select(type,id){sel={type,id};render();}
 function detailOf(type,id){const x=type==='node'?nodeById(id):edgeById(id);return !IMAGE&&x&&['changed','proposed','removed'].includes(x.status)?x.changeDetail:undefined;}
 // A press outside closes the pop-up before its click arrives, so the element it closed is remembered: its flag and its link toggle.
 function openChange(type,id,ev,kb){if(!detailOf(type,id))return;if(!kb&&chgWas===type+':'+id){chgWas=null;return;}
- // The select has redrawn the arrows, so a click on one is told by its class; the point is kept in canvas pixels to stay on the arrow.
+ // The select has redrawn the arrows, so a click on one is told by its class; the point is kept in canvas pixels, with the path it lies on, to stay on the arrow.
  const r=$('canvas').getBoundingClientRect(),at=type==='edge'&&ev?.target.classList.contains('hit');
- stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined};if(ev?.target.closest('.chg-link'))showAnchor();drawChange();if(kb)$('chg').focus();}
+ stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined,d:at?geo.get(id)?.d:undefined};if(ev?.target.closest('.chg-link'))showAnchor();drawChange();if(kb)$('chg').focus();}
 function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(chg.id):edgeById(chg.id),d=detailOf(chg.type,chg.id),name=chg.type==='node'?x.label:`${nodeById(x.from).label} → ${nodeById(x.to).label}`;
  const head=el('div',undefined,'chg-head'),close=el('button','✕','chg-x');close.type='button';close.setAttribute('aria-label',T.close);close.onclick=()=>closeChange(true);head.append(el('strong',name),el('span',x.status,'tag'),close);
  const why=el('div',undefined,'explain');why.append(el('strong',T.why),document.createTextNode(d.why));
@@ -375,7 +375,8 @@ function sentencesForm(d){const T=CHG_TEXT,box=el('div',undefined,'chg-sent');
 function anchorOf(c){const q=id=>`[data-id="${CSS.escape(id)}"]`,box=id=>($('nodes').querySelector(q(id))||$('frames').querySelector(q(id)+' .frame-head'))?.getBoundingClientRect()||null;
  if(c.type==='node')return box(rep(c.id));
  const e=edgeById(c.id),g=geo.get(c.id);if(!e)return null;
- if(g){const r=$('canvas').getBoundingClientRect(),x=r.left+(c.x??g.mx)*zoom,y=r.top+(c.y??g.my)*zoom;return{left:x,right:x,top:y,bottom:y};}
+ // An arrow that moved since the click is anchored at its middle.
+ if(g){const r=$('canvas').getBoundingClientRect(),at=c.x!==undefined&&c.d===g.d,x=r.left+(at?c.x:g.mx)*zoom,y=r.top+(at?c.y:g.my)*zoom;return{left:x,right:x,top:y,bottom:y};}
  // An arrow inside one closed group is not drawn; the group's box stands for both its ends.
  return rep(e.from)===rep(e.to)?box(rep(e.from)):null;}
 function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.min(430,innerWidth-24);if(!a){closeChange();return;}
@@ -384,8 +385,8 @@ function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.mi
  let x=inX(a.left),y=inY(a.top);
  if(inX(r)===r)x=r;else if(inX(l)===l)x=l;else if(inY(under)===under)y=under;else if(inY(over)===over)y=over;else x=Math.abs(r-inX(r))<Math.abs(l-inX(l))?inX(r):inX(l);
  c.style.left=x+'px';c.style.top=y+'px';}
-// Only a pop-up opened by keyboard took the focus, so only that one gives it back to the link.
-function closeChange(focusBack){const back=focusBack&&chg?.kb;chg=null;$('chg').hidden=true;if(back)chgLink()?.focus();}
+// Esc and ✕ give the focus back to the link when the pop-up had it: opened by keyboard, or the focus was inside; then without scrolling.
+function closeChange(focusBack){const kb=!!chg?.kb,back=focusBack&&(kb||$('chg').contains(document.activeElement));chg=null;$('chg').hidden=true;if(back)chgLink()?.focus({preventScroll:!kb});}
 // The side panel redraws its link and the head row hides its own, so the link is looked up when it is needed, never kept.
 function chgLink(){return sideOpen?$('inspector').querySelector('.chg-link'):$('mini-chg').hidden?null:$('mini-chg');}
 // The link can be far from its element: the map, then the window, scrolls by the least that shows the anchor.

@@ -14,6 +14,9 @@ const obj = v => typeof v === 'object' && v !== null && !Array.isArray(v);
 const words = v => v.trim().split(/\s+/).length;
 const flagged = i => i.status === 'changed' || i.status === 'proposed';
 const SIDES = [{ key: 'today', name: 'Today', neededBy: 'removed', marks: ['gone'] }, { key: 'planned', name: 'Planned', neededBy: 'proposed', marks: ['new', 'changed'] }];
+export const DETAIL_POINTER = 'See references/model.md, changeDetail.';
+export const aboutDetail = fault => fault.includes('change detail');
+export const missingLine = count => `${count} changed or proposed elements have no change detail; the next revision needs it`;
 
 function ids(items, kind, errs) {
   const seen = new Set();
@@ -172,7 +175,7 @@ export function snapshot(file) {
 // CLI: node model.mjs <model.json> — validate only, at the strict level.
 if (process.argv[1] && import.meta.url === new URL(`file://${fs.realpathSync(process.argv[1])}`).href) {
   try { validate(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), { strict: true }); console.log('valid'); }
-  catch (e) { console.error(e.message); if (e.message.includes('change detail')) console.error('See references/model.md, changeDetail.'); process.exit(1); }
+  catch (e) { console.error(e.message); if (aboutDetail(e.message)) console.error(DETAIL_POINTER); process.exit(1); }
 }
 
 export function readFeedback(file) {
