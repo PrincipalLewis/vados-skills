@@ -108,11 +108,15 @@ a{color:var(--proposed)}
 </aside></div>
 <script>
 (()=>{'use strict';
+// Wordings a test pins: plain strings only, so the literal can be cut out and evaluated alone.
+const CHG_TEXT={
+ intro:'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.',
+ faulty:'The model file has faults; showing the last loaded version.'};
 const SNAP=window.__SNAPSHOT__,token=new URLSearchParams(location.search).get('token'),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=170,H=70,PAD=18,HEAD=28;
 // '#flow=<id>' opens that flow in 'only this flow' view; '&image=1' draws just its diagram, with no current step, for flow-images.mjs.
 const hashFlow=()=>new URLSearchParams(location.hash.slice(1)).get('flow'),IMAGE=new URLSearchParams(location.hash.slice(1)).get('image')==='1';
 if(IMAGE){document.documentElement.dataset.theme='light';document.body.classList.add('image');}
-let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},mapPos={},flowPos={},sideOpen=true,expanded={},timer=null,offline=false,busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';sideOpen=localStorage.getItem('dfw-side')!=='0';}catch{}
+let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},mapPos={},flowPos={},sideOpen=true,expanded={},timer=null,offline=false,faults='',busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';sideOpen=localStorage.getItem('dfw-side')!=='0';}catch{}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const sv=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
 const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow().steps[index];
@@ -122,14 +126,15 @@ const stepEdges=s=>[s.edge,...(s.also||[])];
 // Version switch. 'today' hides what is not built yet, 'planned' hides what goes away, 'compare' shows both.
 let view='compare';try{view=localStorage.getItem('dfw-view')||'compare';}catch{}
 const HIDE={today:['proposed','uncertain'],planned:['removed'],compare:[]};
-const hideStatus=st=>(HIDE[view]||[]).includes(st);
+// An 'uncertain' element that cites a source exists today, so Today keeps it.
+const viewHides=x=>(HIDE[view]||[]).includes(x?.status)&&!(view==='today'&&x.status==='uncertain'&&x.source);
 // The today flow names its planned version in 'pair'. In 'compare' the pair's arrows draw on the same diagram, unnumbered.
 const pairOf=f=>f.pair?model.flows.find(x=>x.id===f.pair):model.flows.find(x=>x.pair===f.id);
 const todayOf=f=>f.pair?f:(model.flows.find(x=>x.pair===f.id)||f),plannedOf=f=>f.pair?(pairOf(f)||f):f;
 // Only 'compare' draws the other version: in Today or Planned its unchanged arrows would float, cut off from the hidden ones.
 function pairEdgeIds(){const p=pairOf(flow());if(!p||view!=='compare')return[];const own=new Set(flowEdgeIds(flow()));return flowEdgeIds(p).filter(id=>!own.has(id));}
 // The switch never hides what the current flow's own steps use, or its steps would point at nothing.
-function hidden(e){return hideStatus(e.status)&&!flowEdgeIds(flow()).includes(e.id);}
+function hidden(e){return viewHides(e)&&!flowEdgeIds(flow()).includes(e.id);}
 function posKey(){const p=pairOf(flow());return p?[flowId,p.id].sort().join('|'):flowId;}
 const children=id=>model.nodes.filter(n=>n.parent===id), hasKids=id=>model.nodes.some(n=>n.parent===id);
 function ancestors(id){const out=[];let p=nodeById(id)?.parent;while(p){out.push(p);p=nodeById(p)?.parent;}return out;}
@@ -139,9 +144,9 @@ function rep(id){const a=ancestors(id).reverse().find(x=>!expanded[x]);return a|
 const isFrame=id=>hasKids(id)&&expanded[id]&&visible(id);
 // 'Only this flow' hides every box and arrow the selected flow does not touch; groups shrink to what is left.
 function flowNodes(){const s=new Set(),own=new Set();for(const eid of flowEdgeIds(flow())){const e=edgeById(eid);if(e)own.add(e.from).add(e.to);}
- const off=id=>!own.has(id)&&hideStatus(nodeById(id)?.status);
+ const off=id=>!own.has(id)&&viewHides(nodeById(id));
  for(const eid of flowEdgeIds(flow()).concat(pairEdgeIds())){const e=edgeById(eid);if(!e||hidden(e)||off(e.from)||off(e.to))continue;for(const id of [e.from,e.to]){s.add(id);for(const a of ancestors(id))s.add(a);}}return s;}
-const shown=id=>onlyFlow?inFlow.has(id):!((IMAGE&&nodeById(id)?.status==='removed')||hideStatus(nodeById(id)?.status));
+const shown=id=>onlyFlow?inFlow.has(id):!((IMAGE&&nodeById(id)?.status==='removed')||viewHides(nodeById(id)));
 function rectOf(id){if(isFrame(id)){const kids=children(id).filter(c=>shown(c.id)),rs=(kids.length?kids:children(id)).map(c=>rectOf(c.id));const x=Math.min(...rs.map(r=>r.x))-PAD,y=Math.min(...rs.map(r=>r.y))-PAD-HEAD,x2=Math.max(...rs.map(r=>r.x+r.w))+PAD,y2=Math.max(...rs.map(r=>r.y+r.h))+PAD;return{x,y,w:x2-x,h:y2-y};}const p=positions[id];return{x:p.x,y:p.y,w:W,h:H};}
 function pendingFor(type,id){return pending.filter(p=>p.targetType===type&&p.targetId===id);}
 function setStatus(msg,warn){$('status').textContent=msg;$('status').className='status'+(warn?' warning':'');}
@@ -246,7 +251,7 @@ function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
 function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');for(const [id,c] of [['a','var(--existing)'],['a-on','var(--accent)']]){const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(sv('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.append(m);}svg.append(defs);
  const f=flow(),active=IMAGE?null:step().edge,activeSet=new Set(IMAGE?[]:stepEdges(step())),stepsByEdge=new Map();f.steps.forEach((s,i)=>{for(const id of stepEdges(s)){if(!stepsByEdge.has(id))stepsByEdge.set(id,[]);if(!stepsByEdge.get(id).includes(i))stepsByEdge.get(id).push(i);}});
  const groups=new Map(),geo=new Map(),pairSet=new Set(onlyFlow?pairEdgeIds():[]);
- for(const e of model.edges){if(onlyFlow&&(!(stepsByEdge.has(e.id)||pairSet.has(e.id))||hidden(e)||!inFlow.has(e.from)||!inFlow.has(e.to)))continue;if(!onlyFlow&&((IMAGE&&e.status==='removed')||hideStatus(e.status)||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
+ for(const e of model.edges){if(onlyFlow&&(!(stepsByEdge.has(e.id)||pairSet.has(e.id))||hidden(e)||!inFlow.has(e.from)||!inFlow.has(e.to)))continue;if(!onlyFlow&&((IMAGE&&e.status==='removed')||viewHides(e)||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
  const labels=[];
  for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=activeSet.has(e.id),onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
   if(pendingFor('edge',e.id).length)svg.append(sv('path',{d:g.d,class:'halo'}));
@@ -372,8 +377,10 @@ const INTRO={
  design:['Claude drafted this design for you to review.','Step through a flow on the right, or press Play. Click any box or arrow to see what it is. Explain this, Ask, This is wrong and Use this instead reach Claude, who updates the graph here. Browsing, dragging and collapsing change nothing.'],
  explain:['How this change works, mapped from the code.','Step through a flow on the right, or press Play. Click any box or arrow, then Explain this for a plain answer in this panel. Ask sends a question. Browsing, dragging and collapsing change nothing.'],
  snapshot:['Read-only copy of a Claude walkthrough.','Step through a flow on the right, or press Play. Click any box or arrow to read what it is. Nothing here is sent anywhere.']};
-function introKey(){return 'dfw-intro-'+(SNAP?'snapshot':model.mode||'design');}
-function renderIntro(){const [t,x]=INTRO[SNAP?'snapshot':model.mode||'design'];$('intro-title').textContent=t;$('intro-text').textContent=x;
+// A map with no change detail keeps the earlier text and key: none of its flags opens anything.
+const anyDetail=()=>[...model.nodes,...model.edges].some(x=>x.changeDetail);
+function introKey(){return (anyDetail()?'dfw-intro2-':'dfw-intro-')+(SNAP?'snapshot':model.mode||'design');}
+function renderIntro(){const [t,x]=INTRO[SNAP?'snapshot':model.mode||'design'];$('intro-title').textContent=t;$('intro-text').textContent=anyDetail()?x+' '+CHG_TEXT.intro:x;
  let seen=false;try{seen=localStorage.getItem(introKey())==='1';}catch{}$('intro').hidden=seen;
  $('header-kind').textContent=model.mode==='explain'?'Code walkthrough':'Design walkthrough';
  const terms=model.terms||[];$('terms-box').hidden=!terms.length;$('terms').replaceChildren(...terms.flatMap(t=>[el('dt',t.term),el('dd',t.meaning)]));}
@@ -397,10 +404,10 @@ function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=mode
  const waiting=pending.length?` ${pending.length} item(s) waiting for Claude.`:'';
 if(renderClosed())return;
  setStatus(first?`Revision ${model.revision}. ${model.revisionNote||''}${waiting}`:`Updated to revision ${model.revision}: ${model.revisionNote||'review the changed steps.'}${waiting}`);}
-async function poll(){try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(d.watching!==watching){watching=d.watching;renderWatch();}
+async function poll(){let f='';try{const r=await fetch('/api/state',{headers:{'X-Review-Token':token},cache:'no-store'});if(r.status===503){const b=await r.json().catch(()=>0);if(typeof b?.faults==='string')f=b.faults;}if(!r.ok)throw 0;const d=await r.json();if(d.watching!==watching){watching=d.watching;renderWatch();}
  if(!model||d.version!==version)load(d.model,d.version,d.pending,!model);else if(JSON.stringify(d.pending)!==JSON.stringify(pending)){pending=d.pending;render();}
  if(offline&&!model.closed)setStatus(`Reconnected. Revision ${model.revision}.`);offline=false;}
- catch(e){if(e)console.error(e);if(!offline&&!model?.closed){setStatus('Local session unavailable. Your view is kept; reconnect before sending feedback.',true);watching=null;renderWatch();}offline=true;}}
+ catch(e){if(e)console.error(e);const lines=f.split('\n');if((!offline||f!==faults)&&!model?.closed){setStatus(f?CHG_TEXT.faulty+' '+lines[0]+(lines.length>1?` (+${lines.length-1} more)`:''):'Local session unavailable. Your view is kept; reconnect before sending feedback.',true);watching=null;renderWatch();}offline=true;faults=f;}}
 legend();
 // Read-only snapshot (snapshot.mjs): the model is embedded and nothing is sent anywhere.
 if(SNAP){document.body.classList.add('snapshot');load(SNAP.model,SNAP.version,[],true);setStatus(`Read-only snapshot of revision ${SNAP.model.revision}, taken ${SNAP.takenAt}. ${SNAP.model.revisionNote||''}`);return;}
