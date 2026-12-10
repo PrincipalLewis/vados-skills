@@ -13,7 +13,7 @@ How a reader of the design-flow-walkthrough map should get what changed, why and
 **Sources:**
 
 Own data (highest weight; counts only, the maps are not in this repo):
-- U1. Usage log: 18 past walkthrough reviews by one reader, 2026-11-18 to 2026-12-10: 1,016 boxes, 1,048 arrows, 1,343 steps, and 44 questions sent from the page (32 "Explain this", 12 "Ask / comment").
+- U1. Usage log: 18 past walkthrough reviews by one reader, 2026-11-18 to 2026-12-10, counted at 2026-12-10T07:12Z: 1,017 boxes, 1,049 arrows, 1,348 steps, and 45 questions sent from the page (33 "Explain this", 12 "Ask / comment"). Limits: the log holds page clicks only, so questions asked in chat are missing and every question count is a lower bound; an element's status is today's, and may have changed after the question; one map was still being revised while counted.
 - U2. The owner's answers to `/define`'s questions, 2026-12-10 (`change-detail-brief.md`).
 - U3. The skill's files at `710102a`: `SKILL.md`, `references/model.md`, `live/graph.html`, `live/model.mjs`, `live/page.mjs`.
 
@@ -41,7 +41,7 @@ Web (medium weight):
 Other prior art:
 - P1. pr-flow-recap, another skill by the owner (not in this repo), which the owner named as a candidate form.
 
-Every web page above was opened and read; pages that could not be opened are not used.
+A research subagent opened and read each web page; pages it could not open are not used. W10, W12 and W15 were opened a second time and matched; for W10 the second reading of its results section came from a summary of the page, not its full text.
 
 **Not available:** product analytics; interviews with other readers; a measured wait time for "Explain this"; any teammate's report on a read-only copy.
 
@@ -50,27 +50,27 @@ Every web page above was opened and read; pages that could not be opened are not
 ## User Needs
 
 ### Finding: Flagged boxes and arrows draw most of the questions
-**Evidence:** In the 6 reviews where the reader asked anything (U1), `changed` and `proposed` boxes and arrows are 166 of 348 elements (48%) and took 30 of the 41 questions whose target still exists (73%). The owner says the same in words (U2): the page marks a change and does not say what it is.
+**Evidence:** In the 7 reviews where the reader asked anything from the page (U1), `changed` and `proposed` boxes and arrows are 189 of 414 elements (46%) and took 31 of the 42 questions whose target still exists (74%). The 31 fall on 16 different elements, so about half are a second or later question on the same element. The owner says the same in words (U2): the page marks a change and does not say what it is.
 **Status:** PARTIALLY CONFIRMED (U1, U2; one reader)
 
-### Finding: The questions ask "what exactly" and "why this, not the usual way"
-**Evidence:** The 30 questions on flagged items, sorted by hand (U1): 7 are a bare "Explain this" with no text; about 10 ask what exactly the element does or changes ("which new field?", "what are we calling?"); about 9 ask why, most of them "why this and not the existing way"; 4 are corrections or requests. Several ask whether the thing is really new. The owner named the same three gaps: what, why, how (U2).
+### Finding: The questions ask what exactly, and why this and not the usual way
+**Evidence:** The 31 questions on flagged items, sorted by hand (U1): 7 are a bare "Explain this" with no text; about 11 ask what exactly the element does or changes (which field, which call, and, in the newest one, what the change is at all); about 9 ask why, most of them why this way and not the existing one; 4 are corrections or requests. Several ask whether the thing is really new. The owner named the same three gaps: what, why, how (U2).
 **Status:** PARTIALLY CONFIRMED (U1, U2; the sorting is one person's reading)
 
 ### Finding: A flagged box's text rarely gives the reason, and often does not say which version it describes
-**Evidence:** Of 79 `changed` boxes (U1), 4 descriptions hold a reason word (because, so that, to avoid …); of 101 `proposed` boxes, 1. Of the 79, 44 hold no word that marks today or the plan, and 5 mark both in one text. Counted by word match, so the numbers are rough. `model.md` does not say which version a description is (U3). The owner could not tell which version a box showed (U2).
+**Evidence:** Of 80 `changed` boxes (U1), 4 descriptions hold a reason word (because, so that, to avoid …); of 101 `proposed` boxes, 1. Of the 80, 45 hold no word that marks today or the plan, and 5 mark both in one text. Counted by word match, so the numbers are rough. `model.md` does not say which version a description is (U3). The owner could not tell which version a box showed (U2).
 **Status:** PARTIALLY CONFIRMED (U1, U2, U3; word match is a rough measure)
 
-### Finding: The answer that exists today is long prose, and most flagged boxes never get it
-**Evidence:** 97 `explain` answers (U1): median 61 words, longest 169. A `changed` box's description: median 19 words. Of 180 flagged boxes, 42 have an `explain` (23%); 138 have the description only. Of those 42 answers, 22 speak of both before and after, 5 give a reason. The owner asked for something to scan, without a click and a wait (U2).
-**Status:** PARTIALLY CONFIRMED (U1, U2)
+### Finding: The longer answer is prose, is on a quarter of flagged boxes, and does not depend on a click
+**Evidence:** 155 `explain` answers (U1), 98 on boxes and 57 on arrows: median 61 words, longest 169. A `changed` box's description: median 19 words. Of 181 flagged boxes, 43 have an `explain` (24%) and 138 have the description only; of 261 flagged arrows, 9 have one. Of the 43, 23 speak of both before and after and 5 give a reason. 14 maps hold `explain` answers and 8 of them have no logged question at all, so Claude also writes them unasked or after a chat question; the skill asks for one only on a click (U3). The owner asked for something to scan, without a click and a wait (U2).
+**Status:** PARTIALLY CONFIRMED (U1, U2, U3)
 
 ### Finding: Arrows need it as much as boxes
-**Evidence:** 260 of 1,048 arrows are flagged (U1). Of the 30 questions on flagged items, 18 were on arrows (all `proposed`) and 12 on boxes (9 `changed`, 3 `proposed`). 117 of the 260 flagged arrows have a description at all; 9 have an `explain`. This answers the open question in the brief: the owner spoke of boxes, the log shows arrows too.
+**Evidence:** 261 of 1,049 arrows are flagged (U1). Of the 31 questions on flagged items, 18 were on 9 arrows (all `proposed`) and 13 on 7 boxes (4 `changed`, 3 `proposed`). 117 of the 261 flagged arrows have a description at all. This answers the open question in the brief: the owner spoke of boxes, the log shows arrows too.
 **Status:** UNCONFIRMED (U1 only)
 
 ### Finding: A field the skill does not require stays empty
-**Evidence:** Step `change` exists since 2026-12-08 (U3). Of the 6 maps written after that, 1 uses it, on 9 of its 64 steps (U1). Flow `pair` is two days old: 2 of 225 flows.
+**Evidence:** Step `change` exists since 2026-12-08 (U3). Of the 6 maps written after that, 1 uses it (U1). Flow `pair` is two days old: 4 of 227 flows.
 **Status:** UNCONFIRMED (U1 only; both fields are new)
 
 ---
@@ -78,8 +78,8 @@ Every web page above was opened and read; pages that could not be opened are not
 ## Market Landscape
 
 ### Finding: Tools that show a change to one element use one shape: change type, then old and new value per property
-**Evidence:** Terraform's plan marks each resource with a symbol (create, update in place, destroy, replace) and writes each changed attribute as one line, old value then new, with a short note where the change forces more (W1). Figma opens a comparison from the selected frame's own panel, labels each layer Edited, Added or Deleted, and shows previous and current values of the changed properties (W2). iGrafx puts a table under the diagram: element, type of change, description; a row highlights its element (W6). LeanIX colours added, removed and modified and adds a text summary (W7).
-**Status:** CONFIRMED as what these tools do (W1, W2, W6, W7)
+**Evidence:** Terraform's plan marks each resource with a symbol (create, update in place, destroy, replace) and writes each changed attribute as one line, old value then new, with a short note where the change forces more (W1). Figma opens a comparison from the selected frame's own panel, labels each layer Edited, Added or Deleted, and shows previous and current values of the changed properties (W2). iGrafx puts a table under the diagram: element, type of change, description; a row highlights its element (W6). LeanIX colours added, removed and modified and adds a text summary (W7). Figma, GitHub's image diff and iGrafx let the reader switch between side by side and overlay (W2, W3, W6).
+**Status:** CONFIRMED as what these tools do (W1, W2, W3, W6, W7)
 
 ### Finding: The architecture-diagram tools read show no before and after for one element
 **Evidence:** IcePanel keeps proposed changes in a draft and lists them; a click brings the object up in the diagram; its pages describe no old and new values per object (W4). Structurizr compares versions only as a text diff of the source (W5). Absence from the pages read is not proof of absence in the product.
@@ -89,12 +89,12 @@ Every web page above was opened and read; pages that could not be opened are not
 **Evidence:** three ways to compare: side by side, in the same space, and drawing the difference itself. No single winner; mixes work best, and the difference drawn alone loses its context (W8, W9). In 15 user studies, whole side-by-side almost never won for a difference in one item; the difference drawn alone was liked least, and liked most when laid on the original (W10). These studies are about charts, not about text or logic.
 **Status:** CONFIRMED for charts (W8, W9, W10); not tested for a logic change
 
-### Finding: A second level of detail works when its way in is visible and labelled; a third level loses readers
+### Finding: A second level of detail needs a visible, labelled way in; a third level tends to lose readers
 **Evidence:** details on demand is the last step of "overview first, zoom and filter, then details on demand", and the paper's example is one click on an item (W11). Progressive disclosure needs the content split right and a visible, labelled way to the second level; two levels usually work, three or more tend to lose people (W12). A modal dialog interrupts and hides content the reader may need behind it; it suits blocking input, not reference reading (W13). The page today already has the box, the side panel for the selected element, and the "Explain this" answer inside that panel (U3). No source read compares a side panel with a pop-up for read-only detail.
-**Status:** CONFIRMED (W11, W12, W13)
+**Status:** PARTIALLY CONFIRMED: the visible way in has two sources (W11, W12); the two-level limit rests on W12 alone and the point about modal dialogs on W13 alone
 
 ### Finding: Double-click is not a gesture people look for on a web page
-**Evidence:** an old guideline says the web is single-click and double-click is hard for novices (W14). A checkout study found more than half of users over 40 double-clicked things that needed one click: a habit, not a way they find features (W15). Both are old, and no study of how people discover a double-click feature was found.
+**Evidence:** an old guideline says the web is single-click and double-click is hard for novices (W14). A usability study found more than half of people aged 40 and over still double-click links and form buttons: a habit, not a way they find features (W15). Both are old, and no study of how people discover a double-click feature was found.
 **Status:** PARTIALLY CONFIRMED (W14, W15)
 
 ### Finding: The reason for a decision has short, fixed formats
@@ -142,7 +142,7 @@ Every web page above was opened and read; pages that could not be opened are not
 **Severity:** HIGH
 
 ### Risk: The "before" is wrong
-**Evidence:** a statement about today's behaviour is a claim about code. 65 of 79 `changed` boxes carry a source link (U1); 14 do not. A before written from memory misleads more than no before.
+**Evidence:** a statement about today's behaviour is a claim about code. 65 of 80 `changed` boxes carry a source link (U1); 15 do not. A before written from memory misleads more than no before.
 **Severity:** HIGH
 
 ### Risk: The same fact lives in four places and drifts
@@ -150,7 +150,7 @@ Every web page above was opened and read; pages that could not be opened are not
 **Severity:** MEDIUM
 
 ### Risk: A reader never finds the second view
-**Evidence:** the only way in the owner's idea is a double-click, which web readers do not look for (W14, W15), and a second level needs a visible, labelled way in (W12). Nothing on a flagged box says more exists. In past reviews the reader pressed "Explain this" on 9 of 79 `changed` boxes (U1).
+**Evidence:** the only way in the owner's idea is a double-click, which web readers do not look for (W14, W15), and a second level needs a visible, labelled way in (W12). Nothing on a flagged box says more exists. In past reviews the reader asked from the page about 4 of 80 `changed` boxes, 10 times in all (U1).
 **Severity:** MEDIUM
 
 ### Risk: The model file grows past what a page and a reviewer take in
@@ -163,23 +163,23 @@ Every web page above was opened and read; pages that could not be opened are not
 
 | # | Finding | Category | Confidence |
 |---|---------|----------|-----------|
-| 1 | Flagged boxes and arrows are 48% of elements and take 73% of questions | User Needs | Partially confirmed |
-| 2 | The questions ask "what exactly" and "why this, not the usual way" | User Needs | Partially confirmed |
-| 3 | A flagged box's text rarely gives the reason (4 of 79) or says which version it is | User Needs | Partially confirmed |
-| 4 | Today's answer is long prose (median 61 words); 138 of 180 flagged boxes never get it | User Needs | Partially confirmed |
-| 5 | Arrows need it as much as boxes (18 of 30 questions) | User Needs | Unconfirmed |
+| 1 | Flagged boxes and arrows are 46% of elements and take 74% of questions (lower bound: page clicks only) | User Needs | Partially confirmed |
+| 2 | The questions ask what exactly, and why this and not the usual way | User Needs | Partially confirmed |
+| 3 | A flagged box's text rarely gives the reason (4 of 80) or says which version it is | User Needs | Partially confirmed |
+| 4 | The longer answer is prose (median 61 words), on 43 of 181 flagged boxes, and not tied to a click | User Needs | Partially confirmed |
+| 5 | Arrows need it as much as boxes (18 of 31 questions) | User Needs | Unconfirmed |
 | 6 | A field the skill does not require stays empty (1 of 6 maps) | User Needs | Unconfirmed |
 | 7 | Other tools: change type, then old and new value per property, opened from the element | Market Landscape | Confirmed (about the tools) |
 | 8 | Architecture-diagram tools read show no before and after per element | Market Landscape | Partially confirmed |
 | 9 | Show the difference itself, never alone, original beside it | Market Landscape | Confirmed (charts only) |
-| 10 | Second level needs a visible, labelled way in; a third loses readers; modal hides context | Market Landscape | Confirmed |
+| 10 | Second level needs a visible, labelled way in; a third tends to lose readers; modal hides context | Market Landscape | Partially confirmed |
 | 11 | Double-click is not looked for on the web | Market Landscape | Partially confirmed |
 | 12 | The reason has short fixed formats, down to one sentence | Market Landscape | Confirmed |
 | 13 | No study says which form carries a logic change fastest | Market Landscape | Unconfirmed |
 | 14 | The owner's recap skill: one component as steps and branches, no code | Market Landscape | Unconfirmed |
 | 15 | Read-only copy shows only what the model holds; text is plain; double-click is free; fields are validated; Today / Planned are the page's words | Domain Constraints | Confirmed (code) |
 
-Confidence breakdown: 4 confirmed, 6 partially confirmed, 5 unconfirmed. No user-need finding is above partially confirmed: one reader.
+Confidence breakdown: 4 confirmed, 7 partially confirmed, 4 unconfirmed. No user-need finding is above partially confirmed: one reader.
 
 Open after this phase: which form of detail (before and now values, the logic as steps, a small picture) this reader gets a change from fastest; whether the detail belongs in the side panel or a pop-up; how much it costs the author per map.
 
