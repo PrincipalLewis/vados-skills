@@ -12,6 +12,7 @@ The pop-up and the link are drawn in the page's existing visual language: its co
 
 ## Constraints
 
+- **Accessibility:** WCAG 2.1 AA. **Platform:** web, desktop first; the page already has rules for windows under 900 and 700 px. **Tone:** technical and quiet, as the page is. **Existing system:** complete for this change: the page's CSS variables are the tokens, and none is added.
 - One HTML file, no library, no web font: the page's system font stack.
 - Light and dark come from the page's variables; the pop-up names variables only, never a colour value.
 - WCAG 2.1 AA: text 4.5:1, parts of controls 3:1, targets at least 24 by 24 px.
@@ -54,6 +55,41 @@ Status colours are used for edges only, never for text, because `--changed` on t
 | Step tags "new", "changed", "gone" | 10 px / 700 | `.badge` |
 
 Spacing uses the page's steps of 4, 6, 8, 10 and 12 px: card padding 12; 8 between blocks; 6 between rows; 4 inside tags and steps.
+
+## Borders and shadows
+
+| Use | Value | From |
+|---|---|---|
+| Card radius | 12 px | `.panel` |
+| Why block, steps | 0 8 px 8 px 0; 6 px | `.explain`; close to `.toggle` |
+| Tags | 4 px | `.tag` |
+| Card shadow | `0 8px 24px #00000026` | new, the only new value |
+
+## The card's layout
+
+```
+┌──────────────────────────────────────────── 430 px ─┐
+│ CartService                      [changed]      ✕  │  name 14/700 · tag · close
+│ ▌Why                                                │  block on --soft, edge --accent
+│ ▌The cart must show tax per item; today it …        │
+│ [ Rows ][ Small flow ][ Sentences ]                 │  switch, 26 px high
+│              TODAY               PLANNED            │  heads 10 px
+│ ─────────────────────────────────────────────────── │
+│ returns      cart items with    ▌cart items, each   │  what · --muted · --ink with status edge
+│              prices              with its tax       │
+│ ┊Open  The design does not say who owns …           │  dotted edge --uncertain
+└─────────────────────────────────────────────────────┘
+```
+
+## Narrow windows
+
+| Window | Change |
+|---|---|
+| 454 px and wider | the card is 430 px wide |
+| narrower | the card is the window less 24 px; the *what* column stays 84 px, the two others share the rest |
+| under 900 px (the page puts the side panel under the map) | no change to the card; opened from the link, the map is brought into view first |
+
+Dark is in scope: every colour is a variable the page already redefines for dark.
 
 ## Components
 
@@ -112,7 +148,17 @@ Spacing uses the page's steps of 4, 6, 8, 10 and 12 px: card padding 12; 8 betwe
 | Step | plain, new, changed, gone |
 | Card | closed, open, open and scrolling inside |
 
+## The pack's design principles, as applied
+
+- **One thing dominates:** the Planned text is the only full-contrast text in the body; Today sits beside it in the muted colour.
+- **Simplicity through elimination:** no icon, no heading for the body, no footer; the switch is the only control besides ✕.
+- **Honest, not persuasive:** "Not there", "Gone" and "Open" are said in words, at the same size as the rest.
+- **Stillness:** nothing moves or fades.
+- **Useful first:** the values follow the page; where a value looks wrong when drawn, phase 6 changes it and says so.
+
 ## Open points
+
+- This file is in `specs/20-product/` beside the UX design, not in the skill's default folder; no separate tokens file is written, because no token is added.
 
 - The flag's own text is 10 px in the status colour; `changed` in light is 4.2:1. That is the page as it is today; this build makes the flag a control without changing its colour. Darkening `--changed` would change the whole map and is left to the owner.
 - 10 px for column heads and step tags follows the page's smallest size; if it reads too small inside the card, 11 px is the fallback.

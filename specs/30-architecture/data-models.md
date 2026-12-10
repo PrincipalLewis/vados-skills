@@ -88,4 +88,4 @@ Why this name and shape: ADR-001.
 
 ## What does not change
 
-`feedback.ndjson`, the server's `/api/state` and `/api/feedback` bodies (the model travels whole, with the new field), `revision`, `acknowledgedFeedback`, the embedded `window.__SNAPSHOT__`.
+`feedback.ndjson`, the server's `/api/state` and `/api/feedback` bodies on success (the model travels whole, with the new field), `revision`, `acknowledgedFeedback`, the embedded `window.__SNAPSHOT__`. Changed: the 503 body of `/api/state` gains the stored model's faults as text.

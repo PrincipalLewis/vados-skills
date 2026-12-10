@@ -21,7 +21,7 @@ All paths are under `skills/design-flow-walkthrough/` unless they start with `te
 | Example | `references/example-model.json` | Carries a detail on each flagged element; passes the strict level | Model check |
 | Tests | `tests/design-flow-walkthrough/*.test.mjs`, `.github/workflows/test.yml` | Pin the check's refusals and the page's frozen wordings, parse the page's script, run the scripts and the server; on every pull request | Model check, the scripts, the page's text |
 
-Not changed: `live/page.mjs` (it embeds the whole model, so the copy gets the field), `live/flow-images.mjs`, `live/flow-mermaid.mjs`, `live/feedback.mjs`, the server's routes.
+Not changed: `live/page.mjs` (it embeds the whole model, so the copy gets the field), `live/flow-images.mjs`, `live/flow-mermaid.mjs`, `live/feedback.mjs`, the server's routes. Changed in passing, because the read level adds ways for a stored model to be faulty: the server's 503 carries the faults and the page shows them; after Enter on a box, focus stays on the box.
 
 ## Boundaries
 

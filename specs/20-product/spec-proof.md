@@ -221,7 +221,7 @@ Refusals of both levels (the shape the page needs):
 ```
 node cart_svc: change detail must be an object with a why and rows
 node cart_svc: change detail: why is required
-node cart_svc: change detail: rows must be a list of 1 to 4 rows, each with a what
+node cart_svc: change detail: rows must be a non-empty list of rows, each with a what
 node cart_svc: change detail: row 2 Today must be text
 node cart_svc: change detail: steps must hold a Today list and a Planned list of steps with text
 node cart_svc: change detail: open lines must be a list of text

@@ -23,7 +23,7 @@ Not covered by A or H, said plainly: the live page's redraw of an open pop-up on
 
 | Folder | Model | For |
 |---|---|---|
-| `caps/` | one `changed` box at every cap, with 5 steps a side and 2 open lines, its texts holding `<b>`, `</script><script>`, `<!--`, `$&` and U+2028; one `proposed` arrow without Today; one `removed` box without Planned; one `uncertain` box with a `source` and one without | A (accepted, escaping), H (extreme renders, "Gone", Today view) |
+| `caps/` | one `changed` box at every cap, with 5 steps a side and 2 open lines, its texts holding `<b>`, `</script><script>`, `<!--`, `$&` and U+2028; one `proposed` arrow without Today; one `removed` box without Planned; one `uncertain` box with a `source` and one without; every `source` is a placeholder such as `https://example.com/…` | A (accepted, escaping), H (extreme renders, "Gone", Today view) |
 | `old-map/` | the example as it is before this change: flagged elements, no detail | A (read level accepts, count line), H ("not written") |
 | built in the tests | small models, one fault each | A (each refusal) |
 

@@ -6,7 +6,7 @@ created: 2026-12-10
 
 # Interface Contracts
 
-No HTTP route changes. The contracts below are the module functions, the scripts' outputs and the page's internal functions with the places they hook into today's code (`live/graph.html` line numbers are those of the feature branch at `9f7d601`).
+No HTTP route is added or removed. Three outputs change: the server's 503 body gains the stored model's faults, the command line check may end with a pointer line, and `publish.mjs` says which file a fault is in. The contracts below are the module functions, the scripts' outputs and the page's internal functions with the places they hook into today's code (`live/graph.html` line numbers are those of the feature branch at `9f7d601`).
 
 ## `live/model.mjs`
 
@@ -92,7 +92,7 @@ Hooks into today's code:
 | `renderInspector()` (334) | for any element with a detail: after the description "Why: …" and the link (`.chg-link`); for a `changed` one also the label "Today" before the description; for a `changed` / `proposed` element without a detail, "Change detail was not written for this map." |
 | `go()` (354), `setView()` (362), `setZoom()` (283) | `closeChange()` |
 | end of `render()` (238); window `resize`; `scroll` of `#viewport` and of the window | `placeChange()`: the pop-up follows its element when the page moves it (a group opens, a box is moved by keys, the panel hides, a smooth scroll runs on) and closes when the element is no longer drawn |
-| `wheel` on the page outside `#chg` (without Ctrl / ⌘); scroll keys (arrows, Page Up / Down, Home, End, Space) outside `#chg` and outside a text field | `closeChange()`: the reader's own scrolling closes it. A pan or a scrollbar drag starts with a pointer down outside, which closes it already |
+| `wheel` on the page outside `#chg` (without Ctrl / ⌘); a scroll key (arrows, Page Up / Down, Home, End, Space) that the page did not handle itself and whose target is not a control (so not Shift+Arrow on a box, not Space on a button or the link, not a key in a text field or inside `#chg`) | `closeChange()`: the reader's own scrolling closes it. A pan or a scrollbar drag starts with a pointer down outside, which closes it already |
 | box keydown Enter / Space (267) | after `select`, focus the redrawn box, as the Shift+Arrow branch does, so the keyboard path to the link is not lost |
 | `poll()` (400) | on a 503, show the faults the server sent |
 | `document` pointerdown, capture phase | outside `#chg` → `closeChange()`; the event goes on to its target |
