@@ -1,0 +1,7 @@
+---
+title: "Phase log: change detail on flagged boxes"
+status: active
+created: 2026-12-10
+---
+
+phase=0 | name=Trigger & Route | skills=orchestrator, define; author model claude-fable-5-2; no reviewers | output=specs/00-vision/initiative-brief.md, specs/10-research/change-detail-brief.md | pr=none (no branch) | start=2026-12-10T06:29Z | end=2026-12-10T06:58Z | minutes=29 | cost=not shown (the session shows no usage figure) | phase_prs=0 | ci_runs=0 | asks=5 | skipped=none
