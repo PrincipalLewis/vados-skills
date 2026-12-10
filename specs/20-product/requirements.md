@@ -45,6 +45,7 @@ Field names in the model are for phase 5; this file says "change detail", "why",
 4. For a box it sits beside the box, not over it: to the right when there is room, else to the left; always fully inside the window. For an arrow it sits beside the point clicked.
 5. At most one pop-up is open; opening another closes the first.
 6. The map behind it stays visible and is not dimmed.
+7. Its size does not follow the map's zoom.
 
 ### FR-004: The rows form
 **Story:** US-001, US-003
@@ -100,6 +101,9 @@ Field names in the model are for phase 5; this file says "change detail", "why",
 3. The Esc key.
 4. When the pop-up was opened from the keyboard, focus moves into it, and closing returns focus to the link that opened it.
 5. A new revision of the model that removes the element or its detail closes the pop-up.
+6. Scrolling or zooming the map closes the pop-up, as does a step change (Next, Prev, Play, the step list), a flow change and a change of the version switch. Opening the pop-up stops Play.
+7. The click that closes the pop-up also does what it would do without it (select another element, start a pan, press a button).
+8. When keyboard focus leaves the pop-up, it closes.
 
 ### FR-010: The read-only copy and the pictures
 **Story:** US-006
