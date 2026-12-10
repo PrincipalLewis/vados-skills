@@ -74,9 +74,9 @@ Functions (all inside the page's one script, all model text through `textContent
 | `rowsForm(d, status)` | a `<table>` with the heads "Today" and "Planned"; "Not there" / "Gone" for an absent text |
 | `flowForm(d, status)` | two columns of step boxes joined by "↓"; a marked step gets a tag with the word and a class for its border |
 | `sentencesForm(d)` | two paragraphs, "Today: …" and "Planned: …" |
-| `anchorOf(chg)` | the screen rectangle to sit beside: a box → its element, or the element of `rep(id)` when it is inside a closed group; an arrow → the click point, or its middle from `geo`, or the box that stands for both its ends; null when nothing is drawn |
+| `anchorOf(chg)` | the screen rectangle to sit beside: a box → its element, or the element of `rep(id)` when it is inside a closed group; an arrow → the click point while the arrow keeps the path it was clicked on, else its middle from `geo`, or the box that stands for both its ends; null when nothing is drawn |
 | `placeChange()` | no-op when closed; `anchorOf` null → `closeChange()`; else width `min(430, innerWidth − 24)`; right of the anchor with a 12 px gap, else left, else clamped; top level with the anchor, clamped to a 12 px margin; `max-height: 80vh`, `overflow: auto`, `overscroll-behavior: contain` |
-| `closeChange(focusBack)` | hides `#chg`, clears `chg`; when `focusBack`, focuses the link of the selected element if it is still there |
+| `closeChange(focusBack)` | hides `#chg`, clears `chg`; when `focusBack` and the pop-up had the focus (opened by keyboard, or focus inside it), focuses the link of the selected element if it is still there, without scrolling when the pointer opened it |
 
 Hooks into today's code:
 

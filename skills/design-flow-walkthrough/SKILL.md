@@ -40,7 +40,7 @@ Write `<folder>/model.json`. Use the folder the user names; otherwise use `recap
 node <skill>/live/model.mjs <folder>/model.json
 ```
 
-The check requires a change detail on every `changed` and `proposed` box and arrow. If the server (step 3) prints that some elements have no change detail, write the missing ones before showing the map.
+The check requires a change detail on every `changed` and `proposed` box and arrow. If the server (step 3) prints that some elements have no change detail, tell the user in chat how many and about how long that takes (about 30 seconds an element), then write the missing ones before showing the map.
 
 Mark something `existing` only when `source` points at the code (people, `actor`, and results, `outcome`, need none); everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
 

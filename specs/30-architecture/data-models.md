@@ -73,7 +73,7 @@ Why this name and shape: ADR-001.
 
 | Name | Holds | Set by | Cleared by |
 |---|---|---|---|
-| `chg` | `{type, id, x, y, kb}`: the element whose pop-up is open, the click point (for an arrow), whether it was opened by keyboard | `openChange()` | `closeChange()` |
+| `chg` | `{type, id, x, y, d, kb}`: the element whose pop-up is open, the click point (for an arrow) with the arrow's path at the click, whether it was opened by keyboard | `openChange()` | `closeChange()` |
 | `lastTap` | `{key, t}`: the last element selected with the pointer and when | `tap()` | the second tap, or a tap on another element |
 | `chgForm` | `"rows"`, `"flow"` or `"sentences"` | the form switch; read from the browser at load | — |
 | `geo` | the drawn arrows' geometry, kept from the last `wires()` so the pop-up can find an arrow's middle | `wires()` | the next `wires()` |
