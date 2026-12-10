@@ -86,6 +86,19 @@ test('the flag as a way in and the link have their classes', () => {
   for (const name of ['has-change', 'chg-link']) assert.ok(html.includes(name), `${name} is not in the page`);
 });
 
+test('an open group lets the pointer through to the arrows inside it, its own parts do not', () => {
+  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.match(style, /\.frame\s*\{[^{}]*pointer-events\s*:\s*none/);
+  assert.match(style, /\.frame\s*>\s*\*\s*\{[^{}]*pointer-events\s*:\s*auto/);
+});
+
+test('the dots and numbers on an arrow leave the click to the arrow', () => {
+  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  for (const dot of ['step-dot', 'step-num', 'issue-dot']) {
+    assert.match(style, new RegExp(`\\.${dot}(?![\\w-])[^{}]*\\{[^{}]*pointer-events\\s*:\\s*none`), `.${dot} takes the pointer`);
+  }
+});
+
 test('the page has no HTML sink and evaluates no text', () => {
   for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
     assert.ok(!html.includes(sink), `${sink} is in the page`);
