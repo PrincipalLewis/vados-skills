@@ -78,6 +78,24 @@ a{color:var(--proposed)}
 @media(max-width:700px){header{flex-wrap:wrap}header p{white-space:normal}}
 .change{margin:8px 0;padding:8px 10px;border-radius:8px;border-left:4px solid var(--existing);background:var(--soft);font-size:13px;line-height:1.45}.change b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.change.s-proposed{border-left-color:var(--proposed)}.change.s-changed{border-left-color:var(--changed)}.change.s-removed{border-left-color:var(--removed)}.change.s-uncertain{border-left-color:var(--uncertain)}
 .image header,.image .status,.image .intro,.image .change,.image .side,.image .graph-head{display:none}.image .layout{display:block;padding:0;max-width:none}.image .panel{display:inline-block;border:0;border-radius:0}.image .legend{padding-top:10px}.image .frame-head button{display:none}.image .viewport{height:auto;min-height:0;overflow:visible;border-top:0}
+.chg{position:fixed;z-index:6;max-height:80vh;overflow:auto;overscroll-behavior:contain;padding:12px;background:var(--panel);border:1px solid var(--existing);border-radius:12px;box-shadow:0 8px 24px #00000026;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.chg>:last-child{margin-bottom:0}.image .chg{display:none}
+/* One host shows the copy without a doctype, and there a table does not take its parent's font. */
+.chg table{font:inherit}
+.chg-head{display:flex;align-items:center;gap:8px}.chg-head strong{flex:1;min-width:0;font-size:14px}.chg-head .tag{flex:none;margin:0}
+.chg-x{flex:none;width:26px;height:26px;padding:0;border:0;background:none;color:var(--muted)}.chg-x:hover{color:var(--ink)}
+.chg .explain{font-size:13px}.chg .seg{display:flex}.chg .seg .btn{min-height:26px;padding:2px 9px;font-size:12px}.chg .seg .btn[aria-disabled=true]{opacity:.3;cursor:default}
+.chg-rows{width:100%;table-layout:fixed;border-spacing:0;margin:8px 0}.chg-rows th,.chg-rows td{padding:6px 10px 6px 0;text-align:left;vertical-align:top;font-weight:400;color:var(--muted)}
+.chg-rows tr>:first-child{width:94px}.chg-rows tbody th,.chg-rows tbody td{border-top:1px solid var(--line)}.chg-rows tbody th{font-size:12px;font-weight:700}
+.chg-rows .chg-p{border-left:3px solid transparent;padding-left:8px;padding-right:0}.chg-rows tbody .chg-p{color:var(--ink)}
+.chg-rows thead th,.chg-th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.chg-rows thead th{padding-top:0}.chg-th{margin-bottom:4px}
+.chg-rows tbody .chg-none,.chg-none{color:var(--muted);font-style:italic}
+.chg-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0}
+.chg-step{font-size:12px;line-height:1.35;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.chg-step .tag{padding:0 4px;font-size:10px;font-weight:700}
+.chg-step.m-new{border:1px dashed var(--proposed)}.chg-step.m-changed{border-color:var(--changed);border-left-width:3px}.chg-step.m-gone{border-color:var(--removed);text-decoration:line-through}
+.chg-arrow{margin:2px 0;text-align:center;color:var(--muted)}
+.chg-sent{margin:8px 0}.chg-sent p{margin:0}.chg-sent p+p{margin-top:6px}.chg-sent p:first-child,.chg-sent b{color:var(--muted)}
+.chg-open{margin-top:6px;padding:2px 8px;border-left:3px dotted var(--uncertain)}.chg-open strong{margin-right:6px;font-size:12px;color:var(--muted)}
 </style></head><body>
 <header><small id="header-kind">Design walkthrough</small><h1 id="title">Loading…</h1><p id="subtitle"></p></header>
 <div id="status" class="status" role="status" aria-live="polite">Connecting to the local review session…</div>
@@ -106,17 +124,23 @@ a{color:var(--proposed)}
   <div class="notice" id="feedback-status" role="status" aria-live="polite"></div></section>
  <section id="decisions-box" hidden><h2>Decisions</h2><ol class="decisions" id="decisions"></ol></section>
 </aside></div>
+<div id="chg" class="chg" role="dialog" tabindex="-1" hidden></div>
 <script>
 (()=>{'use strict';
 // Wordings a test pins: plain strings only, so the literal can be cut out and evaluated alone.
 const CHG_TEXT={
  intro:'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.',
- faulty:'The model file has faults; showing the last loaded version.'};
+ faulty:'The model file has faults; showing the last loaded version.',
+ why:'Why',today:'Today',planned:'Planned',open:'Open',notThere:'Not there',gone:'Gone',marks:{new:'new',changed:'changed',gone:'gone'},
+ rows:'Rows',flow:'Small flow',sentences:'Sentences',close:'Close',noSteps:'No inner steps for this element.',
+ todayNone:'Today: not there.',plannedNone:'Planned: gone.',toPlanned:'Today → Planned'};
 const SNAP=window.__SNAPSHOT__,token=new URLSearchParams(location.search).get('token'),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=170,H=70,PAD=18,HEAD=28;
 // '#flow=<id>' opens that flow in 'only this flow' view; '&image=1' draws just its diagram, with no current step, for flow-images.mjs.
 const hashFlow=()=>new URLSearchParams(location.hash.slice(1)).get('flow'),IMAGE=new URLSearchParams(location.hash.slice(1)).get('image')==='1';
 if(IMAGE){document.documentElement.dataset.theme='light';document.body.classList.add('image');}
 let model,version,pending=[],watching=null,flowId,index=0,sel=null,positions={},mapPos={},flowPos={},sideOpen=true,expanded={},timer=null,offline=false,faults='',busy=false,zoom=1,canvasW=880,canvasH=620,onlyFlow=true,inFlow=new Set(),ox=0,oy=0;try{onlyFlow=localStorage.getItem('dfw-only-flow')!=='0';sideOpen=localStorage.getItem('dfw-side')!=='0';}catch{}
+// The open pop-up's element, the element whose pop-up the last press closed, the reader's form, the arrows as last drawn.
+let chg=null,chgWas=null,chgForm='rows',geo=new Map();try{const f=localStorage.getItem('dfw-chg-form');if(f==='flow'||f==='sentences')chgForm=f;}catch{}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const sv=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
 const flow=()=>model.flows.find(f=>f.id===flowId)||model.flows[0], step=()=>flow().steps[index];
@@ -225,7 +249,7 @@ function render(){if(!model)return;usePositions();inFlow=flowNodes();
  let maxX=880,maxY=620,minX=Infinity,minY=Infinity;
  const order=model.nodes.filter(n=>isFrame(n.id)).sort((a,b)=>ancestors(a.id).length-ancestors(b.id).length);
  for(const n of order){if(!shown(n.id))continue;const r=rectOf(n.id);maxX=Math.max(maxX,r.x+r.w+40);maxY=Math.max(maxY,r.y+r.h+40);minX=Math.min(minX,r.x);minY=Math.min(minY,r.y);
-  const f=el('div',undefined,'frame');Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  const f=el('div',undefined,'frame');f.dataset.id=n.id;Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
   const head=el('div',undefined,'frame-head');const t=el('button','−');t.type='button';t.title='Collapse '+n.label;t.setAttribute('aria-label','Collapse '+n.label);t.onclick=ev=>{ev.stopPropagation();expanded[n.id]=false;render();};
   const name=el('span',`${n.level.toUpperCase()} · ${n.label}${n.status!=='existing'?' · '+n.status:''}`);head.append(t,name);head.onclick=()=>select('node',n.id);
   dragGroup(head,n.id);f.append(head);if(n.issues?.length)f.append(el('span','!','issue'));frames.append(f);}
@@ -240,7 +264,7 @@ function render(){if(!model)return;usePositions();inFlow=flowNodes();
  // In 'only this flow' the visible boxes are shifted to the top-left corner instead of keeping their full-map margin.
  ox=onlyFlow&&isFinite(minX)?Math.max(0,minX-40):0;oy=onlyFlow&&isFinite(minY)?Math.max(0,minY-40):0;
  $('canvas').style.width=maxX+'px';$('canvas').style.height=maxY+'px';canvasW=maxX-ox;canvasH=maxY-oy;applyZoom();const svg=$('svg');svg.setAttribute('width',maxX);svg.setAttribute('height',maxY);
- wires();legend();renderSide();}
+ wires();legend();renderSide();placeChange();}
 
 function clip(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const t=Math.min(Math.abs((r.w/2+4)/(dx||1e-9)),Math.abs((r.h/2+4)/(dy||1e-9)));return[cx+dx*t,cy+dy*t];}
 function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
@@ -250,7 +274,7 @@ function geometry(e,offset){const a=rep(e.from),b=rep(e.to);
  const p1=clip(ra,c[0],c[1]),p2=clip(rb,c[0],c[1]);return{d:`M ${p1[0]} ${p1[1]} Q ${c[0]} ${c[1]} ${p2[0]} ${p2[1]}`,mx:.25*p1[0]+.5*c[0]+.25*p2[0],my:.25*p1[1]+.5*c[1]+.25*p2[1]};}
 function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');for(const [id,c] of [['a','var(--existing)'],['a-on','var(--accent)']]){const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(sv('path',{d:'M0 0L10 5L0 10z',fill:c}));defs.append(m);}svg.append(defs);
  const f=flow(),active=IMAGE?null:step().edge,activeSet=new Set(IMAGE?[]:stepEdges(step())),stepsByEdge=new Map();f.steps.forEach((s,i)=>{for(const id of stepEdges(s)){if(!stepsByEdge.has(id))stepsByEdge.set(id,[]);if(!stepsByEdge.get(id).includes(i))stepsByEdge.get(id).push(i);}});
- const groups=new Map(),geo=new Map(),pairSet=new Set(onlyFlow?pairEdgeIds():[]);
+ geo=new Map();const groups=new Map(),pairSet=new Set(onlyFlow?pairEdgeIds():[]);
  for(const e of model.edges){if(onlyFlow&&(!(stepsByEdge.has(e.id)||pairSet.has(e.id))||hidden(e)||!inFlow.has(e.from)||!inFlow.has(e.to)))continue;if(!onlyFlow&&((IMAGE&&e.status==='removed')||viewHides(e)||!shown(e.from)||!shown(e.to)))continue;const k=[rep(e.from),rep(e.to)].sort().join('|');const n=groups.get(k)||0;groups.set(k,n+1);const off=n===0?0:(n%2?1:-1)*Math.ceil(n/2)*26;const g=geometry(e,off);if(g)geo.set(e.id,g);}
  const labels=[];
  for(const e of model.edges){const g=geo.get(e.id);if(!g)continue;const isActive=activeSet.has(e.id),onPath=stepsByEdge.has(e.id)&&!(IMAGE&&!onlyFlow);
@@ -266,9 +290,9 @@ function wires(){const svg=$('svg');svg.replaceChildren();const defs=sv('defs');
  const g=geo.get(active);if(g&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=sv('circle',{r:6,class:'packet'});const a=sv('animateMotion',{dur:'1.1s',path:g.d,fill:'freeze',begin:'indefinite'});c.append(a);svg.append(c);requestAnimationFrame(()=>a.beginElement?.());}}
 
 function dragNode(b,id){let d=null;
- b.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.classList.contains('toggle'))return;d={sx:ev.clientX,sy:ev.clientY,x:positions[id].x,y:positions[id].y,moved:false};b.setPointerCapture(ev.pointerId);});
+ b.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.classList.contains('toggle'))return;d={sx:ev.clientX,sy:ev.clientY,x:positions[id].x,y:positions[id].y,moved:false,flag:ev.target.classList.contains('badge')};b.setPointerCapture(ev.pointerId);});
  b.addEventListener('pointermove',ev=>{if(!d)return;const dx=(ev.clientX-d.sx)/zoom,dy=(ev.clientY-d.sy)/zoom;if(Math.hypot(dx,dy)*zoom>4)d.moved=true;if(d.moved){const top=ancestors(id).length*(HEAD+PAD);positions[id]={x:Math.max(ancestors(id).length*PAD,d.x+dx),y:Math.max(top,d.y+dy)};b.style.left=positions[id].x+'px';b.style.top=positions[id].y+'px';liveRedraw();}});
- b.addEventListener('pointerup',()=>{if(!d)return;const moved=d.moved;d=null;if(moved)render();else select('node',id);});
+ b.addEventListener('pointerup',ev=>{if(!d)return;const {moved,flag}=d;d=null;if(moved)render();else{select('node',id);if(flag)openChange('node',id,ev);}});
  b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select('node',id);return;}if(!ev.shiftKey||!ev.key.startsWith('Arrow'))return;ev.preventDefault();const m={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[ev.key];positions[id]={x:Math.max(0,positions[id].x+m[0]),y:Math.max(0,positions[id].y+m[1])};render();$('nodes').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();});}
 function descendants(id){return children(id).flatMap(c=>[c.id,...descendants(c.id)]);}
 // render() replaces the header mid-drag, so the drag listens on window rather than on the header.
@@ -284,7 +308,7 @@ let raf=0;function liveRedraw(){if(raf)return;raf=requestAnimationFrame(()=>{raf
 // Positions stay in unscaled canvas pixels, so pointer deltas are divided by zoom.
 function applyZoom(){$('canvas').style.transform=`scale(${zoom}) translate(${-ox}px,${-oy}px)`;$('sizer').style.width=canvasW*zoom+'px';$('sizer').style.height=canvasH*zoom+'px';$('zoom-level').textContent=Math.round(zoom*100)+'%';}
 // Zoom to z, keeping the canvas point under (px,py) — viewport-relative, default the centre — where it is.
-function setZoom(z,px,py){const v=$('viewport');px??=v.clientWidth/2;py??=v.clientHeight/2;
+function setZoom(z,px,py){closeChange();const v=$('viewport');px??=v.clientWidth/2;py??=v.clientHeight/2;
  const nz=Math.min(2,Math.max(.2,Math.round(z*100)/100));if(nz===zoom)return;
  const cx=(v.scrollLeft+px)/zoom,cy=(v.scrollTop+py)/zoom;zoom=nz;applyZoom();v.scrollLeft=cx*zoom-px;v.scrollTop=cy*zoom-py;}
 $('zoom-in').onclick=()=>setZoom(zoom*1.25);$('zoom-out').onclick=()=>setZoom(zoom/1.25);$('zoom-level').onclick=()=>setZoom(1);
@@ -303,6 +327,61 @@ $('viewport').addEventListener('keydown',ev=>{if(ev.target!==$('viewport')||ev.m
  const end=()=>{d=null;v.classList.remove('panning');};v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);})();
 
 function select(type,id){sel={type,id};render();}
+function detailOf(type,id){const x=type==='node'?nodeById(id):edgeById(id);return !IMAGE&&x&&['changed','proposed','removed'].includes(x.status)?x.changeDetail:undefined;}
+// A press outside closes the pop-up before its click arrives, so the element it closed is remembered: its flag toggles.
+function openChange(type,id,ev,kb){if(!detailOf(type,id))return;if(!kb&&chgWas===type+':'+id){chgWas=null;return;}
+ // An arrow's click point is kept in canvas pixels, so it stays on the arrow when the page moves the map.
+ const r=$('canvas').getBoundingClientRect(),at=type==='edge'&&ev&&$('viewport').contains(ev.target);
+ stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined};drawChange();}
+function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(chg.id):edgeById(chg.id),d=detailOf(chg.type,chg.id),name=chg.type==='node'?x.label:`${nodeById(x.from).label} → ${nodeById(x.to).label}`;
+ const head=el('div',undefined,'chg-head'),close=el('button','✕','chg-x');close.type='button';close.setAttribute('aria-label',T.close);close.onclick=()=>closeChange(true);head.append(el('strong',name),el('span',x.status,'tag'),close);
+ const why=el('div',undefined,'explain');why.append(el('strong',T.why),document.createTextNode(d.why));
+ // A remembered 'Small flow' shows the rows of an element without steps and stays remembered.
+ const steps=!!(d.steps?.today?.length||d.steps?.planned?.length),form=chgForm==='flow'&&!steps?'rows':chgForm,sw=el('div',undefined,'seg'),parts=[head,why,sw];
+ for(const k of ['rows','flow','sentences']){const b=el('button',T[k],'btn');b.type='button';b.dataset.form=k;b.setAttribute('aria-pressed',String(k===form));sw.append(b);
+  if(k==='flow'&&!steps){const no=el('span',T.noSteps);no.id='chg-no-steps';no.hidden=true;parts.push(no);b.title=T.noSteps;b.setAttribute('aria-disabled','true');b.setAttribute('aria-describedby',no.id);continue;}
+  b.onclick=()=>{const had=document.activeElement===b,x0=c.style.left,y0=c.style.top,h0=c.offsetHeight;chgForm=k;try{localStorage.setItem('dfw-chg-form',k);}catch{}drawChange();
+   // The pointer is on the switch: a form that is no taller leaves the card where it was.
+   if(c.offsetHeight<=h0){c.style.left=x0;c.style.top=y0;}
+   if(had)c.querySelector(`[data-form=${k}]`).focus();};}
+ parts.push(form==='flow'?flowForm(d,x.status):form==='sentences'?sentencesForm(d):rowsForm(d,x.status));
+ for(const o of d.open||[]){const p=el('div',undefined,'chg-open');p.append(el('strong',T.open),document.createTextNode(o));parts.push(p);}
+ c.replaceChildren(...parts);c.setAttribute('aria-label',T.toPlanned+': '+name);c.hidden=false;placeChange();}
+function rowsForm(d,status){const T=CHG_TEXT,t=el('table',undefined,'chg-rows'),head=el('thead'),body=el('tbody'),hr=el('tr'),th=(text,scope,cls)=>{const c=el('th',text,cls);c.scope=scope;return c;};
+ hr.append(el('td'),th(T.today,'col'),th(T.planned,'col','chg-p'));head.append(hr);t.append(head,body);
+ for(const r of d.rows){const tr=el('tr'),a=el('td',r.today||T.notThere,r.today?'':'chg-none'),b=el('td',r.planned||T.gone,'chg-p'+(r.planned?'':' chg-none'));b.style.borderLeftColor=`var(--${status})`;tr.append(th(r.what,'row'),a,b);body.append(tr);}
+ return t;}
+function flowForm(d,status){const T=CHG_TEXT,box=el('div',undefined,'chg-flow');
+ for(const [k,none] of [['today',T.notThere],['planned',T.gone]]){const col=el('div'),steps=d.steps?.[k]||[];col.append(el('div',T[k],'chg-th'));if(!steps.length)col.append(el('div',none,'chg-none'));
+  // Only a mark the page has a word for gets a tag and a border; any other step is drawn plain.
+  steps.forEach((s,i)=>{const tag=Object.hasOwn(T.marks,s.mark)?T.marks[s.mark]:'',b=el('div',undefined,'chg-step'+(tag?' m-'+s.mark:''));if(i)col.append(el('div','↓','chg-arrow'));
+   if(tag)b.append(el('span',tag,'tag'));b.append(document.createTextNode(s.text));col.append(b);});
+  box.append(col);}
+ return box;}
+function sentencesForm(d){const T=CHG_TEXT,box=el('div',undefined,'chg-sent');
+ for(const [k,none] of [['today',T.todayNone],['planned',T.plannedNone]]){const said=d.rows.filter(r=>r[k]).map(r=>r.what+': '+r[k]),s=said.length?T[k]+': '+said.join('; ').replace(/\.?\s*$/,'.'):none,i=s.indexOf(':')+1,p=el('p');
+  p.append(el('b',s.slice(0,i)),document.createTextNode(s.slice(i)));box.append(p);}
+ return box;}
+function anchorOf(c){const q=id=>`[data-id="${CSS.escape(id)}"]`,box=id=>($('nodes').querySelector(q(id))||$('frames').querySelector(q(id)+' .frame-head'))?.getBoundingClientRect()||null;
+ if(c.type==='node')return box(rep(c.id));
+ const e=edgeById(c.id),g=geo.get(c.id);if(!e)return null;
+ if(g){const r=$('canvas').getBoundingClientRect(),x=r.left+(c.x??g.mx)*zoom,y=r.top+(c.y??g.my)*zoom;return{left:x,right:x,top:y,bottom:y};}
+ // An arrow inside one closed group is not drawn; the group's box stands for both its ends.
+ return rep(e.from)===rep(e.to)?box(rep(e.from)):null;}
+function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.min(430,innerWidth-24);if(!a){closeChange();return;}
+ c.style.width=w+'px';const h=c.offsetHeight,inX=v=>Math.max(12,Math.min(v,innerWidth-12-w)),inY=v=>Math.max(12,Math.min(v,innerHeight-12-h)),r=a.right+12,l=a.left-12-w,under=a.bottom+12,over=a.top-12-h;
+ // Beside it when a side has room, else under or over it; if nothing fits, the side with the smaller move, on a tie the left, which leaves the flag free.
+ let x=inX(a.left),y=inY(a.top);
+ if(inX(r)===r)x=r;else if(inX(l)===l)x=l;else if(inY(under)===under)y=under;else if(inY(over)===over)y=over;else x=Math.abs(r-inX(r))<Math.abs(l-inX(l))?inX(r):inX(l);
+ c.style.left=x+'px';c.style.top=y+'px';}
+function closeChange(focusBack){chg=null;$('chg').hidden=true;}
+document.addEventListener('pointerdown',ev=>{chgWas=null;if(chg&&!$('chg').contains(ev.target)){chgWas=chg.type+':'+chg.id;closeChange();}},true);
+// The reader's own scrolling closes it: the wheel, or a scroll key the page did not handle and that is not on a control.
+addEventListener('wheel',ev=>{if(chg&&!ev.ctrlKey&&!ev.metaKey&&!$('chg').contains(ev.target))closeChange();},{passive:true});
+addEventListener('keydown',ev=>{if(!chg)return;if(ev.key==='Escape')closeChange(true);
+ else if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(ev.key)&&!ev.defaultPrevented&&!ev.target.closest('button,a,input,textarea,select,summary,#chg'))closeChange();});
+// When the page itself moves the map, the pop-up takes its place beside its element again.
+addEventListener('resize',placeChange);addEventListener('scroll',placeChange,{passive:true});$('viewport').addEventListener('scroll',placeChange,{passive:true});
 function renderWatch(){const w=$('watch');if(SNAP||watching===null){w.hidden=true;return;}w.hidden=false;w.className='watch'+(watching?'':' off');
  w.textContent=watching?'Claude is watching: feedback reaches Claude within seconds.':'Claude is not watching right now: feedback is saved, but write any message in chat so Claude picks it up.';}
 function renderClosed(){const c=model.closed;$('feedback-box').hidden=!!c;if(c)setStatus(`Review closed at revision ${model.revision}.${c.doc?' The doc is at '+c.doc+'.':''} This page no longer updates.`);return !!c;}
@@ -326,7 +405,7 @@ function renderChoices(){const box=$('choices');box.replaceChildren();const f=fl
    // A choice whose options all switch flows is navigation: switch locally, tell no one.
    if(nav)b.setAttribute('aria-pressed',String(o.flow===flowId));
    if(SNAP&&!nav)b.disabled=true;
-   b.onclick=async()=>{if(o.flow&&o.flow!==flowId){flowId=o.flow;index=0;sel=null;reveal();}if(nav||SNAP){render();return;}await submit({type:'choose',targetType:'choice',targetId:c.id,optionId:o.id});render();};d.append(b);}
+   b.onclick=async()=>{if(o.flow&&o.flow!==flowId){closeChange();flowId=o.flow;index=0;sel=null;reveal();}if(nav||SNAP){render();return;}await submit({type:'choose',targetType:'choice',targetId:c.id,optionId:o.id});render();};d.append(b);}
   if(sent.length)d.append(el('p','Sent — waiting for Claude to research and update the design.','meta'));box.append(d);}
  if(box.childNodes.length)box.append(el('div'));}
 
@@ -356,7 +435,7 @@ $('send-explain').onclick=()=>{if(!sel)return;submit({type:'explain',targetType:
 $('send-note').onclick=()=>{if(!sel)return;submit({type:'note',targetType:sel.type,targetId:sel.id,text:$('note').value});};
 $('send-challenge').onclick=()=>{if(!sel)return;if(!$('note').value.trim()){$('feedback-status').textContent='Say what is wrong, or pick one of the alternatives.';$('note').focus();return;}submit({type:'challenge',targetType:sel.type,targetId:sel.id,text:$('note').value});};
 
-function go(i){index=Math.max(0,Math.min(flow().steps.length-1,i));sel={type:'edge',id:step().edge};reveal();render();focusStep();}
+function go(i){closeChange();index=Math.max(0,Math.min(flow().steps.length-1,i));sel={type:'edge',id:step().edge};reveal();render();focusStep();}
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play';}
 $('prev').onclick=()=>{stop();go(index-1);};$('next').onclick=()=>{stop();go(index+1);};
 $('play').onclick=()=>{if(timer){stop();return;}if(index===flow().steps.length-1)go(0);$('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(index>=flow().steps.length-1){stop();return;}go(index+1);},1800);};
@@ -364,7 +443,7 @@ $('flow').onchange=e=>{stop();flowId=e.target.value;history.replaceState(null,''
 addEventListener('hashchange',()=>{const id=hashFlow();if(model&&id!==flowId&&model.flows.some(f=>f.id===id)){stop();flowId=id;onlyFlow=true;go(0);}});
 $('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;render();};
 $('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
-function setView(v){view=v;try{localStorage.setItem('dfw-view',v);}catch{}const t=v==='today'?todayOf(flow()):v==='planned'?plannedOf(flow()):flow();if(t.id!==flowId){stop();flowId=t.id;go(0);return;}render();}
+function setView(v){closeChange();view=v;try{localStorage.setItem('dfw-view',v);}catch{}const t=v==='today'?todayOf(flow()):v==='planned'?plannedOf(flow()):flow();if(t.id!==flowId){stop();flowId=t.id;go(0);return;}render();}
 for(const v of ['today','planned','compare'])$('v-'+v).onclick=()=>setView(v);
 $('reset').onclick=()=>{if(onlyFlow){delete flowPos[posKey()];render();return;}usePositions();inFlow=flowNodes();arrange(model.flows.flatMap(flowEdgeIds).concat(model.edges.map(e=>e.id)));render();};
 // Side panel: hide it to give the diagram the full width; the current step stays readable in the diagram header.
@@ -398,7 +477,7 @@ function load(next,hash,pend,first){const oldStep=model&&step()?.id,oldEdge=mode
  if(IMAGE&&onlyFlow)for(const id of flowNodes())for(const a of ancestors(id))expanded[a]=true;
  if(sel&&!(sel.type==='node'?nodeById(sel.id):edgeById(sel.id)))sel=null;
  $('title').textContent=model.title;document.title=model.title;$('subtitle').textContent=model.subtitle;$('subtitle').title=model.subtitle;
- renderIntro();if(first)legend();reveal();render();
+ renderIntro();if(first)legend();reveal();render();if(chg){if(detailOf(chg.type,chg.id))drawChange();else closeChange();}
  // The picture is as wide as the diagram; the legend wraps to fit it.
  if(IMAGE){const p=document.querySelector('.panel');p.style.width=Math.ceil(canvasW)+'px';const r=p.getBoundingClientRect();document.body.dataset.size=`${Math.ceil(r.width)}x${Math.ceil(r.height)}`;}
  const waiting=pending.length?` ${pending.length} item(s) waiting for Claude.`:'';
