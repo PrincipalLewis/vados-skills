@@ -9,7 +9,7 @@ description: Use when the user wants to design a new feature or project, turn an
 
 Applies only when `CLAUDE_CODE_REMOTE=true` (Claude Code on the web, Claude project threads, scheduled routines). On a laptop, skip this section; the rest of the skill is unchanged. In the cloud, follow the rest of the skill with these swaps:
 
-- **No live page:** the user can't reach the container's `127.0.0.1` server. Build and validate `model.json` as written, then make the read-only snapshot (`node <skill>/live/snapshot.mjs <folder> <folder>/snapshot.html`) and publish it with the Artifact tool. The user answers in chat instead of clicking; rework `model.json`, rebuild the snapshot and republish to the same Artifact link each round. Skip the server, Monitor and `feedback.mjs` steps.
+- **No live page:** the user can't reach the container's `127.0.0.1` server. Build and validate `model.json` as written, then make the read-only snapshot (`node <skill>/live/snapshot.mjs <folder> <folder>/snapshot.html`) and publish it with the Artifact tool. The user answers in chat instead of clicking; rework `model.json`, validate it again (no `publish.mjs` runs here), rebuild the snapshot and republish to the same Artifact link each round. Skip the server, Monitor and `feedback.mjs` steps.
 - **Folders:** use a repo's checkout when the session already has one; clone a repo it lacks under `/tmp/<repo>`. Write outputs to a path the user names; else a subfolder of the project's shared folder (`/mnt/project-files/` when it exists; end its path with `/` and re-read a file there after writing it); else the session scratchpad. Give the user the full path.
 
 `<skill>` = `${CLAUDE_SKILL_DIR}` (this skill's folder). Requires Node.js.
@@ -26,6 +26,7 @@ State the mode and what the result will be in your first message.
 - Read the brief or the PRs, the repos involved and their CLAUDE.md / AGENTS.md. Find the real entry points, contracts, owners and datastores. For more than ~2,000 changed lines, send one Explore agent per repo, asking for components, calls and flows with `path:line` at the head commit.
 - Draft the whole main flow end to end before showing anything, from what the user does to what they see, plus the failure paths that change what they see.
 - Check each edge against the repos' written rules (ownership, cross-domain calls, shared DBs). Put each violation in `issues` with the quoted rule.
+- For each element you will mark `changed` or `proposed`, establish today's behaviour in the code, the planned behaviour and the reason: its change detail (`changeDetail` in model.md) needs them. When part is unknown, keep the status, put the known part in the rows and the unknown part in an open line. When nothing about the change can be established, mark the element `uncertain` and say in its `description` what is not known; if it exists today, cite `source`, so the Today view keeps it.
 - `design` mode: at real decision points, research 2–3 options as `alternatives` or `choices`. Skip invented choices.
 - Write findings that don't fit the graph (merge order, migrations, rollout) to `design-notes.md`.
 
@@ -38,6 +39,8 @@ Write `<folder>/model.json`. Use the folder the user names; otherwise use `recap
 ```bash
 node <skill>/live/model.mjs <folder>/model.json
 ```
+
+The check requires a change detail on every `changed` and `proposed` box and arrow. If the server (step 3) prints that some elements have no change detail, write the missing ones before showing the map.
 
 Mark something `existing` only when `source` points at the code (people, `actor`, and results, `outcome`, need none); everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
 
@@ -56,9 +59,11 @@ On a `NEW`/`PENDING` event or a chat message:
 3. Copy `model.json` to a draft and change it:
    - `explain`: write `explain` on the target (model.md says how), and simplify its `description` if it caused the question.
    - `note` asking a question: answer in chat, and write the same answer as `explain` on the target so it shows on the page.
+   - On either, when the target has a change detail and the question shows it was unclear, correct or extend the detail as well.
    - `challenge` or `choose`: update nodes, edges and every affected flow; add a `decisions` entry. Also add one for anything the user confirmed in chat.
    - A new domain word in your answer goes into `terms`.
    - Always update `revisionNote`.
+   - On a map where `changed` or `proposed` elements have no change detail (the server prints how many), the first publish needs one on each of them, whatever it is for, the closing revision included. Before writing them, tell the user in chat how many elements need a detail first and about how long that takes (about 30 seconds an element).
 4. `shasum -a 256 <folder>/model.json`, then `node <skill>/live/publish.mjs <folder> <draft.json> <sha> <feedback-id>...` with only the ids you handled. Pass ids as separate arguments (zsh does not split an unquoted `$IDS`). On "Model changed", rebase on the new model.
 5. Reply in chat in 2–4 lines: the answer or what changed. The page refreshes in place.
 6. If a shared snapshot exists, rebuild it and republish it to the same artifact (see Sharing).
