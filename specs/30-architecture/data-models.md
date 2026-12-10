@@ -31,8 +31,11 @@ Constraints (by the element's status):
   - proposed: a row may omit today; steps.today may be empty
   - removed: a row may omit planned; steps.planned may be empty
   - existing, uncertain: no changeDetail
-  - strict level only: changed and proposed must have one
-Words are counted as text.trim().split(/\s+/).length.
+Levels:
+  - read level: the shape only (types, the required parts, non-empty text)
+  - strict level: also the counts, the word caps, the status rules above, and that changed and proposed have one
+Every text is tested for non-empty first; words are then counted as text.trim().split(/\s+/).length.
+A cap, once released, is only ever loosened (ADR-001).
 Lifecycle: written with the element; replaced by publishing a revision; never changed by the page.
 ```
 
@@ -79,7 +82,7 @@ Why this name and shape: ADR-001.
 
 | Key | Values | New |
 |---|---|---|
-| `dfw-chg-form` | `rows`, `flow`, `sentences`; absent means `rows` | yes |
+| `dfw-chg-form` | `rows`, `flow`, `sentences`; absent or any other value is read as `rows` | yes |
 | `dfw-intro2-<kind>` | `1` once the intro is dismissed; `<kind>` is `design`, `explain` or `snapshot` | replaces `dfw-intro-<kind>`, so a reader who dismissed the earlier intro sees the new one once |
 | `dfw-view`, `dfw-side`, `dfw-only-flow` | unchanged | no |
 

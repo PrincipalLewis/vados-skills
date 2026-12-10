@@ -30,3 +30,4 @@ Option B. The detail lives on the element it describes, under a name no other fi
 - **Positive:** the page reads `item.changeDetail`; the read-only copy and the server need no change.
 - **Negative:** `model.json` grows by about 36–40% on a map like the trial's.
 - **Risks:** a fact that belongs to a call and to the box that makes it may be written twice; FR-014 is a writing rule, not a check.
+- **Rule for later changes:** a cap, once released, is only ever loosened, and a new part is optional, so no stored map stops passing the strict level because the check moved.

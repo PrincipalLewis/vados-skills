@@ -26,9 +26,11 @@ FR-012.6 leaves a gap: a new map whose author skips the build step's check never
 - **Cons:** a new top-level field and a rule about who sets it; an author who skips the check can skip the stamp as well, so the gap only moves.
 
 ## Decision
-Option A. For the gap: the build step of `SKILL.md` already runs the command line check, which becomes strict; the server and `snapshot.mjs` print how many flagged elements have no detail, so the author sees it at once; the page says "Change detail was not written for this map." on those elements; the first publish is strict. Option C is kept in mind if the guardrails find maps written after release without detail.
+Option A. The read level tests only the shape the page needs to draw a detail; the caps and the status rules are strict only, so a cap changed later cannot stop a stored map from opening (the server exits at start on a faulty model). For the gap: the build step of `SKILL.md` already runs the command line check, which becomes strict; the server and `snapshot.mjs` print how many flagged elements have no detail, so the author sees it at once; the page says "Change detail was not written for this map." on those elements; the first publish is strict. Option C is kept in mind if the guardrails find maps written after release without detail.
 
 ## Consequences
 - **Positive:** no old map breaks; the first revision of any map carries every detail.
 - **Negative:** a map can be shown once without detail if its author skips a step the skill tells them to run.
 - **Risks:** a script added later that writes a model must ask for the strict level itself.
+- **In a cloud session** no `publish.mjs` runs, so "the first publish is strict" does not hold there; `SKILL.md` runs the command line check before each rebuild of the copy instead.
+- **A map written before this change:** every publish after release needs every detail first, the closing revision included. The skill tells the user so in chat before it starts. Whether the closing revision should be let through is the owner's call at the phase gate; this record assumes no exception.

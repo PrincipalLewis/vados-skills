@@ -66,10 +66,10 @@ Spacing uses the page's steps of 4, 6, 8, 10 and 12 px: card padding 12; 8 betwe
 - The page's `.explain` block at 13 px: left edge 3 px `--accent`, background `--soft`, padding 8 px 10 px, radius 0 8 px 8 px 0. The label "Why" on its own line, 12 px `--muted` 700.
 
 ### Form switch
-- The page's `.seg` buttons at the small size the toolbar already uses: height 26 px, padding 2 px 9 px, 12 px. Pressed as the page's pressed button. "Small flow" disabled as the page's disabled button (30% opacity), cursor default.
+- The page's `.seg` buttons at the small size the toolbar already uses: height 26 px, padding 2 px 9 px, 12 px. Pressed as the page's pressed button. "Small flow" without steps looks like the page's disabled button (30% opacity, cursor default) but stays reachable by Tab, so its reason can be read.
 
 ### Rows (a table)
-- Columns: the *what* 84 px, then Today and Planned in equal shares; 10 px between columns.
+- Columns: the *what* 84 px, then Today and Planned in equal shares; 10 px between columns. The table takes the card's font (`font: inherit`), since one host shows the copy without a doctype and a table would otherwise fall back to the browser's own size.
 - Head row: "Today", "Planned" in the column-head style.
 - Each row: 6 px above and below, a 1 px `--line` rule above. *What*: 12 px / 700 `--muted`. Today: `--muted`. Planned: `--ink`, with a 3 px left edge in the element's status colour and 8 px padding.
 - "Not there" and "Gone": `--muted`, italic.

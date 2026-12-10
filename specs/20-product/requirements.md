@@ -55,7 +55,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Story:** US-007
 **Requirement:** The strict level of the model check refuses a model in which a `changed` or `proposed` box or arrow has no change detail, or in which a detail breaks FR-001.1 to FR-001.6.
 **Acceptance Criteria:**
-1. The strict level runs in two places: the check run on its own (`node model.mjs <file>`, the build step of `SKILL.md`, on a laptop and in a cloud session), and `publish.mjs` on the draft it is about to publish.
+1. The strict level runs in two places: the check run on its own (`node model.mjs <file>`: the build step of `SKILL.md`, and in a cloud session also before each rebuild of the copy, since nothing is published through `publish.mjs` there), and `publish.mjs` on the draft it is about to publish.
 2. Given a `changed` or `proposed` box or arrow without a detail, the strict level fails and names the element and what is missing.
 3. Given a detail that breaks a count or a word cap, it fails and names the element, the part and the cap.
 4. A detail on an `existing` or `uncertain` element fails: nothing is known to change on it.
@@ -129,7 +129,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 2. The close button, labelled "Close" for assistive technology and shown as ✕.
 3. The Esc key.
 4. Focus. Opened from the keyboard, focus moves to the pop-up itself; Tab goes through the form switch and ✕. Esc or ✕ returns focus to the link, found again by its element, since the side panel may have been redrawn. Tab past the last control closes the pop-up and focus goes on to the control after the link. Opened with the pointer, the pop-up takes no focus.
-5. The reader scrolling or zooming the map, or scrolling the window, closes the pop-up. So does a step change (Next, Prev, Play, the step list), a flow change and a change of the version switch. Opening the pop-up stops Play.
+5. The reader scrolling or zooming the map, or scrolling the window, closes the pop-up. When the page itself moves the map (a group opens or closes, a box is moved, the window is resized, the side panel is hidden), the pop-up takes its place again beside its element, and closes only if the element is no longer drawn. So does a step change (Next, Prev, Play, the step list), a flow change and a change of the version switch. Opening the pop-up stops Play.
 6. A new revision of the model redraws the open pop-up from the new detail and places it again; it closes only if the element or its detail is gone.
 
 ### FR-010: The read-only copy and the pictures
@@ -154,9 +154,9 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Requirement:** The read level of the model check accepts a flagged element without a change detail, so a map written before this change opens, is shared and makes pictures as before.
 **Acceptance Criteria:**
 1. The read level runs where a stored model is read: the server at start and on reload, `snapshot.mjs`, `flow-images.mjs`, `flow-mermaid.mjs`, and `publish.mjs` when it reads the current model before the draft.
-2. The read level accepts a `changed` or `proposed` element without a detail. It still refuses a detail that is present and breaks FR-001.1 to FR-001.6.
-3. When it meets flagged elements without a detail, the server and `snapshot.mjs` print how many, so the author sees it.
-4. Publishing the next revision of such a map applies the strict level to the draft only (FR-002.1). So that revision carries a detail on every `changed` and `proposed` element: about 12 minutes for a map of 25 flagged elements at the trial's speed.
+2. The read level accepts a `changed` or `proposed` element without a detail. Of a detail that is present it tests only the shape the page needs to draw it (the parts are there and are text); the caps and the status rules of FR-001.1 to FR-001.6 are tested at the strict level only, so a cap changed later never stops a stored map from opening.
+3. When it meets flagged elements without a detail, the server and `snapshot.mjs` print how many, so the author sees it. When a stored model is faulty, the server prints the faults and the page shows them.
+4. Publishing the next revision of such a map applies the strict level to the draft only (FR-002.1). So that revision carries a detail on every `changed` and `proposed` element, whatever the revision is for, an answer to one question and the closing revision included: about 12 minutes for a map of 25 flagged elements at the trial's speed. The skill tells the user so in chat before it starts.
 5. A copy shared from a map that has no revision after this change shows FR-011.3 on its flagged elements; US-007 holds for maps written or revised after this change.
 6. Known gap for phase 5: the read level cannot tell an old map from a new one whose author skipped the build step's check, and a first revision does not go through `publish.mjs`. Such a map opens without detail until its first publish. Phase 5 decides whether to close this.
 
@@ -172,6 +172,8 @@ Writing rules (told to the author in `references/model.md`, not checked):
 6. A step that changes only for some inputs is marked changed and names the input in its text.
 7. The feedback step says: on "Explain this" or a question about a flagged element, correct or extend its change detail when the question shows it was unclear, besides writing `explain`.
 8. Nothing private enters the skill; the example stays the made-up one (`README.md`, "Rules for every skill here").
+9. A detail holds no secret value, credential or personal data; it names a setting, not its value. The copy of a map is shared with others.
+10. When the server prints that flagged elements have no detail, the author writes them before showing the map.
 
 ### FR-014: What goes where
 **Story:** US-003, US-008

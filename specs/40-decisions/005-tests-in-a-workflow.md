@@ -17,14 +17,14 @@ The repository has no tests and no workflow; the only check is the model check r
 
 ### Option B: `node --test` files outside the skill folder, and one workflow that runs them
 - **Pros:** no dependency, since the runner ships with Node; the skill folder stays what is installed; every pull request shows a result.
-- **Cons:** the page is tested as text (the wordings are in the file, the copy embeds the field), not as a running page.
+- **Cons:** the page is tested as text (its wordings in one constant, its script parsed, the copy's escaping), not as a running page.
 
 ### Option C: a browser test that drives the page
 - **Pros:** tests opening, closing and focus for real.
 - **Cons:** needs a browser driver as a dependency and a browser in the workflow; much more than the rest of the repository.
 
 ## Decision
-Option B. Opening, closing, placement and focus are checked by hand in a browser in phase 7, on the read-only copy of the example, which needs no server.
+Option B. The workflow runs on `pull_request` (never `pull_request_target`), with no permission beyond reading the code, actions pinned by commit, no secret, a 5-minute limit; the server is started in it on port 0 to test its outputs. Opening, closing, placement and focus are checked by hand in a browser in phase 7, on the read-only copy of the example, which needs no server.
 
 ## Consequences
 - **Positive:** the refusals and wordings cannot drift unseen.

@@ -148,7 +148,7 @@ One card, beside the element, never modal, in the page's existing visual languag
 
 #### Closing
 - **What the user can do:** click anywhere outside the card, press Esc, or activate ✕.
-- **System behavior:** the card closes. The click outside also does what it would do without the card: select another element, start a pan, press a button. The reader scrolling or zooming the map, or scrolling the window, closes the card, because the card would no longer sit beside its element. A step change (Next, Prev, Play, a step in the list), a flow change or a change of the version switch closes it.
+- **System behavior:** the card closes. The click outside also does what it would do without the card: select another element, start a pan, press a button. The reader scrolling or zooming the map, or scrolling the window, closes the card, because the card would no longer sit beside its element. When the page itself moves the map (a group opens or closes, a box is moved, the window is resized, the side panel is hidden), the card takes its place again beside its element. A step change (Next, Prev, Play, a step in the list), a flow change or a change of the version switch closes it.
 - **Edge cases:** a new revision of the model while the card is open: the card redraws from the new detail and is placed again; if the element or its detail is gone, it closes. A click on "Ask / comment" or "This is wrong" is a click outside, so it closes the card (an open question below).
 
 #### Keyboard and focus
