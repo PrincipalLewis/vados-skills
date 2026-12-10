@@ -106,9 +106,9 @@ None changes a requirement's intent or a frozen wording. Each was named in its p
 
 ### Deviation: focus goes back to the link only for a pop-up opened by keyboard
 **Task:** T-007
-**Planned:** The brief: Esc and ✕ return focus to the link.
-**Actual:** They do when the pop-up was opened by keyboard, since only that one took focus. A pop-up opened with the pointer leaves focus where it is.
-**Reason:** FR-009.4 reads this way ("Opened with the pointer, the pop-up takes no focus"); otherwise Esc after a flag click would scroll the page to the side panel's link.
+**Planned:** FR-009.4: "Esc or ✕ returns focus to the link", with no condition; the same criterion ends "Opened with the pointer, the pop-up takes no focus."
+**Actual:** Esc and ✕ return focus to the link when the pop-up was opened by keyboard. A pop-up opened with the pointer leaves focus where it is, also when the reader has tabbed into it since: there Esc drops focus to the page, which departs from the criterion's first sentence.
+**Reason:** Returning focus after every close would scroll the page to the side panel's link on Esc after a flag click. What tells the cases apart is where focus is at the close, not how the pop-up was opened; that rule is not built. Step H13 of phase 7 scores the case, and it is named at the gate.
 
 ### Deviation: Tab order inside the pop-up is the drawn order
 **Task:** T-007
@@ -184,7 +184,7 @@ Known limits of what was built:
 - In a window narrower than 1,078 px a box near the middle is partly covered by its pop-up when the card fits neither under nor over it (seen on `caps` at 800 × 600). FR-003.4 holds from that width up.
 - The tallest pop-up (`caps`, rows form) is 646 px, not the 615 px FR-003.3 expected; in an 800 px window it scrolls 6 px inside.
 - A page opened while the stored model is already faulty says "showing the last loaded version" with nothing drawn.
-- A pop-up opened with the pointer, tabbed into and closed by Esc leaves focus on the page; so does every close other than Esc and ✕, and a new revision's redraw when focus was on a control inside the pop-up.
+- A pop-up opened with the pointer, tabbed into and closed by Esc leaves focus on the page, against FR-009.4 (see the deviation); so does every close other than Esc and ✕, and a new revision's redraw when focus was on a control inside the pop-up.
 - The active arrow's label, the packet at its end and a group's header still lie over an arrow and take the click there.
 - A triple click on the flag ends closed.
 
