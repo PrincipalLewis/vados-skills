@@ -30,6 +30,8 @@ cp -R /tmp/vados-skills/skills/<skill> ~/.claude/skills/
 ```
 skills/<skill>/                    one skill: SKILL.md plus the scripts and references it uses
 .claude-plugin/marketplace.json    one plugin entry per skill
+tests/<skill>/                     a skill's tests, run with node --test
+.github/workflows/test.yml         runs them on every pull request
 ```
 
 ## Rules for every skill here
