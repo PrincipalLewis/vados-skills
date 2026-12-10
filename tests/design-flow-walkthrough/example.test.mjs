@@ -38,3 +38,9 @@ test('the description of the changed box of the example says today only', () => 
   assert.ok(told.length > 0, 'no changed box');
   assert.deepEqual(told.filter(t => /would|New:/.test(t)), []);
 });
+
+test('the detail quoted in model.md is the one cart_svc carries', () => {
+  const quoted = fs.readFileSync(path.join(path.dirname(file), 'model.md'), 'utf8').match(/```json\n("changeDetail": [\s\S]*?)\n```/);
+  assert.ok(quoted, 'model.md quotes no changeDetail');
+  assert.deepEqual(JSON.parse(`{${quoted[1]}}`).changeDetail, node('cart_svc').changeDetail);
+});
