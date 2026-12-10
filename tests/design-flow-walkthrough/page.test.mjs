@@ -8,6 +8,14 @@ const html = fs.readFileSync(path.join(import.meta.dirname, '../../skills/design
 const code = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
 const INTRO = 'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.';
 const FAULTY = 'The model file has faults; showing the last loaded version.';
+// The pop-up's wordings by their key in CHG_TEXT; a dot goes into the nested object of the marks.
+const POP_UP = {
+  why: 'Why', today: 'Today', planned: 'Planned', open: 'Open', notThere: 'Not there', gone: 'Gone',
+  'marks.new': 'new', 'marks.changed': 'changed', 'marks.gone': 'gone',
+  rows: 'Rows', flow: 'Small flow', sentences: 'Sentences', close: 'Close',
+  noSteps: 'No inner steps for this element.', todayNone: 'Today: not there.', plannedNone: 'Planned: gone.',
+  toPlanned: 'Today → Planned',
+};
 
 // Evaluated alone in an empty context, so the literal can hold plain values only.
 function chgText() {
@@ -33,4 +41,34 @@ test('the intro has a key for a map with a change detail and keeps the earlier k
 
 test('nothing calls the status-only hide test', () => {
   assert.ok(!html.includes('hideStatus('), 'hideStatus( is still called');
+});
+
+for (const [key, wording] of Object.entries(POP_UP)) {
+  test(`CHG_TEXT.${key} is ${JSON.stringify(wording)}`, () => {
+    assert.equal(key.split('.').reduce((o, k) => o?.[k], chgText()), wording);
+  });
+}
+
+test('the pop-up is one dialog element after the map and the side panel', () => {
+  assert.equal(html.split('id="chg"').length - 1, 1, 'elements with id="chg"');
+  const tag = /<\w+[^<>]*\sid="chg"[^<>]*>/.exec(html);
+  assert.ok(tag, 'id="chg" is not on an element');
+  assert.match(tag[0], /\srole="dialog"/);
+  for (const before of ['id="viewport"', '</aside>']) assert.ok(tag.index > html.lastIndexOf(before), `the pop-up is not after ${before}`);
+});
+
+test('the pop-up gives its table the font of the card and is not shown in a flow picture', () => {
+  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.match(style, /\.chg\s+table\s*\{\s*font\s*:\s*inherit\s*;?\s*\}/);
+  assert.match(style, /\.image\s+\.chg\s*(?:,[^{}]*)?\{[^{}]*display\s*:\s*none/);
+});
+
+test('the page has no HTML sink and evaluates no text', () => {
+  for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
+    assert.ok(!html.includes(sink), `${sink} is in the page`);
+  }
+});
+
+test('the page keeps the form of the pop-up under dfw-chg-form', () => {
+  assert.ok(html.includes('dfw-chg-form'), 'no dfw-chg-form key');
 });
