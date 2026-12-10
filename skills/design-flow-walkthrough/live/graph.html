@@ -92,7 +92,7 @@ a{color:var(--proposed)}
 .chg-rows tbody .chg-none,.chg-none{color:var(--muted);font-style:italic}
 .chg-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0}
 .chg-step{font-size:12px;line-height:1.35;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.chg-step .tag{padding:0 4px;font-size:10px;font-weight:700}
-.chg-step.m-new{border:1px dashed var(--proposed)}.chg-step.m-changed{border-left-width:3px}.chg-step.m-gone{border-color:var(--removed);text-decoration:line-through}
+.chg-step.m-new{border:1px dashed var(--proposed)}.chg-step.m-changed{border-color:var(--changed);border-left-width:3px}.chg-step.m-gone{border-color:var(--removed);text-decoration:line-through}
 .chg-arrow{margin:2px 0;text-align:center;color:var(--muted)}
 .chg-sent{margin:8px 0}.chg-sent p{margin:0}.chg-sent p+p{margin-top:6px}.chg-sent p:first-child,.chg-sent b{color:var(--muted)}
 .chg-open{margin-top:6px;padding:2px 8px;border-left:3px dotted var(--uncertain)}.chg-open strong{margin-right:6px;font-size:12px;color:var(--muted)}
@@ -340,7 +340,10 @@ function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(c
  const steps=!!(d.steps?.today?.length||d.steps?.planned?.length),form=chgForm==='flow'&&!steps?'rows':chgForm,sw=el('div',undefined,'seg'),parts=[head,why,sw];
  for(const k of ['rows','flow','sentences']){const b=el('button',T[k],'btn');b.type='button';b.dataset.form=k;b.setAttribute('aria-pressed',String(k===form));sw.append(b);
   if(k==='flow'&&!steps){const no=el('span',T.noSteps);no.id='chg-no-steps';no.hidden=true;parts.push(no);b.title=T.noSteps;b.setAttribute('aria-disabled','true');b.setAttribute('aria-describedby',no.id);continue;}
-  b.onclick=()=>{const had=document.activeElement===b;chgForm=k;try{localStorage.setItem('dfw-chg-form',k);}catch{}drawChange();if(had)c.querySelector(`[data-form=${k}]`).focus();};}
+  b.onclick=()=>{const had=document.activeElement===b,x0=c.style.left,y0=parseFloat(c.style.top),h0=c.offsetHeight;chgForm=k;try{localStorage.setItem('dfw-chg-form',k);}catch{}drawChange();
+   // The pointer is on the switch: a form that is no taller, or that would only drop the card, leaves it where it was.
+   if((c.offsetHeight<=h0||parseFloat(c.style.top)>y0)&&y0+c.offsetHeight<=innerHeight-12){c.style.left=x0;c.style.top=y0+'px';}
+   if(had)c.querySelector(`[data-form=${k}]`).focus();};}
  parts.push(form==='flow'?flowForm(d,x.status):form==='sentences'?sentencesForm(d):rowsForm(d,x.status));
  for(const o of d.open||[]){const p=el('div',undefined,'chg-open');p.append(el('strong',T.open),document.createTextNode(o));parts.push(p);}
  c.replaceChildren(...parts);c.setAttribute('aria-label',T.toPlanned+': '+name);c.hidden=false;placeChange();}
@@ -352,22 +355,25 @@ function flowForm(d,status){const T=CHG_TEXT,box=el('div',undefined,'chg-flow');
  for(const [k,none] of [['today',T.notThere],['planned',T.gone]]){const col=el('div'),steps=d.steps?.[k]||[];col.append(el('div',T[k],'chg-th'));if(!steps.length)col.append(el('div',none,'chg-none'));
   // Only a mark the page has a word for gets a tag and a border; any other step is drawn plain.
   steps.forEach((s,i)=>{const tag=Object.hasOwn(T.marks,s.mark)?T.marks[s.mark]:'',b=el('div',undefined,'chg-step'+(tag?' m-'+s.mark:''));if(i)col.append(el('div','↓','chg-arrow'));
-   if(tag)b.append(el('span',tag,'tag'));if(s.mark==='changed')b.style.borderColor=`var(--${status})`;b.append(document.createTextNode(s.text));col.append(b);});
+   if(tag)b.append(el('span',tag,'tag'));b.append(document.createTextNode(s.text));col.append(b);});
   box.append(col);}
  return box;}
 function sentencesForm(d){const T=CHG_TEXT,box=el('div',undefined,'chg-sent');
- for(const [k,none] of [['today',T.todayNone],['planned',T.plannedNone]]){const said=d.rows.filter(r=>r[k]).map(r=>r.what+': '+r[k]),s=said.length?T[k]+': '+said.join('; ')+'.':none,i=s.indexOf(':')+1,p=el('p');
+ for(const [k,none] of [['today',T.todayNone],['planned',T.plannedNone]]){const said=d.rows.filter(r=>r[k]).map(r=>r.what+': '+r[k]),s=said.length?T[k]+': '+said.join('; ').replace(/\.?\s*$/,'.'):none,i=s.indexOf(':')+1,p=el('p');
   p.append(el('b',s.slice(0,i)),document.createTextNode(s.slice(i)));box.append(p);}
  return box;}
 function anchorOf(c){const q=id=>`[data-id="${CSS.escape(id)}"]`,box=id=>($('nodes').querySelector(q(id))||$('frames').querySelector(q(id)+' .frame-head'))?.getBoundingClientRect()||null;
  if(c.type==='node')return box(rep(c.id));
  const e=edgeById(c.id),g=geo.get(c.id);if(!e)return null;
- if(g){const r=$('canvas').getBoundingClientRect(),x=r.left+(c.x??g.mx)*zoom,y=r.top+(c.y??g.my)*zoom;return{left:x,right:x,top:y};}
+ if(g){const r=$('canvas').getBoundingClientRect(),x=r.left+(c.x??g.mx)*zoom,y=r.top+(c.y??g.my)*zoom;return{left:x,right:x,top:y,bottom:y};}
  // An arrow inside one closed group is not drawn; the group's box stands for both its ends.
  return rep(e.from)===rep(e.to)?box(rep(e.from)):null;}
 function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.min(430,innerWidth-24);if(!a){closeChange();return;}
- c.style.width=w+'px';let x=a.right+12;if(x+w>innerWidth-12)x=a.left-12-w;
- c.style.left=Math.max(12,Math.min(x,innerWidth-12-w))+'px';c.style.top=Math.max(12,Math.min(a.top,innerHeight-12-c.offsetHeight))+'px';}
+ c.style.width=w+'px';const h=c.offsetHeight,inX=v=>Math.max(12,Math.min(v,innerWidth-12-w)),inY=v=>Math.max(12,Math.min(v,innerHeight-12-h)),r=a.right+12,l=a.left-12-w,under=a.bottom+12,over=a.top-12-h;
+ // Beside it when a side has room, else under or over it; if nothing fits, the side with the smaller move, on a tie the left, which leaves the flag free.
+ let x=inX(a.left),y=inY(a.top);
+ if(inX(r)===r)x=r;else if(inX(l)===l)x=l;else if(inY(under)===under)y=under;else if(inY(over)===over)y=over;else x=Math.abs(r-inX(r))<Math.abs(l-inX(l))?inX(r):inX(l);
+ c.style.left=x+'px';c.style.top=y+'px';}
 function closeChange(focusBack){chg=null;$('chg').hidden=true;}
 document.addEventListener('pointerdown',ev=>{chgWas=null;if(chg&&!$('chg').contains(ev.target)){chgWas=chg.type+':'+chg.id;closeChange();}},true);
 // The reader's own scrolling closes it: the wheel, or a scroll key the page did not handle and that is not on a control.
