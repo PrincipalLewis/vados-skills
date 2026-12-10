@@ -163,6 +163,7 @@ One card, beside the element, never modal, in the page's existing visual languag
 #### With the version switch
 - The card is the same in Today, Planned and Compare: it always shows both versions. The switch decides which elements are on the map, not what the card says.
 - A `proposed` element is not drawn in Today, so no card can be opened on it there.
+- An `uncertain` element that cites `source` exists today, so the Today view keeps it. It has no card: its description says what is not known.
 
 #### The side panel
 - For a `changed` element with a detail, the description sits under the small label "Today".

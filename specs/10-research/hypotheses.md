@@ -140,3 +140,5 @@ Six is one more than the five the skill advises. All six are judged in one sitti
 | H9 | Only require the existing explain text | SP3 | LOW | LOW | BACKLOG |
 | H10 | A teammate restates a change from the read-only copy | SP4 | MEDIUM | LOW | BACKLOG |
 | H11 | One list of all changes | SP4 | MEDIUM | LOW | BACKLOG |
+
+**Correction (2026-12-10, phase 4 review):** the baselines per 100 flagged elements in the predictions above were taken on the 7 reviews with a page question. Over all 18 reviews they are about 7 (all questions), 2.5 ("what exactly") and 2 ("why"); see `validation-results.md` and `../20-product/requirements.md`.

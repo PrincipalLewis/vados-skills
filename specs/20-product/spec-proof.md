@@ -15,7 +15,7 @@ One row per value the pop-up, the side panel or the check shows. No value is a n
 | Value | Source | Range edges | Label on the page |
 |---|---|---|---|
 | Element name | a box's `label`; for an arrow, the labels of its two boxes joined by " → " | as today | none (pop-up title) |
-| Status | the element's `status` | `changed`, `proposed`, `removed`, `uncertain` | the status word, as the flag shows it |
+| Status | the element's `status` | `changed`, `proposed`, `removed` (the only ones that open a pop-up) | the status word, as the flag shows it |
 | Why | the detail's why | 1 sentence, 1–25 words | "Why" |
 | Row: what | the row's *what* | 1–3 words | none (first column) |
 | Row: Today | the row's Today text | 1–12 words; may be absent on a `proposed` element | "Today" |
@@ -181,7 +181,15 @@ Loads the cart; would now also attach tax per item.
 Change detail was not written for this map.
 ```
 
-An `existing` element, and a `removed` or `uncertain` element without a detail, show neither line.
+Data missing (the change itself is not known: an `uncertain` box that exists today). No "Today" label, no link, no pop-up; the description says what is not known, and the box stays on the map in the Today view because it cites `source`.
+
+```
+TaxService
+service  uncertain
+Calculates tax for orders. Not known: whether the design moves the cart's tax rules here.
+```
+
+An `existing` element, and a `removed` element without a detail, show neither line.
 
 ### The model check
 

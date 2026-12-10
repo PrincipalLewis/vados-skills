@@ -16,7 +16,7 @@ created: 2026-12-10
 | FR-006, FR-007 | the owner's wish to keep all three forms | not a hypothesis under test |
 | FR-003, FR-008, FR-009 | H8 pop-up on double-click | partially validated; the owner was told the ways in |
 | FR-011 | H5 Today / Planned texts | partially validated |
-| FR-010, FR-013, FR-014 | follow from the above | not tested |
+| FR-010, FR-013, FR-014, FR-015 | follow from the above and from the review of this spec | not tested |
 
 Field names in the model are for phase 5; this file says "change detail", "why", "rows", "steps" and "open lines".
 
@@ -27,7 +27,7 @@ Recorded here because they are not in the research files.
 1. Detail is required on every `changed` and `proposed` box and arrow, written with the map.
 2. A pop-up beside the element; ways in: double-click, the box's flag, a link in the side panel; ways out: click outside, ✕, Esc; three forms with a switch.
 3. A map written before this change opens, shares and makes pictures as it is; its next revision requires the detail.
-4. What the design does not say shows as "Open" lines and the element keeps its flag; when nothing is known, the element is not shown as changed.
+4. What the design does not say shows as "Open" lines and the element keeps its flag; when nothing is known about what changes, the element is `uncertain`.
 5. A `removed` element may carry a detail and need not.
 6. The written design doc does not list the change detail in this build.
 
@@ -91,7 +91,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 1. The columns are headed "Today" and "Planned"; consecutive steps are joined by a down arrow.
 2. A marked step carries a small word tag, "new", "changed" or "gone", besides its border: dashed for new, the changed colour for changed, struck through for gone. The tag is text, so assistive technology reads it.
 3. An empty Today list shows "Not there" under "Today"; an empty Planned list shows "Gone" under "Planned".
-4. On an element without steps the choice "Small flow" is shown disabled, with the tooltip "No inner steps for this element.", and the pop-up shows the rows.
+4. On an element without steps the choice "Small flow" is shown disabled, and the pop-up shows the rows. The reason, "No inner steps for this element.", is its tooltip and its description for assistive technology.
 
 ### FR-006: The sentences form
 **Story:** US-010
@@ -158,13 +158,14 @@ Writing rules (told to the author in `references/model.md`, not checked):
 3. When it meets flagged elements without a detail, the server and `snapshot.mjs` print how many, so the author sees it.
 4. Publishing the next revision of such a map applies the strict level to the draft only (FR-002.1). So that revision carries a detail on every `changed` and `proposed` element: about 12 minutes for a map of 25 flagged elements at the trial's speed.
 5. A copy shared from a map that has no revision after this change shows FR-011.3 on its flagged elements; US-007 holds for maps written or revised after this change.
+6. Known gap for phase 5: the read level cannot tell an old map from a new one whose author skipped the build step's check, and a first revision does not go through `publish.mjs`. Such a map opens without detail until its first publish. Phase 5 decides whether to close this.
 
 ### FR-013: What the skill tells the author
 **Story:** US-008, US-014
 **Requirement:** `SKILL.md` and `references/model.md` tell the author when and how to write the change detail.
 **Acceptance Criteria:**
 1. The research step says: for each element to be marked `changed` or `proposed`, establish today's behaviour in the code, the planned behaviour and the reason.
-2. What to do when that fails: when part is unknown, the element keeps its status, the known part is the rows and the unknown part is an open line. When nothing about the change can be established, an element that exists today stays `existing` and the question is asked in chat and listed in the doc's open questions; a new element stays `uncertain`. `uncertain` is not used for an element that exists today, because the Today view hides it.
+2. What to do when that fails: when part is unknown, the element keeps its status, the known part is the rows and the unknown part is an open line. When nothing about the change can be established, the element is marked `uncertain` and its description says what is not known (the owner's decision 4). An `uncertain` element that exists today cites `source`, so the Today view keeps it (FR-015).
 3. `model.md` documents each part of the detail, its cap and one example, and FR-001.7 to FR-001.10.
 4. A Today text of a `changed` element is read in the code, so the element cites `source`. This is a writing rule, as it is for `existing` elements; the made-up example model needs no source.
 5. In `explain` mode Today is the code before the PRs and Planned is the code with them. `source` points at the code with the PRs, so a Today text is read in the same file before the PRs.
@@ -176,12 +177,20 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Story:** US-003, US-008
 **Requirement:** `references/model.md` gives each text of a flagged element one job, so a fact is written once.
 **Acceptance Criteria:**
-1. `description`: what the element is and does, in at most 2 sentences. For a `changed` element: today. For a `proposed` element: as planned. No "New: …" sentence.
+1. `description`: what the element is and does, in at most 2 sentences. For a `changed` element: today. For a `proposed` element: as planned. For an `uncertain` element: what it is, and what is not known. No "New: …" sentence.
 2. The change detail of a box: what the box does differently.
 3. The change detail of an arrow: what differs in the call (what is sent, what comes back, when it is made). It does not repeat the rows of the box at either end.
 4. A step's `change`: one line on what differs at this step of the flow.
 5. `explain`: the longer answer to a reader's question. It does not restate the rows.
 6. The example model follows 1 to 5.
+
+### FR-015: The Today view and `uncertain`
+**Story:** US-007, US-011
+**Requirement:** The Today view hides an `uncertain` element only when it cites no `source`, so an element that exists today and whose change is not known stays on the map.
+**Acceptance Criteria:**
+1. An `uncertain` box or arrow with a `source` is drawn in Today, Planned and Compare.
+2. An `uncertain` box or arrow without a `source` is hidden in Today, as now.
+3. This also holds for maps written before this change: an `uncertain` element that cites code shows in their Today view from this build on.
 
 ## Non-Functional Requirements
 
@@ -223,6 +232,7 @@ The secondary counts are too small to pass or fail on; they say where to look. T
 
 ### What follows
 - **Target met:** the detail stays required; the exploratory requirements stand.
+- **A pass alone is weak evidence.** Questions cluster: 4 of the 18 past maps hold 29 of the 31. With no change at all, 2 of 13 windows of consecutive past maps meet the target, and about a quarter of windows drawn at random. So a pass counts only when the window's maps were reviewed on the page, and the questions are read whatever the count.
 - **Target missed:** read the questions on flagged elements. Asked on an element whose detail was there: the rows or the why are not doing their job, so look again at the form and the caps (H1, H4). Asked because the pop-up was not found: look again at the ways in (H8). The owner then decides: keep, change the form, or make the detail optional.
 
 ### Guardrail Metrics (MUST NOT degrade)
