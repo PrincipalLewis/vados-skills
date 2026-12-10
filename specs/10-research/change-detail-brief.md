@@ -20,11 +20,11 @@ project_focus: quality of review, speed of review, sharing with others (the owne
 **Scope:** what a reader of the design-flow-walkthrough map learns from a box whose status is `changed` or `proposed`, and what they cannot learn.
 
 **Sources consulted:**
-- `skills/design-flow-walkthrough/references/model.md` — a box has `description` (2 short sentences at most) and `explain` (written only after an "Explain this" click); a step has a one-sentence `change`; a flow can name its planned version in `pair`. No field holds a box's before, why or how.
+- `skills/design-flow-walkthrough/references/model.md` — a box has `description` (2 short sentences at most) and `explain` (the skill asks for it only in answer to an "Explain this" click); a step has a one-sentence `change`; a flow can name its planned version in `pair`. No field holds a box's before, why or how.
 - `skills/design-flow-walkthrough/live/graph.html` — a click on a box shows its label, level, status, description, `explain` when present, and a source link. The Today / Planned / Compare switch chooses which boxes and arrows are drawn by status; it never hides or alters a `changed` box and does not touch what a box says.
 - `skills/design-flow-walkthrough/live/page.mjs`, `snapshot.mjs` — the read-only copy embeds the model and hides the feedback box, so nothing can be asked from it.
 - `skills/design-flow-walkthrough/SKILL.md` — `explain` is written in answer to a click: one round trip to Claude per box.
-- One real design map from the owner's work (not in this repo): 28 boxes, 9 flagged (4 `changed`, 5 `proposed`); 28 arrows, 14 flagged; 56 steps, 9 with a `change` line; 2 of 8 flows paired.
+- One real design map from the owner's work (not in this repo), at its second revision: 28 boxes, 9 flagged (4 `changed`, 5 `proposed`); 28 arrows, 14 flagged; 56 steps, 9 with a `change` line; 2 of 8 flows paired.
 - The owner's answers to four questions on 2026-12-10 (paraphrased below).
 - **Gap:** no record of what other readers asked about a flagged box; no measured wait time for "Explain this"; the repo states no current focus.
 
