@@ -21,10 +21,10 @@
     {"id": "product_db", "label": "products DB", "level": "datastore", "status": "existing", "parent": "catalog", "description": "Product storage owned by the Catalog domain.", "x": 620, "y": 250},
     {"id": "tax", "label": "TaxService", "level": "service", "status": "uncertain", "description": "Proposed owner of tax maths. Not yet confirmed that a service is needed.", "x": 600, "y": 440},
     {"id": "result", "label": "Cart with tax", "level": "outcome", "status": "proposed", "description": "The cart, each item carrying its tax.",
-     "changeDetail": {"why": "Shoppers should see what each item costs with tax before they pay.", "rows": [{"what": "holds", "planned": "the cart's items, each with price and tax"}]},
+     "changeDetail": {"why": "Shoppers should see what each item costs with tax before they pay.", "rows": [{"what": "shopper sees", "today": "price per item", "planned": "price and tax per item"}]},
      "x": 280, "y": 470},
     {"id": "partial", "label": "Cart without tax", "level": "outcome", "status": "proposed", "description": "The cart is still returned; tax is marked unavailable.",
-     "changeDetail": {"why": "A failed tax calculation must not block the cart.", "rows": [{"what": "holds", "planned": "the cart's items and prices, tax marked unavailable"}]},
+     "changeDetail": {"why": "The shopper should know the tax is missing, not think it is zero.", "rows": [{"what": "shopper sees", "planned": "prices as today, and a note that tax is missing"}]},
      "x": 30, "y": 470}
   ],
   "edges": [
@@ -38,13 +38,13 @@
     {"id": "calc", "from": "cart_svc", "to": "tax", "kind": "grpc", "status": "proposed", "label": "CalculateTax(products)",
      "changeDetail": {"why": "Tax maths gets one owner instead of living inside CartService.", "rows": [{"what": "call", "planned": "CalculateTax(products), tax per product back"}], "open": ["The design does not say how long CartService waits for the answer."]}},
     {"id": "merge", "from": "cart_svc", "to": "cart_svc", "kind": "internal", "status": "proposed", "label": "add tax per item",
-     "changeDetail": {"why": "The app shows tax next to each item, so tax is attached item by item.", "rows": [{"what": "adds", "planned": "the tax amount to each cart item"}]}},
+     "changeDetail": {"why": "Tax comes back per product, but the cart lists items.", "rows": [{"what": "matches by", "planned": "product id"}, {"what": "quantity", "planned": "the product's tax times the item's quantity"}]}},
     {"id": "respond", "from": "cart_svc", "to": "result", "kind": "internal", "status": "proposed", "label": "cart + tax",
-     "changeDetail": {"why": "The app should not calculate tax itself, so the response carries it.", "rows": [{"what": "comes back", "planned": "the cart with tax on every item"}, {"what": "when", "planned": "after the tax calculation succeeded"}]}},
+     "changeDetail": {"why": "Apps that do not read tax yet must keep working.", "rows": [{"what": "adds", "planned": "one tax field per item; other fields as today"}]}},
     {"id": "degrade", "from": "cart_svc", "to": "partial", "kind": "internal", "status": "proposed", "label": "tax unavailable",
-     "changeDetail": {"why": "When the calculation fails the shopper still gets the cart.", "rows": [{"what": "comes back", "planned": "the cart, tax marked unavailable"}, {"what": "when", "planned": "the tax call fails or times out"}]}},
+     "changeDetail": {"why": "A failed tax calculation must not block the cart.", "rows": [{"what": "when", "planned": "the tax call fails or times out"}, {"what": "marker", "planned": "one flag on the cart; items carry no tax"}]}},
     {"id": "show", "from": "result", "to": "app", "kind": "http", "status": "proposed", "label": "cart with tax",
-     "changeDetail": {"why": "The tax of an item is shown where its price is.", "rows": [{"what": "screen shows", "today": "price per item", "planned": "price and tax per item"}]}}
+     "changeDetail": {"why": "The tax of an item is shown where its price is.", "rows": [{"what": "placed", "planned": "beside each item's price, and summed in the total"}]}}
   ],
   "flows": [
     {"id": "main", "title": "Open the cart", "description": "Happy path for one cart.", "steps": [
