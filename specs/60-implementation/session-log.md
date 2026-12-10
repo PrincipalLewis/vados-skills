@@ -32,7 +32,7 @@ The design decisions are ADR-001 to ADR-005, approved at the phase 5 gate; none 
 - **The skills' confirmations inside the phase** (the approval card of `/run-tasks`, the checkpoints of `/dev`) are folded into the gate, as in phases 4 and 5.
 
 ### Research
-- `../10-research/task-T-001-T-005-research.md`: the facts the design leans on, looked up, not recalled. Before T-001 started, the two actions' tags, commits and inputs were read at the pinned commits, and the repository's Actions settings were read. The documentation facts (the test command's pattern on Node 22, which copy of a workflow file a pull request runs, what a keyboard-made click reports) are added to that file when their check returns; for the first two the first workflow run is the proof.
+- `../10-research/task-T-001-T-005-research.md`: the facts the design leans on, looked up, not recalled. Before T-001 started, the two actions' tags, commits and inputs were read at the pinned commits, and the repository's Actions settings were read. The documentation facts (the test command's pattern on Node 22, which copy of a workflow file a pull request runs, what a keyboard-made click reports, the runner's browser) came back before T-001's worker started; for the first two the first workflow run is the proof.
 
 ### Next Up
 - T-001 (#10): the model check at two levels, its tests, the fixture and the workflow. Then T-002, T-003, T-009; the page tasks T-004 to T-008 one after another.
