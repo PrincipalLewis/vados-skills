@@ -1,16 +1,16 @@
 ---
 title: "Validation Results: change detail on flagged boxes"
-status: draft
+status: active
 created: 2026-12-10
 source: specs/10-research/hypotheses.md
-decision: PENDING
+decision: BUILD
 ---
 
 # Validation Results: change detail on flagged boxes
 
-**Commit decision:** PENDING
+**Commit decision:** BUILD
 **Decision maker:** Human (Phase 3 gate)
-**Reasoning:** pending the owner's decision.
+**Reasoning:** the owner chose BUILD on 2026-12-10 after trying the mock, with no further comment. In the sitting the owner asked to keep all three forms and all three ways in, and chose to require the detail on every flagged element. No hypothesis was invalidated; the open points are questions for the spec.
 
 **Confidence:** LOW for every hypothesis, before and after. One reader, one sitting, one real map; the reader's judgement is a self-report, not a measured restatement. A verdict says whether the invalidation criteria fired, not that the confidence rose.
 
