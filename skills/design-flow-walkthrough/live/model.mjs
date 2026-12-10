@@ -10,6 +10,10 @@ export const MODES = ['design', 'explain'];
 const ID = /^[a-zA-Z0-9_-]+$/;
 const str = v => typeof v === 'string';
 const text = v => typeof v === 'string' && v.trim().length > 0;
+const obj = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+const words = v => v.trim().split(/\s+/).length;
+const flagged = i => i.status === 'changed' || i.status === 'proposed';
+const SIDES = [{ key: 'today', name: 'Today', neededBy: 'removed', marks: ['gone'] }, { key: 'planned', name: 'Planned', neededBy: 'proposed', marks: ['new', 'changed'] }];
 
 function ids(items, kind, errs) {
   const seen = new Set();
@@ -43,7 +47,51 @@ function https(owner, v, errs) {
   try { if (new URL(v).protocol !== 'https:') throw 0; } catch { errs.push(`${owner}: source must be an https URL`); }
 }
 
-export function validate(m) {
+// changeDetail: the read level tests only the shape the page draws, so a cap changed later cannot stop a stored map from opening
+function changeDetail(at, el, strict, errs) {
+  const d = el.changeDetail, st = el.status, p = `${at}: change detail`;
+  if (d === undefined) { if (strict && flagged(el)) errs.push(`${at}: a ${st} element needs change detail (a why and 1 to 4 rows)`); return; }
+  if (!obj(d)) { errs.push(`${p} must be an object with a why and rows`); return; }
+  if (strict && (st === 'existing' || st === 'uncertain')) errs.push(`${at}: change detail is not allowed on an ${st} element`);
+  const capped = strict && (flagged(el) || st === 'removed'), needs = side => st === 'changed' || st === side.neededBy;
+  const over = (part, v, max) => { if (capped && words(v) > max) errs.push(`${p}: ${part} is ${words(v)} words; at most ${max}`); };
+  if (!text(d.why)) errs.push(`${p}: why is required`); else over('why', d.why, 25);
+  if (!Array.isArray(d.rows) || !d.rows.length || d.rows.some(r => !obj(r) || !text(r.what))) errs.push(`${p}: rows must be a non-empty list of rows, each with a what`);
+  else {
+    if (capped && d.rows.length > 4) errs.push(`${p}: ${d.rows.length} rows; at most 4`);
+    d.rows.forEach((r, i) => {
+      over(`row ${i + 1} what`, r.what, 3);
+      for (const side of SIDES) {
+        const v = r[side.key];
+        if (v === undefined) { if (capped && needs(side)) errs.push(`${p}: row ${i + 1} has no ${side.name} text; a ${st} element needs one`); }
+        else if (!text(v)) errs.push(`${p}: row ${i + 1} ${side.name} must be text`);
+        else over(`row ${i + 1} ${side.name}`, v, 12);
+      }
+    });
+  }
+  const s = d.steps;
+  if (s !== undefined) {
+    if (!obj(s) || SIDES.some(({ key }) => !Array.isArray(s[key]) || s[key].some(x => !obj(x) || !text(x.text)))) errs.push(`${p}: steps must hold a Today list and a Planned list of steps with text`);
+    else if (capped) for (const side of SIDES) {
+      const list = s[side.key];
+      if (!list.length && needs(side)) errs.push(`${p}: no ${side.name} steps; a ${st} element needs one`);
+      if (list.length > 5) errs.push(`${p}: ${list.length} ${side.name} steps; at most 5`);
+      list.forEach((x, i) => {
+        over(`${side.name} step ${i + 1}`, x.text, 8);
+        if (x.mark !== undefined && !side.marks.includes(x.mark)) errs.push(`${p}: ${side.name} step ${i + 1} mark must be ${side.marks.join(' or ')}`);
+      });
+    }
+  }
+  if (d.open !== undefined) {
+    if (!Array.isArray(d.open) || d.open.some(o => !text(o))) errs.push(`${p}: open lines must be a list of text`);
+    else if (capped) {
+      if (d.open.length > 2) errs.push(`${p}: ${d.open.length} open lines; at most 2`);
+      d.open.forEach((o, i) => over(`open line ${i + 1}`, o, 15));
+    }
+  }
+}
+
+export function validate(m, { strict = false } = {}) {
   const errs = [];
   if (!m || !text(m.title) || !str(m.subtitle) || !Number.isInteger(m.revision) || m.revision < 1) errs.push('title, subtitle and a positive integer revision are required');
   if (!Array.isArray(m?.nodes) || !m.nodes.length || !Array.isArray(m?.edges) || !Array.isArray(m?.flows) || !m.flows.length) { errs.push('nodes, edges and flows are required'); throw Error(errs.join('\n')); }
@@ -57,7 +105,7 @@ export function validate(m) {
     if (!Number.isFinite(n.x) || !Number.isFinite(n.y) || n.x < 0 || n.y < 0) errs.push(`${at}: x and y must be non-negative numbers`);
     if (n.parent !== undefined && !ns.has(n.parent)) errs.push(`${at}: parent ${n.parent} does not exist`);
     if (n.collapsed !== undefined && typeof n.collapsed !== 'boolean') errs.push(`${at}: collapsed must be a boolean`);
-    https(at, n.source, errs); alternatives(at, n.alternatives, errs); issues(at, n.issues, errs); explained(at, n.explain, errs);
+    https(at, n.source, errs); alternatives(at, n.alternatives, errs); issues(at, n.issues, errs); explained(at, n.explain, errs); changeDetail(at, n, strict, errs);
   }
   for (const n of m.nodes) { // parent chains must end
     const seen = new Set([n.id]); let p = n.parent;
@@ -69,7 +117,7 @@ export function validate(m) {
     if (!str(e.label)) errs.push(`${at}: label is required`);
     if (!KINDS.includes(e.kind)) errs.push(`${at}: kind must be one of ${KINDS.join(', ')}`);
     if (!STATUSES.includes(e.status)) errs.push(`${at}: status must be one of ${STATUSES.join(', ')}`);
-    https(at, e.source, errs); alternatives(at, e.alternatives, errs); issues(at, e.issues, errs); explained(at, e.explain, errs);
+    https(at, e.source, errs); alternatives(at, e.alternatives, errs); issues(at, e.issues, errs); explained(at, e.explain, errs); changeDetail(at, e, strict, errs);
     if (e.description !== undefined && !str(e.description)) errs.push(`${at}: description must be a string`);
   }
   const stepIds = new Map();
@@ -110,15 +158,21 @@ export function validate(m) {
   if (errs.length) throw Error(errs.join('\n'));
 }
 
+export function missingDetail(m) {
+  const names = (items, kind) => items.filter(i => flagged(i) && i.changeDetail === undefined).map(i => `${kind} ${i.id}`);
+  return [...names(m.nodes, 'node'), ...names(m.edges, 'edge')];
+}
+
 export function snapshot(file) {
   const raw = fs.readFileSync(file, 'utf8'), model = JSON.parse(raw);
   validate(model);
   return { model, version: crypto.createHash('sha256').update(raw).digest('hex') };
 }
 
-// CLI: node model.mjs <model.json> — validate only.
+// CLI: node model.mjs <model.json> — validate only, at the strict level.
 if (process.argv[1] && import.meta.url === new URL(`file://${fs.realpathSync(process.argv[1])}`).href) {
-  try { snapshot(process.argv[2]); console.log('valid'); } catch (e) { console.error(e.message); process.exit(1); }
+  try { validate(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), { strict: true }); console.log('valid'); }
+  catch (e) { console.error(e.message); if (e.message.includes('change detail')) console.error('See references/model.md, changeDetail.'); process.exit(1); }
 }
 
 export function readFeedback(file) {
