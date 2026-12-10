@@ -7,6 +7,33 @@ status: active
 
 Chronological log of development sessions. Read this first when resuming work.
 
+## Session: 2026-12-10T23:00Z
+
+### Completed
+- `/run-tasks` and `/dev`: the nine tasks are merged into the feature branch, one pull request each, in this order: T-001 (#19), T-002 (#20), T-003 (#21), T-009 (#22), T-004 (#23), T-005 (#24), T-006 (#25), T-007 (#26), T-008 (#27). The last workflow run on a task branch is green: 147 tests, 147 passing, none skipped.
+- Each task: a branch from the updated feature branch with a draft pull request; the worker's first commit holds the tests (a red run), the second the code (a green run); the session then read the whole diff, tried the page tasks in a browser, wrote the pull request's text and merged it. T-008 adds tests to a finished page, so it has one commit and was green at once.
+- `summary.md`: the tasks, 20 deviations, the file list, the open items.
+
+### Decisions Made
+Made while building. Each is a deviation in `summary.md` with its reason, and each is named at the gate.
+- The pop-up's place when neither side has room: under the element, else over it, else the side that needs the smaller move (T-005).
+- A form that is no taller than the one before keeps the card where it is (T-005).
+- An open group and an arrow's numbered dot let a click through to the arrow under them (T-006). This changes the existing page beyond the feature; the owner can reject it at the phase 7 gate.
+- The second tap of a double-click always opens, also when it lands on the flag (T-006).
+- Focus goes back to the link only for a pop-up opened by keyboard (T-007).
+- The copy's test follows `../70-qa/test-strategy.md`, not `../50-dev-plan/tasks.md`, on which texts must not be raw (T-008).
+
+### Research
+- None beyond the first session's.
+
+### Next Up
+- Phase 7: the review panel once, then `/qa`: the workflow's tests on the feature branch's head, the project checks, and the hand check H1 to H17 of `../70-qa/test-strategy.md` on read-only copies, with the steps a file page cannot show (storage, dark, picture mode) tried on the example published as a private artifact.
+
+### Open Issues
+- The open items of `summary.md`: what could not be run in phase 6, and the known limits of what was built.
+- `/run-tasks` asks for the owner's approval of each batch's decisions and for a human review of a pull request that fails its fast lane. Neither was asked per task: the decisions are in this log and the merges rest on the owner's standing instruction, as the first session's entry says. Both are named at the gate.
+- The page worker stopped once on a usage limit, after the first commit of T-006. It was resumed from that commit; nothing was lost.
+
 ## Session: 2026-12-10T17:20Z
 
 ### Completed
