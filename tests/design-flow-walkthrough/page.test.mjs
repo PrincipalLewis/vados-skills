@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import { snapshotPage } from '../../skills/design-flow-walkthrough/live/page.mjs';
 
+const caps = path.join(import.meta.dirname, 'fixtures/caps/model.json');
 const html = fs.readFileSync(path.join(import.meta.dirname, '../../skills/design-flow-walkthrough/live/graph.html'), 'utf8');
 const code = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
 const INTRO = 'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.';
@@ -12,6 +15,16 @@ const FAULTY = 'The model file has faults; showing the last loaded version.';
 const POP_UP = {
   why: 'Why', today: 'Today', planned: 'Planned', open: 'Open', notThere: 'Not there', gone: 'Gone',
   'marks.new': 'new', 'marks.changed': 'changed', 'marks.gone': 'gone',
+  rows: 'Rows', flow: 'Small flow', sentences: 'Sentences', close: 'Close',
+  noSteps: 'No inner steps for this element.', todayNone: 'Today: not there.', plannedNone: 'Planned: gone.',
+  toPlanned: 'Today → Planned', link: 'Today → Planned ▸', notWritten: 'Change detail was not written for this map.',
+};
+// Every key of CHG_TEXT as the page nests them, so a key added or dropped later fails the case that takes the whole.
+const WORDINGS = {
+  intro: 'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.',
+  faulty: 'The model file has faults; showing the last loaded version.',
+  why: 'Why', today: 'Today', planned: 'Planned', open: 'Open', notThere: 'Not there', gone: 'Gone',
+  marks: { new: 'new', changed: 'changed', gone: 'gone' },
   rows: 'Rows', flow: 'Small flow', sentences: 'Sentences', close: 'Close',
   noSteps: 'No inner steps for this element.', todayNone: 'Today: not there.', plannedNone: 'Planned: gone.',
   toPlanned: 'Today → Planned', link: 'Today → Planned ▸', notWritten: 'Change detail was not written for this map.',
@@ -49,6 +62,10 @@ for (const [key, wording] of Object.entries(POP_UP)) {
   });
 }
 
+test('CHG_TEXT as a whole is the wordings written out here, with no key more and none less', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(chgText())), WORDINGS);
+});
+
 test('the pop-up is one dialog element after the map and the side panel', () => {
   assert.equal(html.split('id="chg"').length - 1, 1, 'elements with id="chg"');
   const tag = /<\w+[^<>]*\sid="chg"[^<>]*>/.exec(html);
@@ -61,6 +78,11 @@ test('the pop-up gives its table the font of the card and is not shown in a flow
   const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.match(style, /\.chg\s+table\s*\{\s*font\s*:\s*inherit\s*;?\s*\}/);
   assert.match(style, /\.image\s+\.chg\s*(?:,[^{}]*)?\{[^{}]*display\s*:\s*none/);
+});
+
+test('the link to the pop-up is not shown in a flow picture', () => {
+  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.match(style, /\.image\s+\.chg-link\s*(?:,[^{}]*)?\{[^{}]*display\s*:\s*none/);
 });
 
 test('a step marked changed takes the changed colour in its style rule', () => {
@@ -134,4 +156,30 @@ test('the page has no HTML sink and evaluates no text', () => {
 
 test('the page keeps the form of the pop-up under dfw-chg-form', () => {
   assert.ok(html.includes('dfw-chg-form'), 'no dfw-chg-form key');
+});
+
+test('the page is one file: no script, stylesheet, frame or picture from another file, no request but to /api/', () => {
+  for (const [what, tag] of [
+    ['a script with a src', /<script\b[^<>]*\ssrc\b/i],
+    ['a stylesheet link', /<link\b[^<>]*\srel\s*=\s*["']?[^"'<>]*stylesheet/i],
+    ['@import', /@import/i],
+    ['an iframe', /<iframe\b/i],
+    ['a picture that is not data:', /<img\b[^<>]*\ssrc\s*=(?!\s*["']?data:)/i],
+  ]) assert.doesNotMatch(html, tag, `${what} is in the page`);
+  for (const call of html.match(/\bfetch\([^,)]*/g) ?? []) assert.match(call, /^fetch\(\s*['"`]\/api\//, `${call} is not a request to /api/`);
+});
+
+test('the copy of caps has no raw </script or <!-- in the model it embeds, gives every string back, and the script of the page follows', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.copyFileSync(caps, path.join(dir, 'model.json'));
+  const copy = snapshotPage(dir).html, start = copy.indexOf('window.__SNAPSHOT__='), end = copy.indexOf(';</script>', start);
+  assert.ok(start >= 0 && end > start, 'the copy has no window.__SNAPSHOT__= script');
+  const data = copy.slice(start, end), window = {};
+  for (const raw of ['</script', '<!--']) assert.ok(!data.includes(raw), `${raw} is raw in the embedded model`);
+  vm.runInNewContext(data, { window });
+  assert.deepEqual(JSON.parse(JSON.stringify(window.__SNAPSHOT__.model)), JSON.parse(fs.readFileSync(caps, 'utf8')));
+  const own = /^\s*<script>([\s\S]*)<\/script>/.exec(copy.slice(end + ';</script>'.length))?.[1];
+  assert.ok(own === code, 'the script of the page does not follow the embedded model unchanged');
+  assert.doesNotThrow(() => new vm.Script(own));
 });
