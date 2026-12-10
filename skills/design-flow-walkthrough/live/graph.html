@@ -34,6 +34,8 @@ header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 2
 svg.wires{position:absolute;inset:0;overflow:visible}
 .frame{position:absolute;border:1.5px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 35%,transparent)}
 .frame-head{position:absolute;top:4px;left:8px;right:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);cursor:grab;touch-action:none;user-select:none}
+/* A frame lies over the arrows inside it, so only its header and its issue mark take the pointer. */
+.frame{pointer-events:none}.frame>*{pointer-events:auto}
 .frame-head button,.node .toggle{border:1px solid var(--line);background:var(--panel);border-radius:5px;font-size:12px;line-height:1;padding:2px 6px}
 .node{position:absolute;width:170px;min-height:70px;border:2px solid var(--existing);border-left-width:6px;border-radius:10px;background:var(--panel);padding:7px 10px;text-align:left;box-shadow:0 2px 8px #0000000f;touch-action:none;user-select:none}
 .node small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.node strong{display:block;font-size:14px;line-height:1.2;margin-top:2px}
@@ -53,6 +55,8 @@ svg.wires{position:absolute;inset:0;overflow:visible}
 .halo{fill:none;stroke:var(--pending);stroke-width:9;opacity:.35}.hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
 .wire-label{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--canvas);stroke-width:5px;stroke-linejoin:round;font-weight:600}
 .step-num{font-size:10px;font-weight:700;fill:#fff}.step-dot{fill:var(--muted)}.step-dot.active{fill:var(--accent)}.issue-dot{fill:var(--issue)}
+/* These lie over an arrow's hit path, which must get the click. */
+.step-dot,.step-num,.issue-dot{pointer-events:none}
 .packet{fill:var(--accent)}
 .side{padding:16px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}.side h2{font-size:16px;margin:0 0 8px}.side section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
 .label{font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 4px;display:block}.select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
@@ -387,7 +391,9 @@ function showAnchor(){const v=$('viewport'),r=v.getBoundingClientRect(),by=(lo,h
  scrollBy(by(12,innerWidth-12,a.left,a.right),by(12,innerHeight-12,a.top,a.bottom));}
 // A select redraws every box and arrow, so the browser reports no double-click: two taps on one element within TAP_MS stand for it.
 const TAP_MS=450;
-function tap(type,id,flag,ev){const key=type+':'+id,t=Date.now(),opens=flag||(lastTap?.key===key&&t-lastTap.t<=TAP_MS);lastTap=opens?null:{key,t};if(opens)openChange(type,id,ev);}
+function tap(type,id,flag,ev){const key=type+':'+id,t=Date.now(),twice=lastTap?.key===key&&t-lastTap.t<=TAP_MS;lastTap=twice?null:{key,t};
+ // The second tap's own press may have just closed this pop-up; a double-click still ends open.
+ if(twice)chgWas=null;if(twice||flag)openChange(type,id,ev);}
 $('mini-chg').onclick=ev=>{if(sel)openChange(sel.type,sel.id,ev,ev.detail===0);};
 document.addEventListener('pointerdown',ev=>{chgWas=null;if(chg&&!$('chg').contains(ev.target)){chgWas=chg.type+':'+chg.id;closeChange();}},true);
 // The reader's own scrolling closes it: the wheel, or a scroll key the page did not handle and that is not on a control.
