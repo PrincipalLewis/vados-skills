@@ -15,6 +15,29 @@ const W4 = '[recheck] Reason: ';
 const Q = ['Can I say what this does in my own words?', 'Is every word explained on the page?', 'Does it agree with what I read before?', 'Do I know which box or arrow it concerns?'];
 const TYPES = ['design-flow-walkthrough:recheck-reader', 'design-flow-walkthrough:recheck-copy-reader', 'recheck-reader', 'recheck-copy-reader'];
 const words = s => s.split(/\s+/).filter(Boolean).length;
+const SHELL = 'no way to start a reader with no shell';
+const AGENT_WORDS = /\b(?:subagent_type|Agent call|fork|general-purpose|Explore)\b/i;
+const AGENT_WORDS_OK = [
+  // Step 1's research of the repos, not a reader of the recheck.
+  ['SKILL.md', '- Read the brief or the PRs, the repos involved and their CLAUDE.md / AGENTS.md. Find the real entry points, contracts, owners and datastores. For more than ~2,000 changed lines, send one Explore agent per repo, asking for components, calls and flows with `path:line` at the head commit.'],
+];
+const ABSOLUTE_OK = [
+  // Where the browsers sit on a Mac.
+  ['live/flow-images.mjs', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'],
+  ['live/flow-images.mjs', '/Applications/Chromium.app/Contents/MacOS/Chromium'],
+  ['live/flow-images.mjs', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'],
+  // The server's own routes, not files.
+  ['live/server.mjs', '/'], ['live/server.mjs', '/api/state'], ['live/server.mjs', '/api/feedback'],
+  // The clone folder, the cloud's shared folder and a link's path on the code host.
+  ['SKILL.md', '/tmp/<repo>'], ['SKILL.md', '/mnt/project-files/'], ['references/model.md', '/blob/<sha>/path#L10-L20'],
+];
+const LINES_OK = [
+  // The browser's throwaway profile.
+  ['live/flow-images.mjs', "const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dfw-chrome-'));"],
+  // The inside check compares with '..'; it builds no path.
+  ['live/recheck-task.mjs', "if (!(rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel))) throw refuse(2, INSIDE);"],
+];
+const listed = (list, f, t) => list.some(([r, x]) => r === rel(f) && x === t);
 
 function step(n) {
   const from = lines.findIndex(l => l.startsWith(`## ${n}. `));
@@ -68,7 +91,7 @@ test('item 4 makes recheck-copy-reader the condition for any ask, before the ask
 
 test('the swap covers no Browser pane and no way to start a reader with no shell', () => {
   const t = item().text, cases = t.slice(t.indexOf(W1) + W1.length, swap(t).at);
-  for (const c of ['Browser pane', 'no way to start a reader with no shell']) assert.ok(cases.includes(c), `the swap's cases do not name ${c}: ${cases}`);
+  for (const c of ['Browser pane', SHELL]) assert.ok(cases.includes(c), `the swap's cases do not name ${c}: ${cases}`);
 });
 
 test("step 2's re-read paragraph is unchanged", () => {
@@ -76,7 +99,17 @@ test("step 2's re-read paragraph is unchanged", () => {
   assert.ok(lines.slice(from, to).includes(REREAD), "step 2's re-read paragraph changed");
 });
 
-test('item 4 is 6 lines or fewer and 600 bytes or fewer (150 tokens by bytes / 4)', () => {
+test('item 4 keeps the recheck-ids.txt condition, "unclear counts as no" and the line on the re-read', () => {
+  const t = item().text;
+  for (const s of ['if the folder lacks `recheck-ids.txt`', 'unclear counts as no', "It checks clarity; step 2's re-read checks facts and still runs."]) assert.ok(t.includes(s), `item 4 has no ${s}`);
+});
+
+test('item 4, W1 aside, names no subagent, fork or Bash, and a shell only in "no way to start a reader with no shell"', () => {
+  const t = item().text.replace(`"${W1}"`, '').replaceAll(SHELL, '');
+  assert.doesNotMatch(t, /subagent|fork|bash|shell/i);
+});
+
+test('item 4 is 6 lines or fewer and 600 bytes or fewer (150 tokens by bytes / 4), a bound on the item: its "4. " line and the indented lines under it', () => {
   const { start, end, text: t } = item(), bytes = Buffer.byteLength(t);
   assert.ok(end - start <= 6, `item 4 has ${end - start} lines`);
   assert.ok(bytes <= 600, `item 4 is ${bytes} bytes, ${bytes / 4} tokens`);
@@ -109,13 +142,13 @@ test('every script imports only node: modules and files in the skill folder', ()
   }
 });
 
-test('every path to a skill file that a file of the skill folder names resolves inside the skill folder', () => {
+test('every path to a skill file resolves inside the skill folder', () => {
   const named = [];
   for (const file of scripts()) {
     const code = fs.readFileSync(file, 'utf8');
     for (const m of code.matchAll(/(['"`])(\.{1,2}\/[^'"`\s]*)\1/g)) named.push([file, m[2], path.resolve(path.dirname(file), m[2])]);
-    // A file a script reads beside itself is named on the line that holds import.meta.url.
-    for (const line of code.split('\n').filter(l => l.includes('import.meta.url'))) {
+    // A file a script reads beside itself is named on the line that holds import.meta.
+    for (const line of code.split('\n').filter(l => /\bimport\.meta\.(?:url|dirname|filename)\b/.test(l))) {
       for (const m of line.matchAll(/(['"])([\w.-]+\.\w+)\1/g)) named.push([file, m[2], path.resolve(path.dirname(file), m[2])]);
     }
   }
@@ -135,6 +168,21 @@ test('every path to a skill file that a file of the skill folder names resolves 
   }
 });
 
+test('absolute and home paths only from a fixed allowlist, and no script names a bare ".." segment', () => {
+  for (const file of [...scripts(), ...docs()]) {
+    const code = fs.readFileSync(file, 'utf8'), mjs = file.endsWith('.mjs');
+    // A quote right after / or \ sits in a regex or an escape, not at a literal's start.
+    const found = mjs ? [...code.matchAll(/(?<![/\\])(['"`])([/~][^'"`\n]*)\1/g)].map(m => m[2])
+      : [...code.matchAll(/(?<![\w.:/<>})\]-])(?:\/[\w.<~]|~(?![\d\s]))[^\s`"')]*/g)].map(m => m[0]);
+    for (const p of found) assert.ok(listed(ABSOLUTE_OK, file, p), `${rel(file)} names ${p}`);
+    code.split('\n').forEach((l, i) => {
+      if (listed(LINES_OK, file, l.trim())) return;
+      assert.doesNotMatch(l, /homedir|tmpdir/, `${rel(file)}:${i + 1} names the home or temp folder`);
+      if (mjs) assert.doesNotMatch(l, /(['"`])\.\.\1/, `${rel(file)}:${i + 1} names a bare '..'`);
+    });
+  }
+});
+
 test("the Agent call's subagent_type values are only the two readers' plugin and bare names", () => {
   const typeLines = docs().flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(l => l.includes('`subagent_type`')).map(l => [f, l]));
   assert.ok(typeLines.some(([f]) => rel(f) === 'references/recheck.md'), 'references/recheck.md has no subagent_type line');
@@ -143,6 +191,23 @@ test("the Agent call's subagent_type values are only the two readers' plugin and
   }
   const session = fs.readFileSync(path.join(skill, 'references/recheck.md'), 'utf8');
   for (const [, v] of session.matchAll(/`([\w-]+:[\w-]+|[\w-]+-reader)`/g)) assert.ok(TYPES.includes(v), `references/recheck.md names the agent type ${v}`);
+});
+
+test('outside references/recheck.md no file names an agent type, an Agent call or a fork; inside it a fork is only "never a fork"', () => {
+  for (const file of [...scripts(), ...docs()]) {
+    if (rel(file) === 'references/recheck.md') continue;
+    fs.readFileSync(file, 'utf8').split('\n').forEach((l, i) => {
+      if (!listed(AGENT_WORDS_OK, file, l)) assert.doesNotMatch(l, AGENT_WORDS, `${rel(file)}:${i + 1}`);
+    });
+  }
+  const session = fs.readFileSync(path.join(skill, 'references/recheck.md'), 'utf8');
+  assert.match(session, /\bnever a fork\b/i, 'references/recheck.md does not say never a fork');
+  assert.doesNotMatch(session.replace(/\bnever a fork\b/gi, ''), /\bfork\b/i, 'references/recheck.md names a fork other than "never a fork"');
+});
+
+test('every skill file is .mjs, .md, .html or .json, and the .html and .json files are the ones of today', () => {
+  for (const f of files()) assert.ok(['.mjs', '.md', '.html', '.json'].includes(path.extname(f)), `${rel(f)} is another file type`);
+  assert.deepEqual(files().map(rel).filter(f => /\.(?:html|json)$/.test(f)).sort(), ['live/graph.html', 'references/example-model.json']);
 });
 
 test('agents/ holds exactly the two reader files', () => {
@@ -163,13 +228,16 @@ test('the repo has no package.json and no installed modules', () => {
   assert.deepEqual(found, []);
 });
 
-test('no script reaches an address other than 127.0.0.1, and only flow-images.mjs runs a browser, headless', () => {
+test('no script reaches an address other than 127.0.0.1, and only flow-images.mjs starts a process, a headless browser', () => {
   for (const file of scripts()) {
     const code = fs.readFileSync(file, 'utf8');
     for (const [a, host] of code.matchAll(/\bhttps?:\/\/([\w.-]+)/g)) assert.equal(host, '127.0.0.1', `${rel(file)} names ${a}`);
     for (const [call] of code.matchAll(/\.listen\([^)]*\)/g)) assert.ok(call.includes("'127.0.0.1'"), `${rel(file)}: ${call}`);
-    assert.doesNotMatch(code, /\bfetch\s*\(|\bhttps?\.(?:request|get)\s*\(|'node:(?:https|http2|net|tls|dgram)'|xdg-open/, `${rel(file)} opens a connection or a browser`);
-    if (code.includes("'node:child_process'")) {
+    assert.doesNotMatch(code, /\bfetch\s*\(|\bhttps?\.(?:request|get)\s*\(|xdg-open|\bprocess\.(?:binding|dlopen)\b/, `${rel(file)} opens a connection or a browser, or loads native code`);
+    for (const [, mod] of code.matchAll(/['"`]node:(child_process|https|http2|net|tls|dgram|dns|worker_threads|vm)['"`]/g)) {
+      assert.ok(mod === 'child_process' && rel(file) === path.join('live', 'flow-images.mjs'), `${rel(file)} uses node:${mod}`);
+    }
+    if (/['"`]node:child_process['"`]/.test(code)) {
       assert.equal(rel(file), path.join('live', 'flow-images.mjs'), `${rel(file)} starts a process`);
       for (const flag of ["'--headless=new'", '`--user-data-dir=${profile}`']) assert.ok(code.includes(flag), `flow-images.mjs runs the browser without ${flag}`);
     }
