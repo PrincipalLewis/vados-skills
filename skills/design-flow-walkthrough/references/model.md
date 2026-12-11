@@ -8,7 +8,7 @@
 |---|---|
 | `title`, `subtitle` | `title` is 2–5 words. Put scope and "illustrative" disclaimers in `subtitle`. |
 | `revision`, `acknowledgedFeedback` | Start at `1` and `[]`. `publish.mjs` sets both afterwards; never edit them by hand. |
-| `revisionNote` | One line: what this revision changed. Shown in the page's status bar. |
+| `revisionNote` | One line: what this revision changed, without its number (the page writes "Revision N." before it). Shown in the page's status bar. |
 | `mode` | `design` (default) or `explain`. Sets the page's intro text and header. |
 | `terms` | `[{term, meaning}]`: every domain word a newcomer would ask about, one plain sentence each. Shown as "Terms used here". |
 | `nodes`, `edges`, `flows` | Required. |
@@ -18,7 +18,7 @@
 ## Writing the text
 
 - `label`: the name people use, ≤ 4 words. `level` already says what kind of thing it is.
-- `description` (nodes and edges): ≤ 2 short sentences in plain words. Say what it does for the user of the feature, then one constraint that matters. Put code names, limits and line numbers in `source` or `explain`, not here.
+- `description` (nodes and edges): ≤ 2 short sentences in plain words. Say what it does for the user of the feature; a second sentence may give one constraint that matters. Put code names, limits and line numbers in `source` or `explain`, not here.
 - Step `text`: 1–2 short sentences, "who does what".
 - Tell each flow from the side of the person who uses the feature: the first step is what they do (or, on a failure path, what goes wrong), the last is what they see or get. What they do and see are steps of their own; the system's steps go in between.
 - One action is one step. When one action uses several arrows (a call and the read it makes), name the extra arrows in the step's `also` instead of giving each a step.
@@ -28,22 +28,74 @@
 
 ## nodes
 
-`id`, `label`, `level`, `status`, `description`, `x`, `y`; optional `parent`, `collapsed`, `source`, `issues`, `alternatives`, `explain`.
+`id`, `label`, `level`, `status`, `description`, `x`, `y`; optional `parent`, `collapsed`, `source`, `issues`, `alternatives`, `explain`, `changeDetail`.
 
 `explain` (nodes and edges): your answer to an "Explain this" click or an "Ask / comment" question about the element, shown in the inspector under "Claude explains". 3–6 plain sentences: what it does, when it runs, what it reads or writes, what can go wrong. Replace it when asked again.
 
 - `level`: `actor | domain | service | api | component | datastore | queue | external | outcome`. Pick per part of the flow: a domain where the detail doesn't matter, an endpoint where it does.
 - `parent`: the containing node's id. An expanded parent draws as a frame around its children; a collapsed one draws as a single node at its own `x`,`y` with edges rerouted to it. `collapsed: true` starts it closed. The page always opens groups that hide the current step.
-- `status`: `existing` (cite `source`), `proposed`, `changed`, `removed`, `uncertain` (Claude isn't sure — a hot spot).
+- `status`: `existing` (cite `source`), `proposed`, `changed`, `removed`, `uncertain` (Claude isn't sure — a hot spot; the Today view keeps it only when it cites `source`).
 - `x`,`y`: top-left in px, tiles are 170×70, used by the full map ("Show full map"). Space columns ~300 px, rows ~170 px. Leave 46 px above the top child of a group for its header. The canvas grows to fit. A single flow's view, and its picture from `flow-images.mjs`, ignore `x`,`y`: the page arranges it, columns in the order the flow uses its arrows and each group in its own band. "Arrange" applies the same layout to the full map for the session.
 - `source`: https link pinned to a commit (`/blob/<sha>/path#L10-L20`).
 
 ## edges
 
-`id`, `from`, `to`, `kind`, `status`, `label`; optional `description`, `source`, `issues`, `alternatives`, `explain`.
+`id`, `from`, `to`, `kind`, `status`, `label`; optional `description`, `source`, `issues`, `alternatives`, `explain`, `changeDetail`.
 
 - `kind`: `grpc | http | db | event | call | internal`. `db` draws dotted, `event` dashed. `from == to` draws a loop (work inside one node).
 - Keep a rejected edge as `status: "removed"` for one revision so the change is visible, then delete it.
+
+## changeDetail (nodes and edges)
+
+What changes on a box or an arrow and why, shown in a pop-up beside it. Required on `changed` and `proposed`, optional on `removed`, not allowed on `existing` and `uncertain`.
+
+| Part | Holds | Cap (words are separated by spaces) |
+|---|---|---|
+| `why` | the reason | 1–25 words |
+| `rows` | `[{what, today, planned}]`, one thing that differs per row | 1–4 rows; `what` 1–3 words; `today` and `planned` 1–12 words each |
+| `steps` (optional) | `{today: [{text, mark?}], planned: [{text, mark?}]}`, the element's inner steps | ≤ 5 steps a list, 1–8 words each; `mark` is `gone` in `today`, `new` or `changed` in `planned` |
+| `open` (optional) | `[text]`, the open lines: what the design does not say | 1–2 lines, 1–15 words each |
+
+On `changed`, every row has `today` and `planned`, and `steps`, when present, has a step in each list. On `proposed`, a row may leave out `today` and `steps.today` may be `[]`. On `removed`, a row may leave out `planned` and `steps.planned` may be `[]`.
+
+`cart_svc` (`changed`) in [example-model.json](example-model.json):
+
+```json
+"changeDetail": {
+  "why": "The cart must show tax per item; today it returns prices only, so the app cannot show tax.",
+  "rows": [
+    {"what": "returns", "today": "cart items with prices", "planned": "cart items, each with its tax"},
+    {"what": "calls", "today": "nothing outside Orders", "planned": "product rows, then the tax calculator"},
+    {"what": "if tax fails", "today": "cannot happen", "planned": "cart without tax, marked unavailable"}
+  ],
+  "steps": {
+    "today": [{"text": "load cart rows"}, {"text": "return cart"}],
+    "planned": [{"text": "load cart rows"}, {"text": "read product rows", "mark": "new"}, {"text": "calculate tax", "mark": "new"},
+                {"text": "add tax per item", "mark": "new"}, {"text": "return cart with tax", "mark": "changed"}]
+  },
+  "open": ["The design does not say who owns the tax rules after launch."]
+}
+```
+
+Writing it:
+
+- `why`: one sentence giving the reason and, where the change replaces an existing way, which one.
+- A row holds what is known. What the design does not say goes in an open line, one thing per line, never in a row as a guess.
+- Each cell reads on its own, to a reader who sees only this pop-up. Say what a code name does or takes ("`getRates` takes one country", not "`getRates` needs a country"). A Planned cell may lean on the Today cell of its row ("the same, plus …"), never on what the pop-up does not show ("as today" when Today is empty).
+- On a `proposed` element, leave `today` out where nothing exists today: the page shows "Not there". Never write "none", "no call" or "0"; give a `today` only for what exists now, such as the cost the new part replaces.
+- A row about a measure (time, size, count) puts one figure in each cell, in the same unit on both sides. A figure measured on another setup goes in an open line. A Today figure for something that does not run today says so ("without the cache: 2 s per cart"). Mark a figure the design estimates and nobody measured with "(estimate)".
+- Read every `today` text of a `changed` element in the code, and cite `source` on the element. In `explain` mode Today is the code before the PRs and Planned is the code with them; `source` points at the code with the PRs, so read a `today` text in the same file before the PRs.
+- An inner step that changes only for some inputs is marked `changed` and names the input in its text.
+- Every text is plain text: the page shows it as written, never as markup.
+- No secret value, credential or personal data: name a setting, not its value. The copy of a map is shared with others.
+
+What goes where, so a fact is written once:
+
+- `description`: what the element is and does. On `changed`: today. On `proposed`: as planned. On `uncertain`: what it is, and what is not known. No "New: …" sentence.
+- `changeDetail` of a box: what the box does differently.
+- `changeDetail` of an arrow: what differs in the call (what is sent, what comes back, when it is made). It does not repeat the rows of the box at either end.
+- A flow step's `change`: one line on what differs at this step of the flow.
+- `explain`: the longer answer to a reader's question. It does not restate the rows.
 
 ## issues and alternatives (nodes and edges)
 
@@ -56,7 +108,7 @@
 
 `change` (optional): one sentence on what this step changes compared with today, shown as "What changes" under the step text ("New: today Sharing writes Gitea itself"). Without it the page says what the arrow's status implies, and nothing for an unchanged arrow. In a today flow, use it to say what the plan changes ("In the plan: …").
 
-`pair` (optional), set on a today flow: the id of the planned flow for the same use case ("Open a list (today)" → "Open a list (planned)"), so a reader can run both. The toolbar's version switch then works on the pair: **Today** runs the today flow and hides what is not built yet (`proposed`, `uncertain`), **Planned** runs the planned flow and hides what goes away (`removed`), and **Compare** draws the pair's arrows unnumbered on the same diagram, so what goes away (red) sits next to what is added (blue). Both flows share one layout, so switching keeps every box in place. The switch never hides an arrow the current flow's own steps use. Write a pair only when both versions are worth stepping through; otherwise one flow with `change` lines is enough.
+`pair` (optional), set on a today flow: the id of the planned flow for the same use case ("Open a list (today)" → "Open a list (planned)"), so a reader can run both. The toolbar's version switch then works on the pair: **Today** runs the today flow and hides what is not built yet (`proposed`, and `uncertain` without `source`), **Planned** runs the planned flow and hides what goes away (`removed`), and **Compare** draws the pair's arrows unnumbered on the same diagram, so what goes away (red) sits next to what is added (blue). Both flows share one layout, so switching keeps every box in place. The switch never hides an arrow the current flow's own steps use. Write a pair only when both versions are worth stepping through; otherwise one flow with `change` lines is enough.
 
 ## choices
 

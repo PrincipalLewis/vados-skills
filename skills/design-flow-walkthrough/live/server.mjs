@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {snapshot as readSnapshot, readFeedback, FEEDBACK_TYPES} from './model.mjs';
+import {snapshot as readSnapshot, readFeedback, missingDetail, missingLine, FEEDBACK_TYPES} from './model.mjs';
 
 const dir = process.argv[2] && path.resolve(process.argv[2]);
 if (!dir) { console.error('Usage: node server.mjs <review-folder> [port]'); process.exit(2); }
@@ -26,6 +26,13 @@ const watching = () => { try { return Date.now() - fs.statSync(watchPath).mtimeM
 function pending(model) {
   const done = new Set(model.acknowledgedFeedback);
   return readFeedback(feedbackPath).filter(f => !done.has(f.id)).map(({id, type, targetType, targetId, optionId}) => ({id, type, targetType, targetId, optionId}));
+}
+// The page asks every 1.5 s, so a faulty model is printed once per change of the file, not once per request.
+let printed;
+function report(e) {
+  let changed; try { changed = fs.statSync(modelPath).mtimeMs; } catch {}
+  const key = `${changed} ${e.message}`;
+  if (key !== printed) { printed = key; console.error(`Cannot read model: ${e.message}`); }
 }
 
 // Checks a feedback event against the model the user was looking at. Returns an error string or null.
@@ -51,7 +58,8 @@ function check(d, model) {
   return d.optionId !== undefined || hasText ? null : 'Pick an alternative or describe what should change';
 }
 
-try { snapshot(); } catch (e) { console.error(`Cannot read model: ${e.message}`); process.exit(1); }
+let missing;
+try { missing = missingDetail(snapshot().model).length; } catch (e) { console.error(`Cannot read model: ${e.message}`); process.exit(1); }
 fs.closeSync(fs.openSync(feedbackPath, 'a', 0o600)); // so a watcher has a file to follow
 
 const server = http.createServer(async (req, res) => { try {
@@ -61,8 +69,8 @@ const server = http.createServer(async (req, res) => { try {
   if (url.searchParams.get('token') !== token && req.headers['x-review-token'] !== token) { send(res, 403, {error: 'Invalid session'}); return; }
   if (req.method === 'GET' && url.pathname === '/') { send(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8'); return; }
   if (req.method === 'GET' && url.pathname === '/api/state') {
-    try { const s = snapshot(); send(res, 200, {...s, pending: pending(s.model), watching: watching()}); }
-    catch { send(res, 503, {error: 'Model is being updated; showing the last loaded version.'}); }
+    try { const s = snapshot(); send(res, 200, {...s, pending: pending(s.model), watching: watching()}); printed = undefined; }
+    catch (e) { report(e); send(res, 503, {error: 'Model is being updated; showing the last loaded version.', faults: e.message}); }
     return;
   }
   if (req.method === 'POST' && url.pathname === '/api/feedback') {
@@ -86,4 +94,7 @@ const server = http.createServer(async (req, res) => { try {
   send(res, 404, {error: 'Not found'});
 } catch (e) { console.error('request failed:', e.message); send(res, 500, {error: 'Local review server error'}); } });
 
-server.listen(port, '127.0.0.1', () => console.log(`REVIEW_URL http://127.0.0.1:${server.address().port}/?token=${token}\nMODEL ${modelPath}\nFEEDBACK ${feedbackPath}`));
+server.listen(port, '127.0.0.1', () => {
+  console.log(`REVIEW_URL http://127.0.0.1:${server.address().port}/?token=${token}\nMODEL ${modelPath}\nFEEDBACK ${feedbackPath}`);
+  if (missing) console.log(missingLine(missing));
+});

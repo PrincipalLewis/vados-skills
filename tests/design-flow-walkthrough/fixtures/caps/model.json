@@ -1,0 +1,77 @@
+{
+  "title": "Cart tax at every cap",
+  "subtitle": "Made-up test model: a changed box whose change detail sits at every cap, inside a changed group.",
+  "revision": 1,
+  "acknowledgedFeedback": [],
+  "nodes": [
+    {"id": "app", "label": "Mobile app", "level": "actor", "status": "existing", "description": "Opens the cart.", "x": 30, "y": 230},
+    {"id": "orders", "label": "Orders", "level": "domain", "status": "changed", "description": "Owns carts and what they need.", "x": 280, "y": 230,
+     "changeDetail": {
+       "why": "The domain stops keeping its own copy of product prices.",
+       "rows": [{"what": "prices", "today": "read from its own copy", "planned": "read from the product rows"}]
+     }},
+    {"id": "cart_svc", "label": "CartService", "level": "service", "status": "changed", "parent": "orders", "description": "Loads the cart for the signed-in user.", "x": 280, "y": 230,
+     "changeDetail": {
+       "why": "The cart must show the <b>tax</b> of every single item before checkout, and today the service returns prices only, so the app shows none yet.",
+       "rows": [
+         {"what": "returns", "today": "cart items with their prices and nothing else at all returned today", "planned": "cart items with prices and the </script><script> tax of each item added"},
+         {"what": "calls made", "today": "nothing outside the Orders domain\u2028is ever called by it as today", "planned": "product rows first, then the tax calculator with those same product rows"},
+         {"what": "if tax fails", "today": "cannot happen because no tax at all is calculated anywhere yet today", "planned": "the cart without any tax, each single item marked as tax unavailable"},
+         {"what": "answer time", "today": "one read of the cart rows and nothing more than that today", "planned": "one read more and one call more than today for every cart"}
+       ],
+       "steps": {
+         "today": [
+           {"text": "load the cart rows of the signed-in user"},
+           {"text": "read the price of every item from cache", "mark": "gone"},
+           {"text": "add up the item prices into one total"},
+           {"text": "write <!-- prices only into the reply note"},
+           {"text": "return the cart with its prices and total"}
+         ],
+         "planned": [
+           {"text": "load the cart rows of the signed-in user"},
+           {"text": "read the product rows of every cart item", "mark": "new"},
+           {"text": "send those product rows to the tax calculator", "mark": "new"},
+           {"text": "add the tax of each item to it", "mark": "new"},
+           {"text": "return the cart with prices, tax and total", "mark": "changed"}
+         ]
+       },
+       "open": [
+         "The design does not say who owns the tax rules after the launch is done.",
+         "The design does not say whether $& in a price text is shown as written."
+       ]
+     }},
+    {"id": "price_cache", "label": "Price cache", "level": "datastore", "status": "removed", "parent": "orders", "description": "A copy of product prices kept beside the cart.", "x": 280, "y": 440,
+     "changeDetail": {
+       "why": "Prices are read from the product rows, so the copy kept beside the cart is not needed.",
+       "rows": [{"what": "holds", "today": "a copy of each product price"}],
+       "steps": {
+         "today": [{"text": "copy product prices every night", "mark": "gone"}, {"text": "answer the price reads of the cart", "mark": "gone"}],
+         "planned": []
+       }
+     }},
+    {"id": "tax", "label": "TaxService", "level": "service", "status": "uncertain", "description": "Would own the tax maths. Not confirmed that a service is needed.", "x": 600, "y": 230, "source": "https://example.com/cart/tax.ts"},
+    {"id": "rates", "label": "Tax rates", "level": "datastore", "status": "uncertain", "description": "Where the tax rates would be kept. Not confirmed.", "x": 600, "y": 440}
+  ],
+  "edges": [
+    {"id": "open", "from": "app", "to": "cart_svc", "kind": "http", "status": "existing", "label": "GET /cart"},
+    {"id": "read_prices", "from": "cart_svc", "to": "price_cache", "kind": "db", "status": "removed", "label": "read prices"},
+    {"id": "calc", "from": "cart_svc", "to": "tax", "kind": "grpc", "status": "proposed", "label": "CalculateTax(products)",
+     "changeDetail": {
+       "why": "Tax maths gets one owner instead of living inside CartService.",
+       "rows": [{"what": "call", "planned": "CalculateTax(products), tax per product back"}],
+       "steps": {
+         "today": [],
+         "planned": [{"text": "send the product rows", "mark": "new"}, {"text": "get the tax of each product back", "mark": "new"}]
+       }
+     }},
+    {"id": "read_rates", "from": "tax", "to": "rates", "kind": "db", "status": "uncertain", "label": "read rates"}
+  ],
+  "flows": [
+    {"id": "main", "title": "Open the cart", "description": "One cart, from the app's call to the tax of each item.", "steps": [
+      {"id": "s1", "edge": "open", "title": "App asks for the cart", "text": "The app calls the existing endpoint."},
+      {"id": "s2", "edge": "read_prices", "title": "Read cached prices", "text": "Today the service reads prices from its own copy; planned, this read is gone."},
+      {"id": "s3", "edge": "calc", "title": "Calculate tax", "text": "The service sends the product rows to the tax calculator."},
+      {"id": "s4", "edge": "read_rates", "title": "Read the rates", "text": "The calculator would read the tax rates. Not confirmed."}
+    ]}
+  ]
+}
