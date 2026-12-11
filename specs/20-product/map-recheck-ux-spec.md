@@ -185,8 +185,8 @@ Web searches were run for the problem types. The findings come from the search s
 | 5 | T8 in chat | reads "Still unclear" | files written | knows where to look |
 
 ### The ask
-- Local session with a browser tool and a shell-free reader setup: W1, the last line of step 3's message, after "Saying "done" in chat ends the review." (T1). Otherwise W1b there. Cloud session: W1b, the last line of the message that carries the Artifact link (FR-001). It is a question, so it is the thing to answer. The address comes first, so the user can open the map at once (US-001; H27, a desk draft; W1: 25 words). It says who asks (me, on this page), that it takes a few minutes, and what comes back.
-- **The user's next chat message decides.** A yes in any words starts the recheck. A no, a message about something else, or an unclear reply is a no, and the ask is not repeated in this session (FR-001 AC 3). A no leaves no file, so a later session on the same map may ask again. Page clicks decide nothing. This rule must sit in `SKILL.md`, since the reference file is read only after yes. T0 reads "Only a yes in the user's next message, or a later request, starts it; unclear counts as no" (598 bytes, 150 tokens, at the cap): a later request is FR-016.
+- Local session with a browser tool and a way to start a reader with no shell (FR-018): W1, the last line of step 3's message, after "Saying "done" in chat ends the review." (T1). Otherwise W1b there. Cloud session: W1b, the last line of the message that carries the Artifact link (FR-001). It is a question, so it is the thing to answer. The address comes first, so the user can open the map at once (US-001; H27, a desk draft; W1: 25 words). It says who asks (me, on this page), that it takes a few minutes, and what comes back.
+- **The user's next chat message decides.** A yes in any words starts the recheck. A no, a message about something else, or an unclear reply is a no, and the ask is not repeated in this session (FR-001 AC 3). A no leaves no file, so a later session on the same map may ask again. Page clicks decide nothing. This rule must sit in `SKILL.md`, since the reference file is read only after yes. T0 reads "Only a yes in the next reply, or a later request, starts it; unclear counts as no" (600 bytes, 150 tokens, at the cap): a later request is FR-016.
 - Not shown when the folder has `recheck-ids.txt` or the address was already sent this session (FR-001 AC 2).
 
 ### The start line
@@ -271,7 +271,7 @@ W3 at the start; nothing on the page while the reader reads; one revision with a
 From the ux step, as changed by the phase 4 review (requirements, "Review changes"), with their length checks:
 - **W2**: `Recheck started: the reader asks on the page, at most {cap} questions, shown as waiting for Claude. Answers may reset boxes you dragged. Say "stop recheck" to end it.` 29 words at cap 10 and at cap 20, cap 30 (table, T2, part 3). "Yours are answered first." is dropped (D6).
 - **W21** (new): `Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.` 17 words, or 22 with the page's " Your note is still here.", cap 25 (table, T10, part 3, pinned test reading `live/server.mjs`).
-- **T0**: "Only a yes in the user's next message, or a later request, starts it; unclear counts as no": 598 bytes, 150 tokens of 150.
+- **T0**: "Only a yes in the next reply, or a later request, starts it; unclear counts as no": 600 bytes, 150 tokens of 150.
 - **Part 1**, elements no step shows: U is the session's count from `model.json`, given in the reader's task (FR-002).
 - **W22-W25**, the T8 heads and the mixed revision note (T4): their rows in part 3.
 

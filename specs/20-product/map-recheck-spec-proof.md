@@ -15,10 +15,10 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 
 | Id | Wording | Where |
 |---|---|---|
-| W1 | `Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear.` | last line of step 3's message, page path: a local session with a browser tool and a shell-free reader setup (FR-018) |
-| W1b | `Run a recheck by a Sonnet subagent with no context? It reads a read-only copy, takes a few minutes, then reports what was unclear.` | the same, where the copy path will run (no browser tool, no shell-free reader setup); in a cloud session, the last line of the message that carries the Artifact link; `SKILL.md` holds it as a swap of "It asks me on this page" (T0) |
+| W1 | `Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear.` | last line of step 3's message, page path: a local session with a browser tool and a way to start a reader with no shell (FR-018) |
+| W1b | `Run a recheck by a Sonnet subagent with no context? It reads a read-only copy, takes a few minutes, then reports what was unclear.` | the same, where the copy path will run (no browser tool, or no way to start a reader with no shell); in a cloud session, the last line of the message that carries the Artifact link; `SKILL.md` holds it as a swap of "It asks me on this page" (T0) |
 | W2 | `Recheck started: the reader asks on the page, at most {cap} questions, shown as waiting for Claude. Answers may reset boxes you dragged. Say "stop recheck" to end it.` | chat, on yes, page path |
-| W3 | `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` `{reason}` is one of: `no browser tool here`, `cloud session`, `this setup would wait on the reader`, `the page did not open for the reader`, `no shell-free reader setup here` | chat, on yes, copy path |
+| W3 | `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` `{reason}` is one of: `no browser tool here`, `cloud session`, `this setup would wait on the reader`, `the page did not open for the reader`, `no way to start a reader with no shell here` | chat, on yes, copy path |
 | W4 | `[recheck] Reason: ` | start of every reader entry's text |
 | W5 | `This checks clarity, not facts: a clear text can still be wrong.` | report header, summary |
 | W6 | `None found by this reader; one reader finds only part of what is unclear.` | empty A |
@@ -80,10 +80,10 @@ Seven cases. **O** ordinary: page path, 2 questions, both answered, 1 text chang
 
 At the end of step 3, as its item 4:
 ```
-4. Once a map, if the folder has no `recheck-ids.txt`, end that message with "Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear." With no browser tool for `127.0.0.1`, no shell-free reader setup, or in the cloud (the Artifact link's message), put "It reads a read-only copy" for "It asks me on this page".
-   Only a yes in the user's next message, or a later request, starts it; unclear counts as no: follow [references/recheck.md](references/recheck.md). It checks clarity; step 2's re-read checks facts and still runs.
+4. Once a map, if the folder lacks `recheck-ids.txt`, end that message with "Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear." With no browser tool for `127.0.0.1`, no way to start a reader with no shell, or in the cloud (the Artifact link's message), put "It reads a read-only copy" for "It asks me on this page".
+   Only a yes in the next reply, or a later request, starts it; unclear counts as no: follow [references/recheck.md](references/recheck.md). It checks clarity; step 2's re-read checks facts and still runs.
 ```
-W1b is shown as built from this swap; it is never stored whole in `SKILL.md`. "Shell-free reader setup" is FR-018's setup with no shell and no file-write tool. No test for a setup that waits on subagents (FR-002 AC 5).
+W1b is shown as built from this swap; it is never stored whole in `SKILL.md`. "A reader with no shell" stands for FR-018's reader with no shell and no file-write tool. No test for a setup that waits on subagents (FR-002 AC 5).
 
 ### T1 The ask (step 3's message, last lines)
 
@@ -92,7 +92,7 @@ O, X, M2, M3, M4, M5:
 Saying "done" in chat ends the review.
 Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear.
 ```
-M1 (no browser tool), and a local session with no shell-free reader setup (FR-018):
+M1 (no browser tool), and a local session with no way to start a reader with no shell (FR-018):
 ```
 Saying "done" in chat ends the review.
 Run a recheck by a Sonnet subagent with no context? It reads a read-only copy, takes a few minutes, then reports what was unclear.
@@ -114,9 +114,9 @@ Page did not open (FR-004 AC 4), after the reader's W11:
 ```
 Recheck started on the read-only copy (the page did not open for the reader): the reader sends no questions; I answer its list on the map when it ends.
 ```
-No shell-free reader setup (FR-018):
+No way to start a reader with no shell (FR-018):
 ```
-Recheck started on the read-only copy (no shell-free reader setup here): the reader sends no questions; I answer its list on the map when it ends.
+Recheck started on the read-only copy (no way to start a reader with no shell here): the reader sends no questions; I answer its list on the map when it ends.
 ```
 A session that already knows it would wait on its subagents (FR-002 AC 5, *exploratory*):
 ```
@@ -656,10 +656,10 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 
 | Shape | Cap | O | X | Missing case | Pass |
 |---|---|---|---|---|---|
-| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27, a desk draft) | draft: 2 lines, 598 bytes, 150 tokens | - | - | yes, at the cap |
+| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27, a desk draft) | draft: 2 lines, 600 bytes, 150 tokens | - | - | yes, at the cap |
 | T1 ask (W1, W1b) | 25 words, 1 line, after the URL (H27, a desk draft) | W1: 25 words | W1: 25 | M1, W1b: 24; cloud, W1b: 24; folder already rechecked: no line | yes |
 | T2 start, page (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
-| T2 start, copy (W3) | 35 words | 25 (`no browser tool here`) | 29 (`the page did not open for the reader`) | 23 (`cloud session`); 26 (`no shell-free reader setup here`); 28 (`this setup would wait on the reader`) | yes |
+| T2 start, copy (W3) | 35 words | 25 (`no browser tool here`) | 31 (`no way to start a reader with no shell here`) | 23 (`cloud session`); 28 (`this setup would wait on the reader`); 29 (`the page did not open for the reader`) | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters | M3: 14 + 4 words, 124 characters | yes |
 | T4 revision note | 1 line, 30 words | 7 words | 18 words | M1: 14 words; X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |

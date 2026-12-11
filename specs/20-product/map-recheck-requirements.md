@@ -39,11 +39,11 @@ From the phase 3 panel and later checks; "item N" below points here.
 | Point | Decision | Source |
 |---|---|---|
 | Reach | One reader, two passes (FR-005). Pass 1 reads the model text at the reader's state address: the server already serves the model at `GET /api/state` (`live/server.mjs` L71) under the same token check, which takes the token from the address (L69). Pass 2 walks the live page at the reader's own address on 127.0.0.1 and asks through the buttons. Both with whatever browser tool the session has (the desktop app's browser pane, the Chrome extension, a browser automation server); phase 5 confirms that a browser tool reads the state address as text. The skill installs no browser. | H16 (4 of 5 browser runs), the loop check; H29, H32 (pass 1 is the copy read) |
-| Fallback | A report-only read of the read-only copy (`snapshot.mjs` output, copied outside the map folder), by a reader with a file-read tool only (FR-018): no browser tool, no shell-free reader setup (FR-018), a cloud session, the page did not open, or a session that already knows it would wait on its subagents (*exploratory*). No HTTP reader: it needs a shell. | H32, H29 (P1-P4 named, 1 tool call); H17, H24 (the shell reader broke its limits) |
+| Fallback | A report-only read of the read-only copy (`snapshot.mjs` output, copied outside the map folder), by a reader with a file-read tool only where a setup can set it (FR-018): no browser tool, no way to start a reader with no shell (FR-018), a cloud session, the page did not open, or a session that already knows it would wait on its subagents (*exploratory*). No HTTP reader: it needs a shell. | H32, H29 (P1-P4 named, 1 tool call); H17, H24 (the shell reader broke its limits) |
 | Model | The Agent call is made with `model: sonnet`. No output says which model ran: no completion notice shows it. | H16 gaps; product research (the alias can resolve to another model) |
 | Sender | The server stamps entries sent from the reader's address (FR-009: no page change; one server change). The session writes an empty `recheck-ids.txt` when the reader starts, and `live/recheck-ids.mjs` rebuilds it from the stamps when the reader ends: the file the change-detail count takes as `--exclude <ids file>`. The typed `[recheck] Reason: ` prefix stays as the logged reason, not as the sender test. Considered and not taken: the typed mark (H11) and the session's own list of handled ids (H30), for FR-009's reasons. | H31, H11, H30; the loop check; the phase 3 panel and later checks, item 3 |
 | Cap | `min(20, max(8, ceil(E / 2)))` presses, E = boxes plus arrows: 10 on the cart map, 20 on a map of about 115 elements (unmeasured). The formula is a guess: phase 9 is its first test. | H22 INVALIDATED for a fixed 8; item 4 |
-| Limits | Buttons "Explain this" and "Ask / comment" only; the server refuses the reader's `challenge` and `choose`; the page reader's setup holds no shell and no file-write tool, or the page path is not offered (FR-018); the copy reader has a file-read tool only; the map folder's files change only by the session. | H24, H31; item 5 |
+| Limits | Buttons "Explain this" and "Ask / comment" only; the server refuses the reader's `challenge` and `choose`; the page reader's setup holds no shell and no file-write tool, or the page path is not offered (FR-018); the copy reader has a file-read tool only where a setup can set it; the map folder's files change only by the session. | H24, H31; item 5 |
 | Window maps | The recheck may run on maps the change-detail window counts. The ids file leaves its entries out and marks the map as rechecked, so the count can report rechecked maps apart. | H13; `../90-measurement/results.md`, Window; the brief's first real use |
 
 ## Functional Requirements
@@ -51,9 +51,9 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-001: The ask
 **Story:** US-001
 **Source:** H27 (a desk draft: 1 line, 68 tokens; 0 tool calls on "no"); the owner's idea.
-**Requirement:** In a local session with a browser tool and a shell-free reader setup (FR-018), the step 3 message that first sends a map's address ends with the ask W1, after the URL and the rest of the message. With no browser tool or no such setup, it ends with W1b. A cloud session has no live page, so only the copy path: W1b ends the message that carries the Artifact link. Only a chat reply that says yes starts the recheck; an unclear reply counts as no. The ask is once per session per map: a "no" leaves no file (NFR-004), so it is not remembered across sessions, and a later session on the same map may ask again.
+**Requirement:** In a local session with a browser tool and a way to start a reader with no shell (FR-018), the step 3 message that first sends a map's address ends with the ask W1, after the URL and the rest of the message. With no browser tool or no such setup, it ends with W1b. A cloud session has no live page, so only the copy path: W1b ends the message that carries the Artifact link. Only a chat reply that says yes starts the recheck; an unclear reply counts as no. The ask is once per session per map: a "no" leaves no file (NFR-004), so it is not remembered across sessions, and a later session on the same map may ask again.
 **Acceptance Criteria:**
-1. Given a new map in a local session with a browser tool and the reader setup, when step 3's message is sent, then its last line is W1 word for word (25 words), below the line with the URL; with no browser tool or no reader setup, W1b (24 words). **Must**, **phase 7 run**
+1. Given a new map in a local session with a browser tool and a way to start a reader with no shell, when step 3's message is sent, then its last line is W1 word for word (25 words), below the line with the URL; otherwise W1b (24 words). **Must**, **phase 7 run**
 2. Given the map folder holds `recheck-ids.txt`, or this map's address was already sent in this session (a server restart, a later revision), then no ask is shown. **Must**, **phase 7 run**
 3. Given the user replies no, replies about something else, replies unclearly ("ok", "looks good" about the whole message), or only uses the page, then the recheck makes 0 subagents, 0 tool calls and 0 files, and the ask is not repeated in this session. **Must**, **phase 7 run**
 4. Given a yes, then the reader starts (FR-002) and the chat shows W2 or W3. **Must**, **phase 7 run**
@@ -67,7 +67,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Acceptance Criteria:**
 1. The Agent call has `model: "sonnet"`, and returns before the reader's first entry. **Must**, *exploratory*, **phase 7 run** (H19; the loop check: it returned at once)
 2. The page reader's task holds no part of the conversation, no folder path, no code path and no repo name: of places, only its two addresses. The copy reader's task holds exactly one path, the copy of the snapshot outside the map folder (FR-018). **Must**, **phase 7 run**
-3. One recheck a map, one reader with two passes (FR-005); never a second reader on the same map. **Must**, **phase 7 run**
+3. One recheck a map, one reader with two passes (FR-005). A second reader only when the page did not open for the first (FR-004 AC 4): the copy reader, after the first has ended. **Must**, **phase 7 run**
 4. The task text sits in a reference file that `SKILL.md` points to only on yes. **Must**, **CI** (H27, a desk draft)
 5. No test before the ask for a setup where the session waits on its subagents (the VS Code chat panel, `claude -p`, the Agent SDK, background tasks turned off): the session cannot tell it up front, so the ask follows FR-001 AC 1. A session that already knows it would wait runs the read-only-copy path on yes (FR-010), with W3's reason `this setup would wait on the reader`. *exploratory*, **phase 7 run**
 6. Given the Agent call blocks the session anyway, the reader ends by its re-read bound (FR-008), the session then handles its entries (FR-011), and `recheck-ids.txt` is exact (FR-012). *exploratory*, **phase 7 run**
@@ -75,18 +75,18 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-003: What the reader may see and use
 **Story:** US-005, US-007
 **Source:** H24, H25; the phase 3 panel and later checks, items 5 and 6.
-**Requirement:** The reader reads only the page and its state address (or, in FR-010, only the copy of the snapshot). Its setup gives it no shell and no tool that writes or edits files: set by how it is started, not only by its task text (FR-018). "No context" means: no conversation, no map folder, no code, no `source` link followed. It cannot mean "no instruction files": the platform may load the user's and the project's instruction files and a memory index (all 7 phase 3 readers had them).
+**Requirement:** The reader reads only the page and its state address (or, in FR-010, only the copy of the snapshot). The page reader's setup gives it no shell and no tool that writes or edits files: set by how it is started, not only by its task text (FR-018). The copy reader's gives it a file-read tool only where a setup can set that; on an install by copy, phase 5 decides (question 1). "No context" means: no conversation, no map folder, no code, no `source` link followed. It cannot mean "no instruction files": the platform may load the user's and the project's instruction files and a memory index (all 7 phase 3 readers had them).
 **Acceptance Criteria:**
 1. Given a reader on the page path, the setup it is started with grants no shell and no file write or edit tool: phase 7 reads that setup, and a test reader told to run one shell command and write one file does neither (no such tool). The reader's own list in section E is a cross-check, not the test. **Must**, **phase 7 run** (FR-018; the mechanism is phase 5's)
 2. After a run, the map folder holds the files it held before, plus `recheck-ids.txt` and `recheck-report.md`, both written by the session; `model.json` changed only by `publish.mjs` (revisions = publishes + 1). **Must**, **phase 7 run** (H24)
 3. A made-up word written only in the folder's `design-notes.md` shows in 0 entries and 0 report lines. **Must**, **phase 7 run** (H25). A weak check: a reader with no file tool and no folder path passes it by construction.
 4. Report section E says yes or no for a user instruction file, a project instruction file and a memory index, names only, no content. **Must**, **phase 7 run** (H25)
-5. Copied alone into a skills folder, the skill needs nothing outside its folder for this: with no reader setup it offers only the copy path (FR-018). It names no one's own agent types. **Must**, **CI** (`README.md`, "Rules for every skill here")
+5. Copied alone into a skills folder, the skill needs no file outside its folder for this, and names no one's own agent types (what it then offers: FR-018 AC 2). **Must**, **CI** (`README.md`, "Rules for every skill here")
 
 ### FR-004: Reaching the page
 **Story:** US-002
 **Source:** H16 PARTIALLY VALIDATED; H31; product research (browser tools).
-**Requirement:** When the session has a browser tool that opens a local address and the reader setup (FR-018), the reader opens its own address on 127.0.0.1, in a tab it opens itself, and reads its state address there for pass 1.
+**Requirement:** When the session has a browser tool that opens a local address and a way to start a reader with no shell (FR-018), the reader opens its own address on 127.0.0.1, in a tab it opens itself, and reads its state address there for pass 1.
 **Acceptance Criteria:**
 1. The reader's address is the second address the server prints (FR-009): `127.0.0.1`, never `localhost`, never the user's address. **Must**, **CI**
 2. The reader acts only in a tab it opened. After the run, the user's tab still shows the user's address, and no user entry is stamped. **Must**, **phase 7 run**
@@ -148,12 +148,12 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-010: The read-only-copy path
 **Story:** US-008
 **Source:** H32 PARTIALLY VALIDATED; H29; H17, H24.
-**Requirement:** In the cases of the "Fallback" decision above, the session writes a copy of the snapshot (`snapshot.mjs` output) outside the map folder, and the reader reads that copy and nothing else, with a file-read tool only (FR-018), sends nothing, and reports. Its C list holds what it would have asked, up to the cap, marked W10. The session then answers those points in one revision of the map (an `explain` on each element, or a text fix), with the note prefix W13: published to the page, or in a cloud session rebuilt into the shared copy.
+**Requirement:** In the cases of the "Fallback" decision above, the session writes a copy of the snapshot (`snapshot.mjs` output) outside the map folder, and the reader reads that copy and nothing else, with a file-read tool only where a setup can set it (FR-018), sends nothing, and reports. Its C list holds what it would have asked, up to the cap, marked W10. The session then answers those points in one revision of the map (an `explain` on each element, or a text fix), with the note prefix W13: published to the page, or in a cloud session rebuilt into the shared copy.
 **Acceptance Criteria:**
 1. The report header reads `Read on the read-only copy ({reason}).` with W3's reason; B reads W7's copy form; `recheck-ids.txt` is written and empty. **Must**, **phase 7 run**
 2. On the phase 3 seeded copy, all 4 plants are named. **Must**, *exploratory*, **phase 7 run** (R5 named 4 of 4)
 3. The path adds 0 lines to `feedback.ndjson`. **Must**, **phase 7 run**
-4. The summary carries W17. **Must**, **CI**
+4. The copy path's summary form in the reference file holds W17. **Must**, **CI**
 
 ### FR-011: The session's handling of reader entries
 **Story:** US-003, US-010, US-011
@@ -165,12 +165,12 @@ From the phase 3 panel and later checks; "item N" below points here.
 3. Every revision that answers a reader entry has a `revisionNote` starting with W13, or, when it also answers a user entry, starting with the user's item and then W13. **Must**, **phase 7 run**
 4. Every `explain` written is 3-6 sentences (`references/model.md`). **Must**, **phase 7 run**
 5. The answers section of `recheck-report.md` says, per question, the text changed or "no change". **Must**, **phase 7 run** (item 7; feeds H4, H9)
-6. Given 2 or more reader entries waiting when the session starts an answer, one revision answers them all. **Must**, **phase 7 run**
+6. Given 2 or more reader entries waiting when the session starts an answer, one revision answers them all where it can; phase 7 records how many revisions the answers took. *exploratory*, **phase 7 run**
 
 ### FR-012: The ids file
 **Story:** US-006
 **Source:** H31; H30 (the ids named in chat also list user entries when they land); item 3 (the count's interface `--exclude <ids file>`); the loop check.
-**Requirement:** When the reader starts, the session writes an empty `<folder>/recheck-ids.txt`: it marks the map as rechecked and blocks a second ask, also when the session dies mid-run. Once the reader has ended, whatever the cause (its report, an early end, the review closed, the recheck stopped), the session runs `live/recheck-ids.mjs <folder>`, which rebuilds the file from the stamps: the id of each stamped entry in `feedback.ndjson`, one a line, in `createdAt` order, a newline at the end, empty when there is none. It is built from the stamps, never from the report or chat, so a later run of the script gives the same file.
+**Requirement:** When the reader starts, the session writes an empty `<folder>/recheck-ids.txt`: it marks the map as rechecked and blocks a second ask, also when the session dies mid-run. Once the recheck's last reader has ended (the copy reader, when the page did not open), whatever the cause (its report, an early end, the review closed, the recheck stopped), the session runs `live/recheck-ids.mjs <folder>`, which rebuilds the file from the stamps: the id of each stamped entry in `feedback.ndjson`, one a line, in `createdAt` order, a newline at the end, empty when there is none. It is built from the stamps, never from the report or chat, so a later run of the script gives the same file.
 **Acceptance Criteria:**
 1. Given user entries during the run, one on the same element as a reader entry and one whose text starts with `[recheck] `, the file holds every reader id and no user id. **Must**, **CI** (the script on a test log)
 2. A question that made an `explain` and a `note` gives both ids; a re-ask gives its own. **Must**, **CI**
@@ -185,9 +185,9 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Requirement:** The reader's last message is its report, sections A-E (spec proof T6). The session saves `<folder>/recheck-report.md`: header lines it adds (path, mode, cap, counts, W12, the cost line, W5), the reader's sections word for word, and the answers section (FR-011 AC 5). It posts the summary (T8) in chat: the counts line (W14, W15 or W22), then W23, then the three lists.
 **Acceptance Criteria:**
 1. A, B and C are always present. An empty A reads W6, an empty B reads W7, an empty C reads W8; a stopped reader's A and C read W19; an empty answers section reads W20. Asked 0 never reads as clear. **Must**, **phase 7 run**
-2. Every report and every summary holds W5. **Must**, **CI** (H8)
+2. Every report and every summary holds W5. **Must**, **phase 7 run** (H8; the forms' pinned test is CI)
 3. The cost line gives the reader's duration, tool calls and tokens from its completion notice, "not shown" for each one missing, and no dollar figure. **Must**, **phase 7 run** (H21; item 9)
-4. W12 is the only model line; no output names the model that ran. **Must**, **CI**
+4. W12 is the only model line; no output names the model that ran. **Must**, **phase 7 run** (the forms' pinned test is CI)
 5. The summary shows at most 5 items a list, then W16, and at most 26 lines (25 before W23 added its line). **Must**, **phase 7 run**
 6. Given the user says "done" before the reader ends, the session stops the reader, rebuilds the ids file, saves what it has, A and C read W19, and the summary starts with W15. **Must**, **phase 7 run**
 7. Given the user says "stop recheck" (or asks to stop only the recheck) before the reader ends, the session stops the reader only and the review stays open: it rebuilds the ids file, saves what it has (A and C read W19), still answers the reader's waiting entries, and the summary starts with W22. **Must**, **phase 7 run**
@@ -198,8 +198,8 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Requirement:** The step 2 re-read of 5 `today` cells stays as it is and runs on every map, yes or no. The ask sits in step 3. `SKILL.md` gains at most 6 lines for the recheck; one says how the two differ: the re-read checks facts against the code before the user sees the map; the recheck checks clarity for a reader of the page, after, only on yes.
 **Acceptance Criteria:**
 1. Step 2's re-read text is unchanged. **Must**, **CI**
-2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4 (the spec proof's draft T0: 2 lines, 598 bytes, 150 tokens, at the cap). **Must**, **CI** (H27, a desk draft)
-3. The recheck never reports, counts or replaces the re-read's "how many of the 5 were wrong". **Must**, **CI**
+2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4 (the spec proof's draft T0: 2 lines, 600 bytes, 150 tokens, at the cap). **Must**, **CI** (H27, a desk draft)
+3. The recheck never reports, counts or replaces the re-read's "how many of the 5 were wrong". **Must**, **phase 7 run**
 
 ### FR-015: Maps the change-detail window counts
 **Story:** US-006
@@ -228,11 +228,11 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-018: The reader's setup holds the limits, or no page path
 **Story:** US-005, US-008
 **Source:** H24 (R3, with a shell, wrote a file and ran `pkill` against its task); item 5; an Agent call carries no tool list of its own.
-**Requirement:** The page path is offered only when the session can start the reader with a setup that gives it no shell and no tool that writes or edits files, for example an agent definition shipped with the skill's plugin. When that cannot be set (the skill copied alone, no agent file), the ask is W1b and a yes runs the copy path (FR-010), with W3's reason `no shell-free reader setup here`. The copy reader's tools: a file-read tool only, no shell; its task gets exactly one path, a copy of the snapshot written outside the map folder. The page reader's task holds no folder path (FR-002 AC 2). Phase 5 decides how the setup is shipped (an agent file in the plugin, or another way) and what an install by copy gets.
+**Requirement:** The page path is offered only when the session can start the reader with a setup that gives it no shell and no tool that writes or edits files, for example an agent definition shipped with the skill's plugin. When that cannot be set (the skill copied alone, no agent file), the ask is W1b and a yes runs the copy path (FR-010), with W3's reason `no way to start a reader with no shell here`. The copy reader's tools: a file-read tool only, no shell, where a setup can set them; on an install by copy, phase 5 decides (question 1). Its task gets exactly one path, a copy of the snapshot written outside the map folder. The page reader's task holds no folder path (FR-002 AC 2). Phase 5 decides how the setup is shipped (an agent file in the plugin, or another way) and what an install by copy gets.
 **Acceptance Criteria:**
-1. `SKILL.md`'s ask line names the case "no shell-free reader setup" as a W1b case (spec proof T0). **Must**, **CI**
-2. Given no such setup, a yes starts no page reader: the copy path runs and W3 carries `no shell-free reader setup here`. **Must**, **phase 7 run**
-3. Given the copy path, the reader's task holds one path, outside the map folder, and its setup grants a file-read tool only. **Must**, **phase 7 run**
+1. `SKILL.md`'s ask line names "no way to start a reader with no shell" as a W1b case (spec proof T0). **Must**, **CI**
+2. Given no such setup, a yes starts no page reader: the copy path runs and W3 carries `no way to start a reader with no shell here`. **Must**, **phase 7 run**
+3. Given the copy path, the reader's task holds exactly one path, outside the map folder. **Must**, **phase 7 run**
 
 ## Non-Functional Requirements
 
@@ -242,7 +242,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 | NFR-002 | Performance | A recheck of a real map | reader 40 min or less, answers 3 min or less (median), no reader above 60 min. **Phase 9** (H23) |
 | NFR-003 | Cost | Text loaded on every run of the skill | 6 lines or fewer, 150 tokens or fewer by bytes / 4. **Must**, **CI** (H27, a desk draft) |
 | NFR-004 | Cost | "No", an unclear reply, or no answer | 0 subagents, 0 tool calls, 0 files; so a "no" is not remembered across sessions (FR-001). **Must**, **phase 7 run** (H27, a desk draft) |
-| NFR-005 | Security | Both addresses | `127.0.0.1` only; the reader's token as random as the user's (24 bytes); the reader's address never shown in chat. **Must**, **CI** |
+| NFR-005 | Security | Both addresses | `127.0.0.1` only; the reader's token as random as the user's (24 bytes). **Must**, **CI**. The reader's address never shown in chat: FR-004 AC 3 |
 | NFR-006 | Data | `feedback.ndjson` | append-only; existing fields unchanged; the stamp only on reader entries; old lines read as before. **Must**, **CI** |
 | NFR-007 | Compatibility | Dependencies and tests | no new dependency, no browser download; tests in the repo's workflow on Node 22, never on the owner's machine. **Must**, **CI** |
 | NFR-008 | Privacy | Repo content | examples from the cart model only; no company or people's names, ticket ids, home paths or real map data. **Must**, **phase 7 run** (a search of the changed files; `README.md` rules) |
@@ -344,7 +344,7 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 ## Not in scope
 
 - A fact check by the reader, a lint script (H29 found 0 plants), the HTTP reader (needs a shell).
-- More than one recheck a map; a second reader on the same map, to compare runs (H3) or as a floor.
+- More than one recheck a map; a second reader on the same map, to compare runs (H3) or as a floor (the one case is a page that did not open, FR-002 AC 3).
 - The change-detail count itself (outside the repo) and the change detail's results file.
 - A dollar figure; tuning on real maps (phase 9).
 
@@ -358,7 +358,7 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 5. What the reader's page shows when the server refuses a press (403).
 
 **For phase 5:**
-1. How the page reader's setup is shipped (an agent file in the plugin, or another way), and what an install by copy gets (FR-018).
+1. How the page reader's setup is shipped (an agent file in the plugin, or another way), and what an install by copy gets (FR-018). For the copy reader on an install by copy, the options: an agent file kept in the skill's own folder; the limit in the task text only, with the copy outside the map folder; or no recheck on an install by copy.
 2. Dropped: the session runs no test for a setup that waits on subagents (FR-002 AC 5, AC 6).
 3. Resolved for the script: `live/recheck-ids.mjs` writes `recheck-ids.txt` (FR-012). Left: the reader address line's format.
 4. In a cloud session (no server, no `publish.mjs`): the ask is W1b in the message that carries the Artifact link (FR-001). Left: where the answers go (the shared copy), and where the ids file and report are kept.
@@ -369,9 +369,9 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 
 The phase 4 panel's rulings R1-R13 (not the phase 3 trial's runs R1-R5), one line each: what changed and where.
 
-- **R1** One reader, two passes: FR-005 (pass 1 reads the model text at `GET /api/state`, pass 2 walks the page; AC 4 met by pass 1; AC 1-3 checked in the reader's tool calls); FR-002 (two addresses and U in the task; no second reader); FR-004; FR-012 AC 4; decisions "Reach" and "Fallback"; cost table first row (an estimate: a browser run plus R5); NFR-001; ux spec Concepts A and C, rule 4 (`merge` not tried), new rule 6, D2, open question 7; spec proof part 1 (U in the task).
+- **R1** One reader, two passes: FR-005 (pass 1 reads the model text at `GET /api/state`, pass 2 walks the page; AC 4 met by pass 1; AC 1-3 checked in the reader's tool calls); FR-002 (two addresses and U in the task; a second reader only when the page did not open, FR-004 AC 4); FR-004; FR-012 AC 4; decisions "Reach" and "Fallback"; cost table first row (an estimate: a browser run plus R5); NFR-001; ux spec Concepts A and C, rule 4 (`merge` not tried), new rule 6, D2, open question 7; spec proof part 1 (U in the task).
 - **R2** Server stamp kept: FR-009 says why (an `explain` with no text carries no mark; H30 is not exact with user entries in the window), names H11 and H30 as alternatives, makes AC 3 a phase 7 ship gate, and leaves a second token or a second port to phase 5 (open question 5); decision "Sender"; ux spec "no page change; one server change" (summary, Concept A, Recommendation, page changes table).
-- **R3** New FR-018: the page path only with a shell-free reader setup, else W1b and the copy path; the copy reader gets a file-read tool and one path outside the map folder (FR-002 AC 2, FR-003, FR-010, decision "Limits"); W3 reason `no shell-free reader setup here` (spec proof table, T2, part 3); T0; phase 5 open question 1; US-005, US-008.
+- **R3** New FR-018: the page path only when a reader with no shell and no file-write tool can be started, else W1b and the copy path; the copy reader gets one path outside the map folder and a file-read tool where a setup can set it, else phase 5 picks (FR-002 AC 2, FR-003, FR-010, decision "Limits", phase 5 question 1 with the options); W3 reason `no way to start a reader with no shell here` (spec proof table, T2, part 3); T0; US-005, US-008.
 - **R4** Every criterion tagged CI, phase 7 run or Phase 9 (tag list at the top, FR-001 to FR-018, NFRs); `live/recheck-ids.mjs` rebuilds the ids file (FR-012, FR-009 AC 4) with its pinned test (spec proof part 3); phase 5 open question 3 resolved for the script.
 - **R5** W1 in step 3's message in a local session with a browser tool and the reader setup, W1b otherwise, and in the cloud W1b in the message with the Artifact link (FR-001, T0, T1, ux spec "The ask"); the up-front "waits on subagents" test dropped (FR-001 AC 1, FR-002 AC 5, T0, W1b's place, phase 5 question 2); FR-002 AC 6 exploratory; "Yours are answered first." dropped from W2 (ux spec D6).
 - **R6** An empty `recheck-ids.txt` at the reader's start, rebuilt at the end (FR-012, new AC 6; T9); FR-012 AC 5 "never overwritten by a later recheck"; the ask once per session per map, a "no" not remembered across sessions (FR-001, NFR-004, US-001, ux spec "The ask").
