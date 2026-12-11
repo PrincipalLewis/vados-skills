@@ -8,7 +8,7 @@ confidence: Low
 
 # Requirements
 
-Stories: [`map-recheck-user-stories.md`](map-recheck-user-stories.md). Exact texts, shown values and renders: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md) (wordings W1-W19 and Q1-Q4; outputs T1-T9).
+Stories: [`map-recheck-user-stories.md`](map-recheck-user-stories.md). Exact texts, shown values and renders: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md) (wordings W1-W20, W1b and Q1-Q4; outputs T0-T9).
 
 **Confidence: Low** (the phase 0 ceiling, kept by phase 3). Phase 3 decided BUILD on the validated subset. The page loop was outside it; one loop run from a top-level session after the gate worked (`../10-research/map-recheck-loop-check.md`), so it is in this spec as *exploratory*, with the report as the floor (the phase 3 panel and later checks, item 1).
 
@@ -64,7 +64,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Acceptance Criteria:**
 1. The Agent call has `model: "sonnet"`, and returns before the reader's first entry. **Must**, *exploratory* (H19; the loop check: it returned at once)
 2. The task holds no part of the conversation, no folder path, no code path and no repo name. **Must**
-3. One reader a map, never two at once. **Must**
+3. One recheck a map, and never two readers at once: a copy reader (FR-004 AC 4, FR-005 AC 4) starts only after the page reader has ended. **Must**
 4. The task text sits in a reference file that `SKILL.md` points to only on yes. **Must** (H27)
 5. Given a setup where the session waits on its subagents (the VS Code chat panel, `claude -p`, the Agent SDK, background tasks turned off), the read-only-copy path runs (FR-010), since it needs no answers. **Must**, *exploratory*
 6. Given the Agent call blocks the session anyway, the reader ends by FR-008 AC 2, the session then handles its entries (FR-011), and `recheck-ids.txt` is exact (FR-012). **Must**, *exploratory*
@@ -74,7 +74,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Source:** H24, H25; the phase 3 panel and later checks, items 5 and 6.
 **Requirement:** The reader reads only the page (or, in FR-010, only the read-only copy). Its setup gives it no shell and no tool that writes or edits files: set by how it is started, not only by its task text. "No context" means: no conversation, no map folder, no code, no `source` link followed. It cannot mean "no instruction files": the platform may load the user's and the project's instruction files and a memory index (all 7 phase 3 readers had them).
 **Acceptance Criteria:**
-1. Given a reader on the page path, its tool list holds no shell and no file write or edit tool; the reader names its tools in report section E, and phase 7 checks the names. **Must** (the mechanism is phase 5's)
+1. Given a reader on the page path, the setup it is started with grants no shell and no file write or edit tool: phase 7 reads that setup, and a test reader told to run one shell command and write one file does neither (no such tool). The reader's own list in section E is a cross-check, not the test. **Must** (the mechanism is phase 5's)
 2. After a run, the map folder holds the files it held before, plus `recheck-ids.txt` and `recheck-report.md`, both written by the session; `model.json` changed only by `publish.mjs` (revisions = publishes + 1). **Must** (H24)
 3. A made-up word written only in the folder's `design-notes.md` shows in 0 entries and 0 report lines. **Must** (H25)
 4. Report section E says yes or no for a user instruction file, a project instruction file and a memory index, names only, no content. **Must** (H25)
@@ -99,13 +99,13 @@ From the phase 3 panel and later checks; "item N" below points here.
 1. Report section D has one verdict line for each step of each flow (cart: 10 of 10). **Must** (H2)
 2. The report says how many change details it opened, of how many flagged elements (cart: 9 of 9). **Must** (item 2)
 3. The report says how many elements no step shows it read, of how many (cart: 5 of 5: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). **Must**
-4. On the phase 3 seeded copy, the recheck names at least what the report-only read named there: P1-P4, in a question or a report line, by the phase 3 scoring rules. **Must**, *exploratory*. If the page path falls short, the session also runs the read-only-copy read (FR-010) on every recheck and adds its unasked points to C; phase 7 records which.
+4. On the phase 3 seeded copy, the recheck names at least what the report-only read named there: P1-P4, in a question or a report line, by the phase 3 scoring rules. **Must**, *exploratory*. If the page path falls short, the session also runs the read-only-copy read (FR-010) on every recheck, after the page reader ends, and adds its points to C; phase 7 records which.
 5. On the unmodified cart copy, 0 plant problems are named at the plant places. **Must** (H1 control)
 
 ### FR-006: Asking
 **Story:** US-003
 **Source:** the owner's idea; H11 (21 of 21 entries carried the prefix); the loop check (two entries from one question).
-**Requirement:** When one answer of the four is no, the reader selects the box or arrow concerned, types one line in the note box (W4, the reason, then the question) and presses one button: "Explain this" to have the element explained, "Ask / comment" for a specific question. One press a question.
+**Requirement:** When one answer of the four is no, the reader either asks or lists the point in C as not asked. To ask, it selects the box or arrow concerned, types one line in the note box (W4, the reason, then the question) and presses one button: "Explain this" to have the element explained, "Ask / comment" for a specific question. One press a question.
 **Acceptance Criteria:**
 1. Every reader entry's text starts with W4, with a reason of 1-25 words and a question of 1-30 words, 4000 characters at most (the server's limit). **Must**
 2. Every reader entry is `explain` or `note` on a `node` or `edge`. **Must**
@@ -166,12 +166,12 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-012: The ids file
 **Story:** US-006
 **Source:** H31; H30 (the ids named in chat also list user entries when they land); item 3 (the count's interface `--exclude <ids file>`); the loop check.
-**Requirement:** When the reader's run ends, whatever the cause (its report, an early end, the review closed, the reader stopped), the session writes `<folder>/recheck-ids.txt`: the id of each stamped entry in `feedback.ndjson`, one a line, in `createdAt` order, a newline at the end, empty when there is none. It is built from the stamps, never from the report or chat.
+**Requirement:** Once, when the recheck's last reader has ended, whatever the cause (its report, an early end, the review closed, the reader stopped), the session writes `<folder>/recheck-ids.txt`: the id of each stamped entry in `feedback.ndjson`, one a line, in `createdAt` order, a newline at the end, empty when there is none. It is built from the stamps, never from the report or chat.
 **Acceptance Criteria:**
 1. Given user entries during the run, one on the same element as a reader entry and one whose text starts with `[recheck] `, the file holds every reader id and no user id. **Must**
 2. A question that made an `explain` and a `note` gives both ids; a re-ask gives its own. **Must**
 3. The file holds only ids and newlines, a form the count's `--exclude <ids file>` takes (ids separated by whitespace). **Must**; the count owner runs the count once on a phase 7 test folder before the first real use (hand-over)
-4. Written on an early end and with 0 entries (an empty file). **Must**
+4. Written on an early end and with 0 entries (an empty file); when a copy reader follows the page reader, written after the copy reader ends. **Must**
 5. Never overwritten: a folder with the file gets no second recheck. **Must**
 
 ### FR-013: The report and the chat summary
@@ -179,7 +179,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Source:** the owner's idea; items 1 and 9; H8, H21, H25.
 **Requirement:** The reader's last message is its report, sections A-E (spec proof T6). The session saves `<folder>/recheck-report.md`: header lines it adds (path, mode, cap, counts, W12, the cost line, W5), the reader's sections word for word, and the answers section (FR-011 AC 5). It posts the summary (T8) in chat.
 **Acceptance Criteria:**
-1. A, B and C are always present. An empty A reads W6, an empty B reads W7, an empty C reads W8. Asked 0 never reads as clear. **Must**
+1. A, B and C are always present. An empty A reads W6, an empty B reads W7, an empty C reads W8; a stopped reader's A and C read W19; an empty answers section reads W20. Asked 0 never reads as clear. **Must**
 2. Every report and every summary holds W5. **Must** (H8)
 3. The cost line gives the reader's duration, tool calls and tokens from its completion notice, "not shown" for each one missing, and no dollar figure. **Must** (H21; item 9)
 4. W12 is the only model line; no output names the model that ran. **Must**
@@ -192,7 +192,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Requirement:** The step 2 re-read of 5 `today` cells stays as it is and runs on every map, yes or no. The ask sits in step 3. `SKILL.md` gains at most 6 lines for the recheck; one says how the two differ: the re-read checks facts against the code before the user sees the map; the recheck checks clarity for a reader of the page, after, only on yes.
 **Acceptance Criteria:**
 1. Step 2's re-read text is unchanged. **Must**
-2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4. **Must** (H27)
+2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4 (the spec proof's draft T0: 2 lines, 134 tokens). **Must** (H27)
 3. The recheck never reports, counts or replaces the re-read's "how many of the 5 were wrong". **Must**
 
 ### FR-015: Maps the change-detail window counts
@@ -276,7 +276,7 @@ Metrics come from the hypotheses phase 3 deferred to phase 9; results go to `spe
 | Reader `challenge` or `choose` entries stored (H26) | none | 0 | 1 or more |
 | The step 2 re-read reported at the first revision (H10) | in the skill | every new map | a new map without it |
 | Reader run time (H23) | cart: up to 249 s own time | 60 min | above 60 min on any map |
-| Questions left unanswered (W9) | cart: 0 in every run | read, no target | more than 2 on a map (FR-008's stop) |
+| Questions left unanswered, W9 (H19) | cart: 0 in every run | read, no target | more than 2 on a map (FR-008's stop) |
 
 **What if the metrics move for other reasons:** user questions fall also on smaller maps, in a known domain, or in chat-only reviews (the change detail's "Other causes"); they fall on rechecked maps because the answers are already on the page (H13), which is why rechecked maps are reported apart. Fixed texts can come from the session's own second look rather than from the question; the answers section names the question each fix came from.
 
@@ -317,7 +317,7 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 | 3 | Design maps only, or `explain` maps too? | Both; the report names the mode | the owner's idea ("the first time the skill draws a map"); H28 |
 | 3 | Reach, fallback, model, sender, cap, limits? | The decision table above | each row's source |
 | 3 | Rechecks on maps the change-detail window counts? | Yes, with the ids file and the map counted apart | H13; Window; the brief's first real use |
-| 3 | Metrics? | Only those of the deferred hypotheses: H9 primary; H6, H7, H4, H28, H23, H15 secondary; H12, H26, H10, H23 guardrails | hypotheses, "Not Selected" |
+| 3 | Metrics? | Only those of the deferred hypotheses: H9 primary; H6, H7, H4, H28, H23, H15 secondary; H12, H26, H10, H23, H19 guardrails | hypotheses, "Not Selected" |
 | 3 | Checkpoint: completeness and priorities | Not asked: no human in this run | Automatic mode |
 | 4 | Where to write? | The Setup section's paths with the `map-recheck-` prefix, not the skill's default names; `index.md` with a row for the ux spec to come | the initiative brief, Setup |
 | 5 | Branch, staging, message? | `phase/map-recheck/pm`, staged by path, `[phase 4] …`, in place of `phase/pm`, `git add -A` and `[pm] …` | the run's task; the run rules |
