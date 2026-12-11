@@ -14,7 +14,7 @@ What is known, from outside sources and from this repo, about a reader with no c
 
 Words used below: an *element* is a box or an arrow of the map (a node or an edge of `model.json`). A *flagged* element is one marked `changed` or `proposed`. A *step* is one step of a flow. *The session that drew the map* is the Claude session that has the context and answers the page's feedback.
 
-**Sources** (all web pages read on 2026-12-11; "no date" means the page shows none):
+**Sources** (web pages read on 2026-12-11 unless marked otherwise; "no date" means the page shows none):
 
 Fresh-eyes reading and reviewer counts
 - [Evaluate Interface Learnability with Cognitive Walkthroughs](https://www.nngroup.com/articles/cognitive-walkthroughs/) (2022-02-13)
@@ -22,7 +22,7 @@ Fresh-eyes reading and reviewer counts
 - [Audience, Technical Writing One](https://developers.google.com/tech-writing/one/audience) (no date)
 - [How to Test the Usability of Documents](https://www.uxmatters.com/mt/archives/2020/05/how-to-test-the-usability-of-documents.php) (2020-05-04)
 - [Why You Only Need to Test with 5 Users](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/) (2000-03-18)
-- [Enough is enough... but five probably isn't](https://www.humanfactors.com/newsletters/enough_is_enough.html) (2004), a summary of [Beyond the five-user assumption](https://pubmed.ncbi.nlm.nih.gov/14587545/) (2003)
+- [Enough is enough... but five probably isn't](https://www.humanfactors.com/newsletters/enough_is_enough.html) (2004), a summary of [Beyond the five-user assumption](https://pubmed.ncbi.nlm.nih.gov/14587545/) (2003; not opened, its figures come from the summary)
 - [The Theory Behind Heuristic Evaluations](https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/theory-heuristic-evaluations/) (1994-11-01)
 - [What you get is what you see: revisiting the evaluator effect in usability tests](https://ideas.repec.org/a/taf/tbitxx/v33y2014i2p144-162.html) (2014)
 
@@ -102,14 +102,14 @@ Data sources:
 
 Not available and not opened: the owner's map folders (public-repo rule). The time, usage and question list of the hand walk were not recorded (phase 0 brief, Gap). No user interviews exist, and nothing records whether a teammate reading the shared copy gets stuck.
 
-**Step 2 (analytics first) result:** there are no analytics, so the baseline is `results.md`. It counts 31 questions on 442 flagged elements in 18 past reviews by one reader, 2,066 nodes and edges in all (about 115 a map, about 25 flagged). It puts authoring at about 30 s per flagged element and model growth at about 640 bytes per flagged element (41,389 to 56,161 bytes for one real map in the authoring trial). Before the release, a session walked one real map and asked 6 questions; the walk found 2 wrong texts (`results.md`, Setup check and Guardrail sources). The cart example has 10 nodes, 9 edges (9 flagged), 2 flows and 10 steps, and is 7,445 bytes as compact JSON.
+**Step 2 (analytics first) result:** there are no analytics, so the baseline is `results.md`. It counts 31 questions on 442 flagged elements in 18 past reviews by one reader, 2,066 nodes and edges in all (about 115 a map, about 25 flagged). It puts authoring at about 30 s per flagged element and model growth at about 640 bytes per flagged element (41,389 to 56,161 bytes for one real map in the authoring trial). Before the release, a session walked one real map: 6 questions were logged, and 2 wrong texts were found during the walk (`results.md`, Setup check and Guardrail sources). Which question led to which fix is not recorded. The cart example has 10 nodes, 9 edges (9 flagged), 2 flows and 10 steps, and is 7,445 bytes as compact JSON.
 
 ---
 
 ## User Needs
 
 ### Finding: authors miss what their own text leaves out, and the usual fix is a reader who lacks the author's knowledge
-**Evidence:** People who know more fail to set that knowledge aside when they predict what others will understand (curse-of-knowledge experiment, 1989). A technical-writing course names this as a cause of unclear docs. A cognitive walkthrough steps through a task as a new user and asks the same four questions at each step, for example whether the user will notice the right action and see that they made progress (cognitive walkthrough article). Document tests ask readers to paraphrase, mark passages plus or minus, or use the text for a task (document usability article). Inside the project, the hand walk found 2 wrong texts in 6 questions on one real map.
+**Evidence:** People who know more fail to set that knowledge aside when they predict what others will understand (curse-of-knowledge experiment, 1989). A technical-writing course names this as a cause of unclear docs. A cognitive walkthrough steps through a task as a new user and asks the same four questions at each step, for example whether the user will notice the right action and see that they made progress (cognitive walkthrough article). Document tests ask readers to paraphrase, mark passages plus or minus, or use the text for a task (document usability article). Inside the project, the hand walk on one real map logged 6 questions, and 2 wrong texts were found during the walk; which question led to which fix is not recorded (`results.md`).
 **Agree / disagree:** the sources agree that the author is a poor judge of their own clarity. None of them tests a diagram of a software design.
 **Source types:** prior research (web), internal report.
 **Status:** CONFIRMED
@@ -128,8 +128,8 @@ Not available and not opened: the owner's map folders (public-repo rule). The ti
 **Status:** PARTIALLY CONFIRMED
 
 ### Finding: the recheck's gain comes through the session that answers, not through the reader
-**Evidence:** The hand walk's wrong texts were found while answering questions on the page (`results.md`, Guardrail sources; phase 0 brief, Key insight 1). The tutorial agent's 18 issues were fixed by the doc owners after a run flagged a stuck step (tutorial-agent post). Answers the session writes as `explain` show on the element to every later reader (`SKILL.md` step 4; `graph.html` L452).
-**Agree / disagree:** one internal walk and one outside post. No source measures how many questions lead to a fixed text.
+**Evidence:** The phase 0 brief reads the hand walk as the session finding its own wrong texts while answering (Key insight 1). `results.md` says only that they were found while reading the map, not which question led to them (Guardrail sources). The tutorial agent's 18 issues were fixed by the doc owners after a run flagged a stuck step (tutorial-agent post). Answers the session writes as `explain` show on the element to every later reader (`SKILL.md` step 4; `graph.html` L452).
+**Agree / disagree:** one internal walk, read two ways, and one outside post. No source measures how many questions lead to a fixed text.
 **Source types:** internal report, prior art (web), code.
 **Status:** PARTIALLY CONFIRMED
 
@@ -159,7 +159,7 @@ Not available and not opened: the owner's map folders (public-repo rule). The ti
 - GitLab: user records carry a `bot` field, and the users list filters on `humans` and `exclude_humans`.
 - Gerrit: a review `tag` with an `autogenerated:` prefix lets the web UI hide automated messages and votes. A separate `is_ai` field on comments, votes and the review input marks entries an AI agent created; it is not set when false.
 - Slack: messages carry `bot_id` and, for older apps, `subtype: bot_message`.
-- Review metrics leave out automation accounts when they count human reviewers or comments, and reclassifying an account changes past figures (CodeRabbit, HackerOne).
+- Two review-metrics products leave out automation accounts when they count human reviewers or comments, and one notes that reclassifying an account changes past figures (review-metrics docs in Sources).
 **Agree / disagree:** all agree on a mark stored with the entry. None keeps a separate list of ids, which is the change-detail plan's current workaround (`results.md`, Window).
 **Source types:** vendor docs (web).
 **Status:** CONFIRMED
@@ -194,6 +194,15 @@ Not available and not opened: the owner's map folders (public-repo rule). The ti
 **Status:** CONFIRMED
 **For this feature:** the report can name the model that actually ran, rather than assume it.
 
+### Finding: a skill can start the reader in its text, or run itself in a subagent, and only Claude Code reads the second way
+**Evidence:**
+- The Skills page does not say whether a skill's text may tell the session to call the Agent tool: not stated. This skill already does it: step 1 sends "one Explore agent per repo" for large changes (`SKILL.md` L26).
+- `context: fork` runs a skill in a subagent, `agent` picks the subagent type and `model` its model (Skills).
+- These fields are Claude Code extensions. Outside Claude Code, uploads accept only the open standard's fields (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`) and reject the others (Skills).
+**Agree / disagree:** one docs page and the skill's own text.
+**Source types:** vendor docs (web), code.
+**Status:** PARTIALLY CONFIRMED
+
 ### Finding: a reader that waits in the foreground would block the session that must answer it
 **Evidence:**
 - Subagents started from the main conversation run in the background by default. The main session keeps working, and the result arrives later as a notification. The `background` frontmatter field keeps one in the background even when Claude asks to wait.
@@ -224,9 +233,11 @@ Not available and not opened: the owner's map folders (public-repo rule). The ti
   - `chrome --headless --dump-dom` prints the rendered DOM but cannot click (Chrome headless docs). The skill already runs it in `flow-images.mjs`, on a read-only copy with a throwaway profile.
   - Puppeteer or the Playwright library can click, but each downloads a browser on install, a dependency the skill does not have today.
   - A plain HTTP client can GET `/api/state` and POST `/api/feedback` with the session token (`server.mjs` L71-92), with no browser at all. That reads the raw model rather than the page.
-- **Cloud sessions:** there is no reachable local page at all (`SKILL.md`, "In a cloud session"). The Claude Code sandbox refuses loopback hosts unless allowed, while MCP servers run outside it (Sandboxing).
+- **Cloud sessions:** there is no reachable local page at all (`SKILL.md`, "In a cloud session").
+- **Sandbox:** the Claude Code sandbox lets `localhost` through but needs an `allowedDomains` entry for a raw `127.0.0.1`, while MCP servers run outside it (Sandboxing). The server accepts only `127.0.0.1` (`server.mjs` L68), so a sandboxed HTTP fallback needs that entry.
 - **Other hosts:** the README says other agents can read the skill format, so a host may have no subagents either (`README.md` L3).
-**Agree / disagree:** the docs agree on what each tool does. Whether the page's boxes have accessible roles was not checked.
+- **What a text snapshot of this page shows:** each box is a `<button>` with a label that names it, its level and its status (`graph.html` L268-270). The arrows are drawn in an `<svg>` marked `aria-hidden="true"` (`graph.html` L121), so a snapshot-based tool reaches an arrow only through a flow step, which selects the step's arrow, or through a click by coordinates.
+**Agree / disagree:** the docs agree on what each tool does.
 **Source types:** vendor docs (web), code, one observation.
 **Status:** CONFIRMED
 
@@ -240,7 +251,7 @@ Not available and not opened: the owner's map folders (public-repo rule). The ti
 **Evidence (list prices):** Claude Sonnet 5.5 costs $2 per million input tokens, $2.50 for a 5-minute cache write, $0.10 for a cache hit and $10 for output. Claude Opus 5.5 costs $4, $5, $0.20 and $20. Claude Haiku 5.5 costs $0.10 input and $0.50 output for prompts up to 100,000 tokens (Pricing page, read 2026-12-11). On a subscription plan these figures are an equivalent, not a bill: the run uses plan limits. One published figure for simulated web sessions: 1,000 sessions used about 875 million tokens and cost about $2,925, about $2.9 a session (AgentA/B; other models, other task).
 
 **Estimate.** Nothing below was measured.
-- Assumed turns: one turn per step, one per element no step shows, three per question (ask, wait, read the answer), and 10 for setup and report.
+- Assumed turns: one turn per step, one per element no step shows, three per question (ask, wait, read the answer), and 10 for setup and report. An arrow no step uses can be reached only by a click by coordinates (finding above), which may need a screenshot and so cost more.
 - Assumed page text per turn: about 2,000 tokens of side panel or accessibility tree. The context then grows by that much each turn and is re-read from cache on the next.
 - Assumed fixed context: 25,000 tokens (system prompt, tools, task). Assumed output: 600 tokens a turn, thinking included.
 - Assumed speed: 5-15 s a turn.
@@ -328,11 +339,12 @@ Status counts source agreement. Confidence is capped at Low for every row (the p
 | 7 | A sender mark on the entry is the common pattern for leaving bots out of metrics | Market | CONFIRMED | Low |
 | 8 | A new subagent has no conversation, but still loads instruction files and shares the filesystem | Constraints | CONFIRMED / PARTIALLY CONFIRMED | Low |
 | 9 | The model can be set per call; `sonnet` is an alias that can resolve elsewhere | Constraints | CONFIRMED | Low |
-| 10 | Background is the default; a foreground reader would block the answering session | Constraints | CONFIRMED / deadlock UNCONFIRMED | Low |
-| 11 | Three browser tool families, each possibly missing; HTTP works without a browser | Constraints | CONFIRMED | Low |
-| 12 | The server drops a sender field and cannot tell reader from user | Constraints | CONFIRMED | Low |
-| 13 | About $1-5 and 5-40 min of reader time per map, plus the answering session's work (estimate) | Constraints | UNCONFIRMED | Low |
-| 14 | Two runs may not flag the same things | Constraints | PARTIALLY CONFIRMED | Low |
+| 10 | A skill can start the reader in its text, or run itself in a subagent (Claude Code only) | Constraints | PARTIALLY CONFIRMED | Low |
+| 11 | Background is the default; a foreground reader would block the answering session | Constraints | CONFIRMED / deadlock UNCONFIRMED | Low |
+| 12 | Three browser tool families, each possibly missing; arrows are hidden from text snapshots; HTTP works without a browser | Constraints | CONFIRMED | Low |
+| 13 | The server drops a sender field and cannot tell reader from user | Constraints | CONFIRMED | Low |
+| 14 | About $1-5 and 5-40 min of reader time per map, plus the answering session's work (estimate) | Constraints | UNCONFIRMED | Low |
+| 15 | Two runs may not flag the same things | Constraints | PARTIALLY CONFIRMED | Low |
 
 Risks: 2 HIGH (silent pass; the change-detail measurement), 5 MEDIUM, 2 LOW.
 
@@ -342,7 +354,7 @@ Risks: 2 HIGH (silent pass; the change-detail measurement), 5 MEDIUM, 2 LOW.
 
 - Run `/hypotheses` (phase 2) from these findings.
 - Open questions for phase 2, each testable on the cart example in phase 3:
-  - Does a reader with no context, on Sonnet, ask questions that lead to fixed texts, against the hand walk's 2 in 6? How many of its questions does the session answer with no change?
+  - Does a reader with no context, on Sonnet, ask questions that lead to fixed texts? How many does the session answer with no change? (The hand walk recorded no link from question to fix, so it gives no rate to beat.)
   - Do its questions overlap the ones the owner asks at the first review?
   - Which browser path is present on the owner's usual host, which order to try them in, and is the HTTP path acceptable as reading "as a reader would"?
   - Where does the sender mark go: a field on the entry (the server must keep it), the ids in the model, or a separate file? Which one can the count script read?
