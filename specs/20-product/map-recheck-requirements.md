@@ -145,7 +145,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-010: The read-only-copy path
 **Story:** US-008
 **Source:** H32 PARTIALLY VALIDATED; H29; H17, H24.
-**Requirement:** In the cases of the "Fallback" decision above, the reader reads the map's read-only copy and nothing else, sends nothing, and reports. Its C list holds what it would have asked, up to the cap, marked W10. The session then answers those points on the page in one revision (an `explain` on each element, or a text fix), with the note prefix W13.
+**Requirement:** In the cases of the "Fallback" decision above, the reader reads the map's read-only copy and nothing else, sends nothing, and reports. Its C list holds what it would have asked, up to the cap, marked W10. The session then answers those points in one revision of the map (an `explain` on each element, or a text fix), with the note prefix W13: published to the page, or in a cloud session rebuilt into the shared copy.
 **Acceptance Criteria:**
 1. The report header reads `Read on the read-only copy ({reason}).` with W3's reason; B reads W7's copy form; `recheck-ids.txt` is written and empty. **Must**
 2. On the phase 3 seeded copy, all 4 plants are named. **Must**, *exploratory* (R5 named 4 of 4)
@@ -344,3 +344,4 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 1. How the reader gets no shell when the skill is copied alone (no agent file ships with it) and when installed as a plugin.
 2. How the session tells it is in a setup that waits on subagents.
 3. Whether a script or the session writes `recheck-ids.txt`, and the reader address line's format.
+4. In a cloud session (no server, no `publish.mjs`): where the ask goes, where the answers go (the shared copy), and where the ids file and report are kept.

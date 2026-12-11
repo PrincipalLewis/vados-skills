@@ -18,7 +18,7 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | W1 | `Run a recheck of the map with a Sonnet subagent that has no context? It asks on this page, then reports what was unclear.` | last line of step 3's message, page path |
 | W1b | `Run a recheck of the map with a Sonnet subagent that has no context? It reads a read-only copy, then reports what was unclear.` | the same, where the copy path will run (no browser tool, cloud session, a setup that waits on subagents); `SKILL.md` holds it as a swap of W1's second sentence (T0) |
 | W2 | `Recheck started: a reader with no context is reading the map on the page. Its questions show there as waiting for Claude; at most {cap}.` | chat, on yes, page path |
-| W3 | `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the page when it ends.` `{reason}` is one of: `no browser tool here`, `cloud session`, `this setup waits on subagents`, `the page did not open for the reader` | chat, on yes, copy path |
+| W3 | `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` `{reason}` is one of: `no browser tool here`, `cloud session`, `this setup waits on subagents`, `the page did not open for the reader` | chat, on yes, copy path |
 | W4 | `[recheck] Reason: ` | start of every reader entry's text |
 | W5 | `This checks clarity, not facts: a clear text can still be wrong.` | report header, summary |
 | W6 | `None found by this reader; one reader finds only part of what is unclear.` | empty A |
@@ -60,6 +60,8 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | ids | summary last line | lines of `recheck-ids.txt` | integer | 0 to cap; 0: the file is empty | `(ids: {k})` |
 | opening context | report section E | the reader's own yes or no, 3 items | - | missing item: `not said`, never `no` | `User instruction file: {yes/no}.` and so on |
 | tools | report section E | the reader's own list of tool names | - | missing: `not said` | `Tools: {names}.` |
+| entry text length | T3 | the server's check, `live/server.mjs` L42: `d.text.length > 4000` returns `Note is too long` | characters | 4000 is allowed, 4001 refused | - |
+| `explain` length | T5 | `references/model.md` L34: "3–6 plain sentences" | sentences | 3 to 6 | under "Claude explains" |
 
 When the reader was stopped (M4) it sent no report: `asked` comes from the stamps, `answered` from the stamped ids the model acknowledges, `texts changed` from the session's answers; steps read, change details read and elements no step shows read `not given`; A and C read W19.
 
@@ -98,11 +100,11 @@ Recheck started: a reader with no context is reading the map on the page. Its qu
 ```
 M1:
 ```
-Recheck started on the read-only copy (no browser tool here): the reader sends no questions; I answer its list on the page when it ends.
+Recheck started on the read-only copy (no browser tool here): the reader sends no questions; I answer its list on the map when it ends.
 ```
 Page did not open (FR-004 AC 4), after the reader's W11:
 ```
-Recheck started on the read-only copy (the page did not open for the reader): the reader sends no questions; I answer its list on the page when it ends.
+Recheck started on the read-only copy (the page did not open for the reader): the reader sends no questions; I answer its list on the map when it ends.
 ```
 
 ### T3 A reader entry's text
@@ -616,7 +618,7 @@ X's T8 at 25 lines is the most a page-path summary can hold: 1 first line, 3 hea
 
 ### Pinned tests
 
-One a wording, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Each reads the recheck reference file (named in phase 5) or `SKILL.md`, and fails when a wording changes.
+One test for each id (W1, W1b, W2 … W20, Q1-Q4, the cap): a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Each reads the recheck reference file (named in phase 5) or `SKILL.md`, and fails when a wording changes.
 
 | Wording | Test |
 |---|---|
