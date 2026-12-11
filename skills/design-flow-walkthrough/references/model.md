@@ -83,7 +83,7 @@ Writing it:
 - A row holds what is known. What the design does not say goes in an open line, one thing per line, never in a row as a guess.
 - Each cell reads on its own, to a reader who sees only this pop-up. Say what a code name does or takes ("`getRates` takes one country", not "`getRates` needs a country"). A Planned cell may lean on the Today cell of its row ("the same, plus …"), never on what the pop-up does not show ("as today" when Today is empty).
 - On a `proposed` element, leave `today` out where nothing exists today: the page shows "Not there". Never write "none", "no call" or "0"; give a `today` only for what exists now, such as the cost the new part replaces.
-- Mark a figure the design estimates and nobody measured with "(estimate)".
+- A row about a measure (time, size, count) puts one figure in each cell, in the same unit on both sides. A figure measured on another setup goes in an open line. A Today figure for something that does not run today says so ("without the cache: 2 s per cart"). Mark a figure the design estimates and nobody measured with "(estimate)".
 - Read every `today` text of a `changed` element in the code, and cite `source` on the element. In `explain` mode Today is the code before the PRs and Planned is the code with them; `source` points at the code with the PRs, so read a `today` text in the same file before the PRs.
 - An inner step that changes only for some inputs is marked `changed` and names the input in its text.
 - Every text is plain text: the page shows it as written, never as markup.

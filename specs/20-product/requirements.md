@@ -51,6 +51,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 9. On a `proposed` element a row leaves its Today text out where nothing exists today (the page shows "Not there"), never "none", "no call" or "0"; it gives one only for what exists now, such as the cost the new part replaces. A figure the design estimates and nobody measured is marked "(estimate)". Changed after the owner's walk on a real map (2026-12-11): about 18 Today cells there said only "none", "no call" or "0".
 10. Every text is plain text; the page shows it as written and never as markup.
 11. Each cell reads on its own to a reader who sees only the pop-up: a code name comes with what it does or takes, and a Planned cell leans only on the Today cell of its own row. Added after the owner's walk on a real map (2026-12-11), where two cells needed a question to be understood.
+12. A row about a measure puts one figure in each cell, in the same unit on both sides; a figure measured on another setup is an open line; a Today figure for something that does not run today says so. Added after the same walk, where three cells needed a question: a scope set against a count, a figure from a smaller setup under Planned, and a Today time for a read that does not run today.
 
 ### FR-002: The check when a map is written or revised
 **Story:** US-007
@@ -167,7 +168,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Acceptance Criteria:**
 1. The research step says: for each element to be marked `changed` or `proposed`, establish today's behaviour in the code, the planned behaviour and the reason.
 2. What to do when that fails: when part is unknown, the element keeps its status, the known part is the rows and the unknown part is an open line. When nothing about the change can be established, the element is marked `uncertain` and its description says what is not known (the owner's decision 4). An `uncertain` element that exists today cites `source`, so the Today view keeps it (FR-015).
-3. `model.md` documents each part of the detail, its cap and one example, and FR-001.7 to FR-001.11.
+3. `model.md` documents each part of the detail, its cap and one example, and FR-001.7 to FR-001.12.
 4. A Today text of a `changed` element is read in the code, so the element cites `source`. This is a writing rule, as it is for `existing` elements; the made-up example model needs no source.
 5. In `explain` mode Today is the code before the PRs and Planned is the code with them. `source` points at the code with the PRs, so a Today text is read in the same file before the PRs.
 6. A step that changes only for some inputs is marked changed and names the input in its text.
