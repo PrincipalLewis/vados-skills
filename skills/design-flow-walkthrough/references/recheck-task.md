@@ -22,7 +22,7 @@ Before the first flow, open the model text once in your tab and read it whole: e
 
 Pass 2: the walk
 Open your page in the same tab. Take the first flow from step 1 and go through each step in order with "Next ▶"; then each next flow the same way. At each step read the step's title and text, the selected box or arrow in the side panel (its description, and its change detail, opened), and the boxes the step's arrow joins.
-After the last flow, read the {unshown} elements no step shows. Press "Show full map", then "Fit". Select each box not yet read: boxes are buttons; select a group by the name in its header, never its "−". Then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow. The panel then reads "Selected connection" and "A → B". Stop when all are read or every arrow was tried.
+After the last flow, read the {unshown} elements no step shows. Press "Show full map", "Expand all", then "Fit". Select each box not yet read: boxes are buttons; select a group by the name in its header, never its "−". Then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow. The panel then reads "Selected connection" and "A → B". Stop when all are read or every arrow was tried.
 
 At each place, ask yourself:
 1. Can I say what this does in my own words?
