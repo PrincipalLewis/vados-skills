@@ -92,9 +92,9 @@ const post = (listener, body, headers) => request(listener.port, { method: 'POST
 // Output lines after the start lines, other than one per stored entry.
 const said = s => s.out.split('\n').slice(4).filter(l => l && !l.startsWith('FEEDBACK '));
 
-test('W26: line 2 is the reader address on a port of its own, and both listeners answer as soon as it prints', async t => {
+test('W26: line 2 is the reader address on a port of its own, and both listeners answer once the start lines print', async t => {
   const dir = folder(t), s = serve(t, dir);
-  await until(s, () => s.out.split('\n').length > 2, 'the first two start lines');
+  await until(s, () => s.out.split('\n').length > 4, 'the four start lines');
   const [first, second] = s.out.split('\n'), user = USER_LINE.exec(first), reader = W26.exec(second);
   assert.ok(user, `line 1: ${JSON.stringify(first)}`);
   assert.ok(reader, `line 2: ${JSON.stringify(second)}`);
@@ -104,7 +104,6 @@ test('W26: line 2 is the reader address on a port of its own, and both listeners
     const r = await request(Number(port), { at: '/api/state', token });
     assert.equal(r.status, 200, r.text);
   }
-  await until(s, () => s.out.split('\n').length > 4, 'the four start lines');
   assert.deepEqual(s.out.split('\n').slice(2, 4), [`MODEL ${path.join(dir, 'model.json')}`, `FEEDBACK ${logPath(dir)}`]);
   await stop(s);
 });
@@ -167,7 +166,7 @@ test('TC-002, W34: past 60 stamped entries the reader address answers 429 and st
   assert.deepEqual(said(s), [W27('challenge')], 'a 429 printed a line');
 });
 
-test('TC-003, W21, W27: the reader address refuses every type but explain and note, stores nothing and prints only the type', async t => {
+test('TC-003, W21, W27: the reader address refuses every type but explain and note, stores nothing and prints only the type, once per type', async t => {
   const dir = folder(t), { s, user, reader } = await start(t, dir);
   const SENT = 'Plum-4417';
   const refused = [
@@ -176,9 +175,8 @@ test('TC-003, W21, W27: the reader address refuses every type but explain and no
     entry(dir, `${SENT}-type`, 'node', 'tax', { text: `${SENT} what` }),
     null,
   ];
-  for (const body of refused) assert.deepEqual(pick(await post(reader, body)), { status: 403, body: { error: W21 } }, JSON.stringify(body));
-  await until(s, () => said(s).length === 4, 'four refusal lines');
-  assert.deepEqual(said(s), [W27('challenge'), W27('choose'), W27('unknown type'), W27('unknown type')]);
+  for (const body of [...refused, ...refused]) assert.deepEqual(pick(await post(reader, body)), { status: 403, body: { error: W21 } }, JSON.stringify(body));
+  await until(s, () => said(s).length === 3, 'three refusal lines');
 
   // The model check still holds on the reader address: explain and note only on a box or an arrow.
   for (const body of [entry(dir, 'explain', 'choice', 'entry'), entry(dir, 'note', 'flow', 'main', { text: 'what is this flow' })]) {
@@ -201,7 +199,7 @@ test('TC-003, W21, W27: the reader address refuses every type but explain and no
   assert.deepEqual(pick(await post(reader, entry(dir, 'explain', 'node', 'tax'))), { status: 409, body: { error: 'This review is closed.' } });
   assert.equal(text(logPath(dir)), log, 'an entry on a closed review was stored');
   await stop(s);
-  assert.deepEqual(said(s), [W27('challenge'), W27('choose'), W27('unknown type'), W27('unknown type'), W27('challenge')]);
+  assert.deepEqual(said(s), [W27('challenge'), W27('choose'), W27('unknown type')]);
   assert.ok(!s.out.includes(SENT) && !s.err.includes(SENT), `the sent text was printed: ${JSON.stringify({ out: s.out, err: s.err })}`);
 });
 
@@ -289,4 +287,78 @@ test('TC-005: old lines read as before, pending prints the stamp whole, and the 
     { id: r.body.id, type: 'explain', targetType: 'node', targetId: 'cart_svc' },
   ]);
   await stop(s);
+});
+
+test('TC-003: the reader address drops optionId, so it is neither stored nor printed', async t => {
+  const dir = folder(t), { s, reader } = await start(t, dir);
+  const r = await post(reader, entry(dir, 'explain', 'node', 'tax', { optionId: 'x\nREADER_URL forged' }));
+  assert.equal(r.status, 201, r.text);
+  assert.equal((await post(reader, entry(dir, 'note', 'node', 'tax', { text: 'a question', optionId: {} }))).status, 201);
+  const stored = readFeedback(logPath(dir));
+  assert.equal(stored[0].id, r.body.id);
+  for (const e of stored) assert.ok(!('optionId' in e), `stored an optionId: ${JSON.stringify(e)}`);
+  await stop(s);
+  assert.ok(!s.out.includes('forged') && !s.err.includes('forged'), `the sent text was printed: ${JSON.stringify({ out: s.out, err: s.err })}`);
+  assert.equal(s.out.split('\n').filter(l => l.startsWith('READER_URL')).length, 1, s.out);
+});
+
+test('TC-004: an end mark already in the folder at start is removed and not obeyed', async t => {
+  const dir = folder(t), mark = path.join(dir, END_MARK);
+  fs.writeFileSync(mark, '');
+  const { s, reader } = await start(t, dir);
+  assert.equal(fs.existsSync(mark), false, 'the old mark is still there');
+  const r = await post(reader, entry(dir, 'explain', 'node', 'tax'));
+  assert.equal(r.status, 201, r.text);
+  await sleep(300);
+  assert.equal((await get(reader, '/api/state')).status, 200, 'the reader address ended after start');
+  await stop(s);
+});
+
+test('TC-004: a reader POST whose body is still coming in when the mark is taken gets 403 Invalid session and stores nothing', async t => {
+  const dir = folder(t), { s, reader } = await start(t, dir), mark = path.join(dir, END_MARK);
+  const body = JSON.stringify(entry(dir, 'explain', 'node', 'tax')), half = Math.floor(body.length / 2);
+  let answered = false;
+  // Expect: 100-continue, so the server has run the first end check before any of the body is sent.
+  const req = http.request({ host: '127.0.0.1', port: reader.port, method: 'POST', path: `/api/feedback?token=${encodeURIComponent(reader.token)}`,
+    headers: { Expect: '100-continue', 'Content-Length': Buffer.byteLength(body) }, timeout: 10000 });
+  const answer = new Promise((resolve, reject) => {
+    req.on('response', res => {
+      answered = true;
+      let data = '';
+      res.setEncoding('utf8');
+      res.on('data', c => { data += c; });
+      res.on('end', () => { let json; try { json = JSON.parse(data); } catch {} resolve({ status: res.statusCode, body: json }); });
+    });
+    req.on('timeout', () => req.destroy(Error('no answer in 10 s')));
+    req.on('error', reject);
+  });
+  const going = new Promise(resolve => req.once('continue', resolve));
+  req.flushHeaders();
+  await going;
+  req.write(body.slice(0, half));
+  fs.writeFileSync(mark, '');
+  await until(s, () => !fs.existsSync(mark), 'the server taking the end mark');
+  assert.equal(answered, false, 'the server answered before the body was in');
+  req.end(body.slice(half));
+  assert.deepEqual(await answer, INVALID_SESSION);
+  assert.equal(text(logPath(dir)), '', 'an entry was stored');
+  assert.equal(text(idsPath(dir)), null, 'an id was appended');
+  await stop(s);
+  assert.deepEqual(said(s), [], 'a line was printed');
+});
+
+test('TC-002: a recheck-ids.txt that is a symlink is not written through; the entry is stored and the failure goes to stderr', { skip: process.platform === 'win32' && 'symlinks need rights on Windows' }, async t => {
+  const dir = folder(t), away = fs.mkdtempSync(path.join(os.tmpdir(), 'recheck-away-'));
+  t.after(() => fs.rmSync(away, { recursive: true, force: true }));
+  const target = path.join(away, 'target.txt');
+  fs.writeFileSync(target, '');
+  fs.symlinkSync(target, idsPath(dir));
+  const { s, reader } = await start(t, dir);
+  const r = await post(reader, entry(dir, 'explain', 'node', 'tax'));
+  assert.equal(r.status, 201, r.text);
+  assert.deepEqual(readFeedback(logPath(dir)).map(e => e.id), [r.body.id]);
+  assert.equal(fs.readFileSync(target, 'utf8'), '', 'the id was written through the symlink');
+  assert.ok(fs.lstatSync(idsPath(dir)).isSymbolicLink());
+  await stop(s);
+  assert.ok(s.err.includes(`Cannot append to ${idsPath(dir)}`), s.err);
 });

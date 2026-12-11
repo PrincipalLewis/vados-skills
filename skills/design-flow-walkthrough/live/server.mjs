@@ -64,21 +64,36 @@ function check(d, model) {
 
 // The session ends the recheck by writing the mark; it is taken once and removed, so the folder keeps only its own files.
 let stamped = 0, ended = false;
+const refused = new Set();
 function readerEnded() {
-  if (!ended && fs.existsSync(endPath)) { ended = true; try { fs.rmSync(endPath, {force: true}); } catch {} }
+  if (!ended && fs.existsSync(endPath)) { ended = true; try { fs.rmSync(endPath, {force: true}); } catch (e) { console.error(`Cannot remove ${endPath}: ${e.message}`); } }
   return ended;
+}
+// Same length, then constant time; null or a missing header is a refusal.
+function tokenIs(sent, own) {
+  if (typeof sent !== 'string') return false;
+  const a = Buffer.from(sent), b = Buffer.from(own);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+// O_NOFOLLOW: a planted symlink makes the append fail instead of writing through it.
+function appendId(id) {
+  const {O_WRONLY, O_APPEND, O_CREAT, O_NOFOLLOW} = fs.constants;
+  const fd = fs.openSync(idsPath, O_WRONLY | O_APPEND | O_CREAT | O_NOFOLLOW, 0o600);
+  try { fs.writeSync(fd, `${id}\n`); } finally { fs.closeSync(fd); }
 }
 
 let missing;
 try { missing = missingDetail(snapshot().model).length; } catch (e) { console.error(`Cannot read model: ${e.message}`); process.exit(1); }
 fs.closeSync(fs.openSync(feedbackPath, 'a', 0o600)); // so a watcher has a file to follow
+// A mark from an earlier run would end this run's reader at once; rmSync removes a symlink itself.
+try { fs.rmSync(endPath, {force: true}); } catch (e) { console.error(`Cannot remove ${endPath}: ${e.message}`); }
 
 // One handler for both listeners; which one is known from the server the socket belongs to, never from a header.
 const handler = reader => async (req, res) => { try {
   const url = new URL(req.url, 'http://127.0.0.1');
   const host = req.headers.host || '', own = reader ? readerToken : token;
   if (!/^127\.0\.0\.1:\d+$/.test(host)) { send(res, 403, {error: 'Invalid host'}); return; }
-  if (url.searchParams.get('token') !== own && req.headers['x-review-token'] !== own) { send(res, 403, {error: 'Invalid session'}); return; }
+  if (!tokenIs(url.searchParams.get('token'), own) && !tokenIs(req.headers['x-review-token'], own)) { send(res, 403, {error: 'Invalid session'}); return; }
   if (reader && readerEnded()) { send(res, 403, {error: 'Invalid session'}); return; }
   if (req.method === 'GET' && url.pathname === '/') { send(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8'); return; }
   if (req.method === 'GET' && url.pathname === '/api/state') {
@@ -93,8 +108,14 @@ const handler = reader => async (req, res) => { try {
     // Asked again: the recheck may have ended while the body was read.
     if (reader && readerEnded()) { send(res, 403, {error: 'Invalid session'}); return; }
     let d; try { d = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { send(res, 400, {error: 'Invalid JSON'}); return; }
-    // The printed type comes from a fixed list, so no text the reader sent reaches the output.
-    if (reader && !READER_TYPES.includes(d?.type)) { console.log(`REFUSED ${['challenge', 'choose'].includes(d?.type) ? d.type : 'unknown type'} from the reader's address`); send(res, 403, {error: NOT_SENT}); return; }
+    // The printed type comes from a fixed list, so no text the reader sent reaches the output; once per type, so a loop cannot flood it.
+    if (reader && !READER_TYPES.includes(d?.type)) {
+      const kind = ['challenge', 'choose'].includes(d?.type) ? d.type : 'unknown type';
+      if (!refused.has(kind)) { refused.add(kind); console.log(`REFUSED ${kind} from the reader's address`); }
+      send(res, 403, {error: NOT_SENT}); return;
+    }
+    // Explain and note take no option; dropped so the reader's text is neither stored nor printed.
+    if (reader) delete d.optionId;
     if (reader && stamped >= READER_LIMIT) { send(res, 429, {error: FULL}); return; }
     const snap = snapshot();
     if (snap.model.closed) { send(res, 409, {error: 'This review is closed.'}); return; }
@@ -109,7 +130,7 @@ const handler = reader => async (req, res) => { try {
     if (reader) {
       stamped++;
       // Stored by now: a failed append must not become a 500 and a resend; recheck-ids.mjs rebuilds the file from the log.
-      try { fs.appendFileSync(idsPath, `${item.id}\n`, {mode: 0o600}); } catch (e) { console.error(`Cannot append to ${idsPath}: ${e.message}`); }
+      try { appendId(item.id); } catch (e) { console.error(`Cannot append to ${idsPath}: ${e.message}`); }
     }
     console.log(`FEEDBACK ${item.id} ${item.type} ${item.targetType}=${item.targetId}${item.optionId ? ' option=' + item.optionId : ''}`);
     send(res, 201, {id: item.id}); return;
