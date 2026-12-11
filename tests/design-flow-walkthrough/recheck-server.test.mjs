@@ -318,7 +318,7 @@ test('TC-004: a reader POST whose body is still coming in when the mark is taken
   const dir = folder(t), { s, reader } = await start(t, dir), mark = path.join(dir, END_MARK);
   const body = JSON.stringify(entry(dir, 'explain', 'node', 'tax')), half = Math.floor(body.length / 2);
   let answered = false;
-  // Expect: 100-continue, so the server has run the first end check before any of the body is sent.
+  // The 100 Continue shows the server has the headers; a reader GET answered after it shows the POST's first end check has run.
   const req = http.request({ host: '127.0.0.1', port: reader.port, method: 'POST', path: `/api/feedback?token=${encodeURIComponent(reader.token)}`,
     headers: { Expect: '100-continue', 'Content-Length': Buffer.byteLength(body) }, timeout: 10000 });
   const answer = new Promise((resolve, reject) => {
@@ -336,6 +336,7 @@ test('TC-004: a reader POST whose body is still coming in when the mark is taken
   req.flushHeaders();
   await going;
   req.write(body.slice(0, half));
+  assert.equal((await get(reader, '/api/state')).status, 200);
   fs.writeFileSync(mark, '');
   await until(s, () => !fs.existsSync(mark), 'the server taking the end mark');
   assert.equal(answered, false, 'the server answered before the body was in');
