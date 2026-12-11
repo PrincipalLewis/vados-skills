@@ -33,7 +33,7 @@ created: 2026-12-11
 ### Application
 - `skills/design-flow-walkthrough/`: the pop-up and its ways in (`live/graph.html`); the model check's two levels (`live/model.mjs`) and its callers (`live/publish.mjs`, `live/server.mjs`, `live/snapshot.mjs`); the example model and `references/model.md`; a few sentences in `SKILL.md`.
 - `tests/design-flow-walkthrough/`: four test files, two fixtures. `README.md`: two lines.
-- Merged into the feature branch after phase 7, from the owner's walk on a real map: #32, the arrow's label in the pop-up title and three writing rules (a cell reads on its own; a `proposed` element leaves Today out instead of "none" or "0"; the revision note has no number); #33, the rule for rows about a measure; #34, the tests cut from 153 to 90, one per code branch.
+- Merged into the feature branch after phase 7. From the owner's walk on a real map: #32, the arrow's label in the pop-up title and three writing rules (a cell reads on its own; a `proposed` element leaves Today out instead of "none" or "0"; the revision note has no number); #33, the rule for rows about a measure. On the owner's separate ask: #34, the tests cut from 153 to 90, one per code branch.
 
 ### Configuration
 - `.github/workflows/test.yml` (new): runs the tests on every pull request and on each push to `main`. Its two actions are pinned by commit; it reads the repo only.
@@ -47,7 +47,7 @@ created: 2026-12-11
 | 2 | Open the main pull request as a draft | Done | the owner reads it in full before anything merges |
 | 3 | Merge the main pull request | Done | 2026-12-11T09:00Z, merge commit `42c3414`; merged by the session on the owner's explicit approval |
 | 4 | Check `main` after the merge | Done | run 48749965318 on `42c3414` (push): 90 tests, 90 pass, 0 skipped. The Setup's test command on `main`'s example: the model check prints `valid`; `snapshot.mjs` writes the copy (revision 1, no count line); `flow-images.mjs` writes `main.png` and `degraded.png` |
-| 5 | Phase 9 setup (`/measure`) | Next | `specs/90-measurement/`, in the pull request after the release |
+| 5 | Phase 9 setup (`/measure`) | Done | `../90-measurement/results.md`, in the pull request after the release |
 
 ## Rollback Plan
 
@@ -70,7 +70,7 @@ The skill sends nothing anywhere, so there are no events to instrument. Every me
 
 ## Post-Deployment Notes
 
-- The owner's walk on one real map with the real server, after phase 8's first part: 23 details on the map. 6 questions were sent through the page's "Ask / comment", each logged with its reason and each answered in about a minute; they found 2 wrong texts (a wrong method name under Today, a figure measured on a smaller setup under Planned). The fixes followed in #32, #33 and #34. The questions were asked on purpose as a reader check, so they are not a reading of the primary metric. The map's text stays out of this repo.
+- A walk on one real map with the real server, after phase 8's first part: 23 details on the map. It found 2 wrong texts (a wrong method name under Today, a figure measured on a smaller setup under Planned), corrected in the map's next revisions, and led to four reader fixes (#32) and one writing rule (#33). Along the way this session sent 6 questions through the page's "Ask / comment" on the owner's request, each logged with its reason and each answered in about a minute. A session sent them, not the reader, so they are not a reading of the primary metric. The map's text stays out of this repo.
 - Still not checked: other browsers, a screen reader, dark on the artifact host (`../70-qa/test-results.md`).
 - The owner decided on 2026-12-11 to cut `specs/` to a short form (the ADRs, one page for the feature with the hand checks, the measurement results) once this run closes; until then the run's proof needs every file at its path.
 - A plugin installed through the marketplace changes only when its user updates it; `marketplace.json` carries no version to raise.
