@@ -192,7 +192,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Requirement:** The step 2 re-read of 5 `today` cells stays as it is and runs on every map, yes or no. The ask sits in step 3. `SKILL.md` gains at most 6 lines for the recheck; one says how the two differ: the re-read checks facts against the code before the user sees the map; the recheck checks clarity for a reader of the page, after, only on yes.
 **Acceptance Criteria:**
 1. Step 2's re-read text is unchanged. **Must**
-2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4 (the spec proof's draft T0: 2 lines, 140 tokens). **Must** (H27)
+2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4 (the spec proof's draft T0: 2 lines, 146 tokens). **Must** (H27)
 3. The recheck never reports, counts or replaces the re-read's "how many of the 5 were wrong". **Must**
 
 ### FR-015: Maps the change-detail window counts

@@ -51,7 +51,7 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | list sizes | summary list heads | lines of A, B, C | integer | 0 and up; 0 shows W6, W7 or W8 | `Unclear ({n}):`, `Asked ({n}):`, `Still unclear ({n}):` |
 | steps read | header | D lines, of the steps of all flows in `model.json` | integer | 0 to N; under N is shown as it is | `Steps: {d} of {N}` |
 | change details read | header | the reader's count, of the elements with a `changeDetail` | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
-| elements no step shows | header | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's arrow and no end of one, counted by the session and given in the reader's task | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
+| elements no step shows | header | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's arrow and no end of one, counted by the session; whether the reader's task also carries it is open for phase 5 | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
 | duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
 | tool calls | cost line | completion notice | integer | missing: `tool calls not shown` | `tool calls {n}` |
 | tokens | cost line | completion notice | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
@@ -75,7 +75,7 @@ Six cases. **O** ordinary: page path, 2 questions, both answered, 1 text changed
 At the end of step 3, as its item 4:
 ```
 4. Once a map, if its folder has no `recheck-ids.txt`, end that message with "Run a recheck of the map with a Sonnet subagent that has no context? It asks on this page, then reports what was unclear." With no browser tool for `127.0.0.1`, in a cloud session, or where you wait on subagents, put "It reads a read-only copy" for "It asks on this page".
-   Only a yes as the user's next chat message starts it: follow [references/recheck.md](references/recheck.md). It checks clarity for a reader; the step 2 re-read checks facts against the code and still runs.
+   Only a yes as the user's next chat message, or a later request, starts it: follow [references/recheck.md](references/recheck.md). It checks clarity for a reader; the step 2 re-read checks facts against the code and still runs.
 ```
 W1b is shown as built from this swap; it is never stored whole in `SKILL.md`.
 
@@ -613,7 +613,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 
 | Shape | Cap | O | X | Missing case | Pass |
 |---|---|---|---|---|---|
-| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27) | draft: 2 lines, 560 bytes, 140 tokens | - | - | yes |
+| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27) | draft: 2 lines, 581 bytes, 146 tokens | - | - | yes |
 | T1 ask (W1, W1b) | 25 words, 1 line, after the URL (H27) | W1: 24 words | W1: 24 | M1, W1b: 24; folder already rechecked: no line | yes |
 | T2 start, page (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
 | T2 start, copy (W3) | 35 words | 25 (`no browser tool here`) | 29 (`the page did not open for the reader`) | 23 (`cloud session`) | yes |

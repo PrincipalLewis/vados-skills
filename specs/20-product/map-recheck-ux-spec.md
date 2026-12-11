@@ -185,7 +185,7 @@ Web searches were run for the problem types. The findings come from the search s
 
 ### The ask
 - Last line of step 3's message, after "Saying "done" in chat ends the review." (T1). It is a question, so it is the thing to answer. The address comes first, so the user can open the map at once (US-001; H27: 24 words).
-- **The user's next chat message decides.** A yes in any words starts the recheck. A no, or a message about something else, is a no, and the ask is not repeated (FR-001 AC 3). Page clicks decide nothing. This rule must sit in `SKILL.md`, since the reference file is read only after yes. T0 now reads "Only a yes as the user's next chat message starts it" (560 bytes, 140 tokens).
+- **The user's next chat message decides.** A yes in any words starts the recheck. A no, or a message about something else, is a no, and the ask is not repeated (FR-001 AC 3). Page clicks decide nothing. This rule must sit in `SKILL.md`, since the reference file is read only after yes. T0 now reads "Only a yes as the user's next chat message, or a later request, starts it" (581 bytes, 146 tokens): a later request is FR-016.
 - Not shown when the folder has `recheck-ids.txt` or the address was already sent this session (FR-001 AC 2).
 
 ### The start line
@@ -215,7 +215,7 @@ Rules for the reader's task (the reference file of FR-002; phase 5 places them, 
 1. **Own tab.** Open a new tab in the background and pass its id on every call. Never bring it to the front, never act on another tab, and close it before the report. A navigate with no tab id took the front tab (local check). A reader tab left open is one the user could type into, and those entries would be stamped (FR-009 risk).
 2. **Leave the view as found.** Never press "Got it" or `[`. Never switch Today / Planned / Compare or the pop-up's Rows / Small flow / Sentences. If you pressed "Show full map", press it again before you end. Tabs of one address share these settings (L151, L153, L161, L508-513; local check). The rule is task text only; a stopped reader may leave `dfw-only-flow` at `0`. Observed in the Browser pane only.
 3. **Controls.** Find the note box by its placeholder "Ask a question, or say what should change". A tool may list "Show full map" by its tooltip "Hide boxes and arrows the current flow does not use". Step with "Next ▶".
-4. **Elements no step selects** (FR-005 AC 3). The task gives U, the session's count from `model.json`. After the last flow, press "Show full map", then "Fit". Select each box not yet read: boxes are buttons; select a group by the name in its header, never its "−". Then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow, whose label shows at that step (L296-298). The panel then reads "Selected connection" and "A → B". Stop when U are read or every arrow was tried, and report r of U. On the cart map, 2 of the 5 need a click at a point (`product_store`, `merge`); the groups and `product_svc` have names in the tree.
+4. **Elements no step selects** (FR-005 AC 3). The task gives U, the session's count from `model.json` (open for phase 5, question 7). After the last flow, press "Show full map", then "Fit". Select each box not yet read: boxes are buttons; select a group by the name in its header, never its "−". Then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow, whose label shows at that step (L296-298). The panel then reads "Selected connection" and "A → B". Stop when U are read or every arrow was tried, and report r of U. On the cart map, 2 of the 5 need a click at a point (`product_store`, `merge`); the groups and `product_svc` have names in the tree.
 5. **Counting.** A press counts toward the cap when the line under the note box starts with "Sent." (L479). Any other line means nothing was stored.
 
 | The page shows | The reader |
@@ -268,9 +268,9 @@ W3 at the start; nothing on the page while the reader reads; one revision with a
 In this commit, with their length checks:
 - **W2** + "Yours are answered first.": 29 words at cap 10 and at cap 20, cap 30 (table, T2, part 3).
 - **W21** (new): `Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.` 17 words, or 22 with the page's " Your note is still here.", cap 25 (table, T10, part 3, pinned test reading `live/server.mjs`).
-- **T0**: "Only a yes in chat starts it" → "Only a yes as the user's next chat message starts it": 560 bytes, 140 tokens of 150.
-- **Part 1**, elements no step shows: U is the session's count from `model.json`, given in the task.
-- `map-recheck-requirements.md`: two cross-references only (W1-W21, T0-T10; T0 140 tokens).
+- **T0**: "Only a yes in chat starts it" → "Only a yes as the user's next chat message, or a later request, starts it": 581 bytes, 146 tokens of 150.
+- **Part 1**, elements no step shows: U is the session's count from `model.json`; whether the task carries it is open (phase 5, question 7).
+- `map-recheck-requirements.md`: two cross-references only (W1-W21, T0-T10; T0 146 tokens).
 
 ## Design decisions
 
