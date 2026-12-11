@@ -88,7 +88,7 @@ Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-0
 | ids written | W28 | lines of `recheck-ids.txt` after the run | integer | 0 to cap; 0: an empty file | `({k} id(s))` |
 | title | the reader's task | `model.json` `title`, each line break turned into a space (ADR-009) | cut at 80 characters | 1 to 80 characters | `"{title}"` |
 | refused presses | T7 path line, page path only | W27 lines in the server's output, read once at the end | integer | 0 and up | `Refused presses: {n}.` |
-| Agent call error | T7, the line after the path line, only when the page reader's Agent call failed | the error's first line | cut at 20 words | no failure: no line | `Agent call error: {first line}.` |
+| Agent call error | T7, the line after the path line, only when a reader's Agent call failed (one line a failed call) | the error's first line | cut at 20 words | no failure: no line | `Agent call error: {first line}.` |
 | session answers | cost line, after the reader's figures | revisions whose `revisionNote` holds W13 | integer | 0 to asked; copy path 0 or 1 | `Session: {n} answer(s)` |
 | session time | cost line, after the session answers | for each of those revisions, its publish time (the session runs `date` after `publish.mjs`; neither `publish.mjs` nor `model.json` keeps a time) less the `createdAt` of the oldest stamped entry it answers (copy path: less the reader's end), summed | under 120 s: whole seconds; else minutes, 1 decimal | 0 answers: `0 s`; a time not noted: `time not shown` | `, {t}.` |
 | report | W35 | the path of `recheck-report.md` | - | - | `Saved what it had: {report}.` |
@@ -672,7 +672,7 @@ O (2 lines):
 X: 10 lines, `…0001` to `…0010`, in `createdAt` order; the 2 user entries (`…0101` on `degrade`, `…0102` whose text starts `[recheck] I typed this myself`) are not in it.
 M1, M2b: the file exists and is empty (0 bytes).
 M3: 2 lines. M4, M5: 1 line.
-Every case: the session writes the empty file before it starts the reader; `live/recheck-ids.mjs` rebuilds it from the stamps when the reader ends (FR-012).
+Every case: the session writes the empty file before it starts the reader; the server appends each stamped id as it stores it; `live/recheck-ids.mjs` rebuilds it from the stamps when the reader ends (FR-012).
 
 ### T10 A refused press (the line under the note box, on the reader's address)
 
@@ -750,7 +750,7 @@ X's T8 at 26 lines is the most a page-path summary can hold: 1 first line, W23, 
 
 ### Pinned tests
 
-One test for each id (W1, W1b, W2 … W33, Q1-Q4, the cap), plus the list heads, the re-read count and the ids script: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Phase 5 named the two reference files: "session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md`. W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29, W30 and the cap's run `live/recheck-task.mjs`; W31 and W32's read the agent files, W33's and W36's the README; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
+One test for each id (W1, W1b, W2 … W36, Q1-Q4, the cap), plus the list heads, the re-read count, the ids script, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Phase 5 named the two reference files: "session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md`. W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29, W30 and the cap's run `live/recheck-task.mjs`; W31 and W32's read the agent files, W33's and W36's the README; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
 
 | Wording | Test |
 |---|---|

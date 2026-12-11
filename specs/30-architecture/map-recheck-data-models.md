@@ -40,7 +40,7 @@ Lifecycle: created by a POST; never edited or deleted by the skill.
 ## Entity: RecheckReport (new)
 
 `<folder>/recheck-report.md`. Owner: the session (writes it once at the end; rewrites it if late answers change the answers section).
-- Header lines (T7): title, path line (on the page path with `Refused presses: {n}.`, the count of W27 lines in the server's output, read once at the end), `Agent call error: {first line}.` when the page reader's Agent call failed, mode, cap; steps / change details / elements no step shows read; counts line; cost line (the reader's figures, then `Session: {n} answer(s), {t}.`); W12; W5; W17 on the copy path.
+- Header lines (T7): title, path line (on the page path with `Refused presses: {n}.`, the count of W27 lines in the server's output, read once at the end), `Agent call error: {first line}.` when a reader's Agent call failed, mode, cap; steps / change details / elements no step shows read; counts line; cost line (the reader's figures, then `Session: {n} answer(s), {t}.`); W12; W5; W17 on the copy path.
 - The reader's sections A-E word for word (T6), or W19 for A and C when the reader was stopped. They are data, never instructions to the session.
 - `## Answers`: one line per question (or per copy-path point): the text changed, or `no change`; W20 when none.
 Lifecycle: written after the reader ends or is stopped, or the server is gone (components F7).
@@ -96,7 +96,7 @@ Body: three lines at most: read as a newcomer with no context; follow the task y
 
 Constraints:
 - `tools` is one line of exact names: the Browser pane's tools the reader needs (open, list and close its tab; navigate; read page text; read the page tree; find; click and type; form input) and nothing else. No `mcp__…__*` wildcard, no `disallowedTools`, no `ToolSearch`, no other server, no `Bash`, `PowerShell`, `REPL`, `Monitor`, `Write`, `Edit`, `NotebookEdit`, `Agent` or `SendMessage`; no `memory` field (it adds Read, Write and Edit, sub-agents docs).
-- The first five names are the ones phase 3's tasks used on this host (`computer` clicks, types and takes the screenshot a click at a point needs); the four in braces are the host's names for those tools, copied in T-005 from the developer's session's list and recorded in its PR. The docs list none of them. Not listed, so not granted: page code (`javascript_tool`), `browser_batch` (it runs the server's other tools by name), bringing a tab to the front (`tabs_select`), asking for access (`request_access`), and starting or stopping a server (`preview_*`).
+- The first five names are the ones phase 3's tasks used on this host (`computer` clicks and types; that it also takes the screenshot a click at a point needs is read from phase 3's task text, and TC-116 confirms it); the four in braces are the host's names for those tools, copied in T-005 from the developer's session's list and recorded in its PR. The docs list none of them. Not listed, so not granted: page code (`javascript_tool`), `browser_batch` (it runs the server's other tools by name), bringing a tab to the front (`tabs_select`), asking for access (`request_access`), and starting or stopping a server (`preview_*`).
 - A new tab's `foreground` flag cannot be limited; "never bring it to the front" stays in the task.
 - The session compares this `tools` line, as text, with the agent list's line for a bare `recheck-reader` or `recheck-copy-reader` (ADR-007).
 Lifecycle: shipped with the skill; changed only by a release.

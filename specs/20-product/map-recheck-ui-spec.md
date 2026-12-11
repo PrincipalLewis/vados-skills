@@ -8,7 +8,7 @@ confidence: Low
 
 # UI Design: map recheck
 
-Nothing new is drawn. The reader's entries use the page's existing waiting signals, its answers use the status bar, and W21 uses the line under the note box. The owner reads three chat outputs (T1, T2, T8), whose form is set below. `live/graph.html` does not change, so none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75) is triggered.
+Nothing new is drawn. The reader's entries use the page's existing waiting signals, its answers use the status bar, and W21 uses the line under the note box. The owner reads four chat outputs (T1, T2, T8, and W35 in place of T8 when the server is gone mid-run), whose form is set below. `live/graph.html` does not change, so none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75) is triggered.
 
 Line numbers are `live/graph.html` at this branch. Wordings W1-W36 and renders T0-T11: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md). Flow and decisions D1-D8: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Reader address: ADR-006.
 
@@ -160,6 +160,7 @@ The proof's wordings, order and caps are binding. This section fixes only their 
 |---|---|---|
 | T1, the ask (W1 or W1b) | the last line of step 3's message, after 'Saying "done" in chat ends the review.'; nothing after it | 25 words, 1 line |
 | T2, the start (W2 or W3) | one line, sent right after the Agent call, before the reader's first entry; no list, no bold | W2 30 words, W3 35 |
+| W35, the server gone or restarted | one line in place of T8, sent once the reader is stopped; no list, no bold | 40 words, 1 line |
 | T8, the summary | lines in this order: 1 counts line (W14, W15 or W22); 2 W23; head `Found unclear ({n}):` then `- ` items; `Asked ({n}):` then items; `Still unclear after the answers ({n}):` then items; W17 (copy path); W5; the cost line with W12; `Report: {path}.` with W24. Heads are plain lines ending in ":", with no bold, no headings and no code block | 26 lines, 40 words a line, 5 items a list, then W16 |
 
 A code block would show T8 in a fixed-width font, and its lines of up to 30 words may not wrap (not checked). Plain lines are kept.

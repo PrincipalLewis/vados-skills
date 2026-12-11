@@ -81,7 +81,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 2. After a run, the map folder holds the files it held before, plus `recheck-ids.txt` and `recheck-report.md`, both written by the session; `model.json` changed only by `publish.mjs` (revisions = publishes + 1). **Must**, **phase 7 run** (H24)
 3. A made-up word written only in the folder's `design-notes.md` shows in 0 entries and 0 report lines. **Must**, **phase 7 run** (H25). A weak check: a reader with no file tool and no folder path passes it by construction.
 4. Report section E says yes or no for a user instruction file, a project instruction file and a memory index, names only, no content. **Must**, **phase 7 run** (H25)
-5. Copied alone into a skills folder, the skill needs no file outside its folder for this, and names no one's own agent types (what it then offers: FR-018 AC 2). **Must**, **CI** (`README.md`, "Rules for every skill here")
+5. Copied alone into a skills folder, the skill needs no file outside its folder for this, and names no one's own agent types (what it then offers: FR-018 AC 4). **Must**, **CI** (`README.md`, "Rules for every skill here")
 
 ### FR-004: Reaching the page
 **Story:** US-002
@@ -184,7 +184,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-013: The report and the chat summary
 **Story:** US-004, US-007, US-010, US-013
 **Source:** the owner's idea; items 1 and 9; H8, H21, H25.
-**Requirement:** The reader's last message is its report, sections A-E (spec proof T6). The session saves `<folder>/recheck-report.md`: header lines it adds (path, with the count of refused presses on the page path; the Agent call's error, first line, when the page reader's call failed; mode, cap, counts, W12, the cost line, W5), the reader's sections word for word, and the answers section (FR-011 AC 5). It posts the summary (T8) in chat: the counts line (W14, W15 or W22), then W23, then the three lists.
+**Requirement:** The reader's last message is its report, sections A-E (spec proof T6). The session saves `<folder>/recheck-report.md`: header lines it adds (path, with the count of refused presses on the page path; the Agent call's error, first line, when a reader's call failed; mode, cap, counts, W12, the cost line, W5), the reader's sections word for word, and the answers section (FR-011 AC 5). It posts the summary (T8) in chat: the counts line (W14, W15 or W22), then W23, then the three lists.
 **Acceptance Criteria:**
 1. A, B and C are always present. An empty A reads W6, an empty B reads W7, an empty C reads W8; a stopped reader's A and C read W19; an empty answers section reads W20. Asked 0 never reads as clear. **Must**, **phase 7 run**
 2. Every report and every summary holds W5. **Must**, **phase 7 run** (H8; the forms' pinned test is CI)
@@ -390,7 +390,7 @@ The phase 5 review's rulings Q1-Q15 (written "ruling Qn" here, apart from the re
 
 - **Phase 5, ruling Q1** The Browser pane only: decision "Reach"; FR-001 (W1 needs the Browser pane, AC 1); FR-004's requirement.
 - **Phase 5, ruling Q2** Exact tool names: FR-003's requirement (no other server, no tool search) and AC 1 (the test reader also tries another server's tool; its real tool list is compared).
-- **Phase 5, ruling Q3** No Explore, no recheck without the definitions: decisions "Fallback" and "Limits"; FR-001 (no ask, AC 1, AC 6); FR-003; FR-010 (`Read` only by its definition); FR-018's requirement, AC 2 and new AC 4; FR-003 and FR-018 rows of "Consider the opposite".
+- **Phase 5, ruling Q3** No Explore, no recheck without the definitions: decisions "Fallback" and "Limits"; FR-001 (no ask, AC 1, AC 6); FR-003 (and AC 5's pointer, now FR-018 AC 4); FR-010 (`Read` only by its definition); FR-018's requirement, AC 2 and new AC 4; FR-003 and FR-018 rows of "Consider the opposite".
 - **Phase 5, ruling Q4** The reader's type by exact name: FR-018's requirement (the plugin name, or a bare name whose listed tools equal the shipped ones).
 - **Phase 5, ruling Q5** The 60-entry backstop and the closed reader listener: FR-009 new AC 5; FR-009's "one server change" reworded.
 - **Phase 5, ruling Q6** The server appends ids: decision "Sender"; FR-012's requirement and new AC 7.

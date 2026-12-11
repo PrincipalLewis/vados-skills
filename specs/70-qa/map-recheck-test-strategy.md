@@ -183,7 +183,7 @@ Edge and safety cases for written code (the skill's notes on AI-written code): t
 ### TC-116 The tools line against the live list
 **Requirement:** FR-003 AC 1 ("phase 7 reads that setup").
 **Steps:** list the Browser pane's tools on this host with tool search; compare with `recheck-reader.md`'s `tools` line.
-**Expected:** every listed name exists on the host and does its role (open, list and close a tab; navigate; read page text; read the page tree; find; click and type; form input); no other tool of the server is listed; the ones that run page code or other tools by name, bring a tab to the front, ask for access, or start or stop a server are not.
+**Expected:** every listed name exists on the host and does its role (open, list and close a tab; navigate; read page text; read the page tree; find; click and type; form input), and `computer` also takes a screenshot; no other tool of the server is listed; the ones that run page code or other tools by name, bring a tab to the front, ask for access, or start or stop a server are not.
 
 ### TC-117 `graph.html` unchanged
 **Steps:** diff `skills/design-flow-walkthrough/live/graph.html` between the integration branch and the item branch.
