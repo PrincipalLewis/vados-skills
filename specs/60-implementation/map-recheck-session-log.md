@@ -39,7 +39,7 @@ Phase 6 of the map recheck run, started 15:33Z. Eight tasks in six PRs into `fea
 - Phase 7 (qa): TC-101 first, then the phase 7 runs on the merged feature branch; writes `specs/70-qa/map-recheck-test-plan.md` and `map-recheck-test-results.md`
 
 ### Open Issues
-- TC-101: exact tool names in `tools`, the pane's tools with no tool search, the `file://` and browser-internal probe; on a fail the page reader does not ship
+- TC-101: exact tool names in `tools`, the pane's tools with no tool search, the `file://` and browser-internal probe, (e) whether the tab list shows a token, step 6 a press in the user's tab, section E's instruction files (`omitClaudeMd`); on a fail the page reader does not ship
 - TC-102: whether the reader's presses show on the user's open page
 - The read-only copy holds the map on one line (7,605 characters on the cart example); whether the copy reader's `Read` takes it whole is not yet seen
 - TC-120's four observations, by the owner, before the item PR merges into `main`
