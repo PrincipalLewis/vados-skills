@@ -6,7 +6,7 @@ Skills for [Claude Code](https://claude.com/claude-code). Each one is a folder w
 
 | Skill | What it does | Needs |
 |---|---|---|
-| [design-flow-walkthrough](skills/design-flow-walkthrough) | Designs a feature, or explains existing PRs, as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc. | Node.js |
+| [design-flow-walkthrough](skills/design-flow-walkthrough) | Designs a feature, or explains existing PRs, as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc. | Node.js; Claude Code 2.1.271 or later for the map recheck |
 
 ## Install only one skill
 
@@ -24,6 +24,8 @@ rm -rf /tmp/vados-skills ~/.claude/skills/<skill>
 git clone --depth 1 https://github.com/PrincipalLewis/vados-skills /tmp/vados-skills
 cp -R /tmp/vados-skills/skills/<skill> ~/.claude/skills/
 ```
+
+For the map recheck, also copy design-flow-walkthrough's agents/*.md to ~/.claude/agents/; remove them to turn the recheck off.
 
 ## Layout
 
