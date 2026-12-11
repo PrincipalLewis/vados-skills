@@ -48,15 +48,16 @@ created: 2026-12-11
 | 3 | Merge the main pull request | Done | 2026-12-11T09:00Z, merge commit `42c3414`; merged by the session on the owner's explicit approval |
 | 4 | Check `main` after the merge | Done | run 48749965318 on `42c3414` (push): 90 tests, 90 pass, 0 skipped. The Setup's test command on `main`'s example: the model check prints `valid`; `snapshot.mjs` writes the copy (revision 1, no count line); `flow-images.mjs` writes `main.png` and `degraded.png` |
 | 5 | Phase 9 setup (`/measure`) | Done | `../90-measurement/results.md`, in the pull request after the release |
+| 6 | Update the skill installed on the owner's machine | The owner's | a copy installed before the release writes maps without a detail; such maps do not count in the measurement window (`../90-measurement/results.md`, "Window") |
 
 ## Rollback Plan
 
-**Trigger conditions:** a map that opened before the release no longer opens; the server refuses at start a map it took before; the owner finds the pop-up gets in the way of reading the map; a guardrail of the measurement plan alerts (`../20-product/requirements.md`, "Guardrail Metrics").
+**Trigger conditions:** a map that opened before the release no longer opens; the server refuses at start a map it took before; the owner finds the pop-up gets in the way of reading the map; a guardrail of the measurement plan alerts (`../90-measurement/results.md`, "Metrics").
 **Steps:**
-1. Revert the merge commit on `main` through a pull request (`git revert -m 1 42c3414`); the owner merges it.
+1. Bring back the skill as it was before the release, through a pull request the owner merges: `git checkout 710102a -- skills/design-flow-walkthrough README.md`, then `git rm -r tests/design-flow-walkthrough .github/workflows/test.yml` (the tests fail on the old skill). The release changed only existing files of the skill, so nothing new is left behind. `specs/` stays: the run's proof and the measurement read it. Not `git revert -m 1 42c3414`: `main` before the release had no `specs/`, `tests/` or `.github/`, so that revert deletes them all.
 2. Users who installed through the marketplace update the plugin; those who copied the folder run the README's copy lines again.
 
-**Data:** maps written with a detail keep it. `main`'s model check has no rule against unknown fields, so such maps should still open after a revert, without the pop-up. Not tested.
+**Data:** maps written with a detail keep it. The model check before the release (`710102a`) has no rule against unknown fields, so such maps should still open after the rollback, without the pop-up. Not tested.
 **Communication:** the owner only; the repo has no other release channel.
 
 ## Monitoring

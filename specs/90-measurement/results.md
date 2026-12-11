@@ -22,16 +22,20 @@ Counts are per 150 flagged elements (boxes and arrows marked `changed` or `propo
 | Guardrail | Today texts that are wrong | not measured; 1 found before the release (below) | alert at 1 or more of 5 Today cells per map | | | not started |
 | Guardrail | "This is wrong" on an element that has a detail | none yet | alert at any; read each | | | not started |
 | Guardrail | Elements marked `uncertain` | 29 of 2,066 (1.4%), in 10 of 18 maps | alert above 3% on a map | | | not started |
-| Guardrail | Authoring time per flagged element | about 30 s (11 min for 23, the trial) | alert if it doubles, or the owner says a map takes too long | | | not started |
-| Guardrail | Model growth per flagged element | about 640 bytes (the trial) | alert if it doubles | | | not started |
+| Guardrail | Authoring time per flagged element | about 30 s (11 min for 23, the authoring trial*) | alert if it doubles, or the owner says a map takes too long | | | not started |
+| Guardrail | Model growth per flagged element | about 640 bytes as compact JSON (41,389 → 56,161 bytes, the authoring trial*) | alert if it doubles | | | not started |
+
+\* The authoring trial, before the build: details written for the 23 flagged elements of one real map, by one subagent.
 
 The secondary counts are too small to pass or fail on. They say where to look.
 
+On any alert: read the entries it names; the owner then decides to keep, change or roll back. The rollback is in `../80-devops/deployment-record.md`, "Rollback Plan": it brings back the skill files of `710102a` through a pull request and keeps `specs/`.
+
 ### Window
 
-- A map counts when it was first published after the release: the earliest `createdAt` in its `feedback.ndjson` is after 2026-12-11T09:00Z, or, for a map with no feedback, its folder was made after that time. This leaves out the map walked before the release.
+- A map counts when it was first published after the release with the released skill: the earliest `createdAt` in its `feedback.ndjson` is after 2026-12-11T09:00Z (for a map with no feedback, its folder was made after that time), and every flagged element of its model carries a `changeDetail`. An installed copy changes only when it is updated, so a map written by an older copy has no detail and does not count. This also leaves out the map walked before the release.
 - Every map reviewed counts, with or without a question. A map with no question is the best result, and a rule that counted only maps with questions would drop it.
-- Questions a Claude session sent through the page, and not the reader, do not count. The log does not mark who sent an entry. Before counting, list each such entry's `id` from the session that sent it, and have the owner confirm the list.
+- Questions a Claude session sent through the page, and not the reader, do not count. The log does not mark who sent an entry. A session that sends one names its `id` in chat; the owner keeps the list from the first map after the release and confirms it before counting.
 - The window closes when its maps hold at least 150 flagged elements and number at least two: about 6 maps at the past average of 25 flagged elements a map. For a larger window the targets scale and round down (target = floor(5 × flagged / 150)).
 - The window is counted in maps, not days. At Day 7 or Day 30 it may not be full. Then report the counts so far and say so.
 
@@ -61,10 +65,10 @@ The page does not record which way in or which form the reader used. The owner r
 ### Guardrail sources
 
 - Today texts: at each map's first revision, a reader who did not write them reads 5 Today cells against the code at the element's `source`.
-- "This is wrong": `feedback.ndjson` entries of `type` `challenge` on a flagged element.
+- "This is wrong": `feedback.ndjson` entries of `type` `challenge` without an `optionId`, on an element whose `changeDetail` is present (flagged, or `removed` with a detail). "Use this instead" also sends `challenge`, with the `optionId` of the alternative picked (`live/graph.html` L458); those do not count.
 - `uncertain`: the share of all nodes and edges in `model.json` with that status.
 - Authoring time: the author states the time of the detail pass when the first revision is published.
-- Model growth: the bytes of `model.json` with and without its `changeDetail` fields, divided by the flagged elements.
+- Model growth: the bytes of `model.json` as compact JSON, with and without its `changeDetail` fields, divided by the flagged elements. `publish.mjs` writes the file indented, about a quarter larger.
 
 Before the release, the walk on one real map found a wrong method name under Today, and a figure measured on a smaller setup under Planned. It was found while reading the map, not by the 5-cell check, and it meets the alert wording. Both were corrected in the map's next revisions. The map is outside the window.
 
@@ -85,9 +89,9 @@ The validation verdicts: H12 VALIDATED; H1, H2, H4, H5 and H8 PARTIALLY VALIDATE
 
 ### What follows
 
-- **Target met:** the detail stays required and the exploratory requirements stand.
+- **Target met:** the detail stays required, and the other requirements of the build stand. They were exploratory: only the rule that a flagged element needs its detail (H12) rested on a validated hypothesis.
 - **A pass alone is weak evidence.** Questions cluster: 4 of the 18 past maps hold 29 of the 31. With no change at all, 2 of 13 windows of consecutive past maps meet the target, and about a quarter of windows drawn at random. A pass counts only when the window's maps were reviewed on the page, and the questions are read whatever the count.
-- **Target missed:** read the questions on flagged elements. A question on an element whose detail was there means the rows or the why are not doing their job: look again at the form and the caps (H1, H4). A question because the pop-up was not found: look again at the ways in (H8). The owner then decides: keep, change the form, or make the detail optional.
+- **Target missed:** read the questions on flagged elements. A question on an element whose detail was there means the rows or the why are not doing their job: look again at the form (rows, small flow, sentences) and the caps (the word limits: a why of 1 to 25 words, a cell of 1 to 12) (H1, H4). A question because the pop-up was not found: look again at the ways in (H8). The owner then decides: keep, change the form, or make the detail optional.
 - **Other causes.** Questions can fall because the next maps are smaller, in a domain the reader knows, or reviewed in chat, where questions are not logged. They can rise because a clearer change invites sharper questions. A count alone does not tell; read the questions.
 
 ## Learning Rate
@@ -102,10 +106,10 @@ Each source, checked against `main` at `42c3414`. The skill sends nothing anywhe
 |--------|--------|--------|---------------|
 | Primary | `live/server.mjs` L87-90 appends each page entry to `feedback.ndjson` with `type`, `targetType`, `targetId`, `revision` and `createdAt`; the types are `note`, `choose`, `challenge`, `explain` (`live/model.mjs` L7) | FIRING: the 6 questions of the walk before the release were logged and answered | the counting script is not in the repo: write it from the counting rule before Day 7 |
 | Secondary | the `text` of the same entries | FIRING | none; sorted by hand |
-| Today texts wrong | a re-read by hand | NO SOURCE in the skill: neither `SKILL.md` nor `references/model.md` asks for the 5-cell re-read | the owner does it at each map's first revision, or the skill gains the step in a later change |
-| "This is wrong" | `challenge` entries in `feedback.ndjson` | FIRING | none |
+| Today texts wrong | a re-read by hand | NO SOURCE in the skill: neither `SKILL.md` nor `references/model.md` asks for the 5-cell re-read | the owner does it at each map's first revision, from the first map after the release; or the skill gains the step in a later change |
+| "This is wrong" | `challenge` entries without `optionId` in `feedback.ndjson` | FIRING on reading the code (`live/graph.html` L469); the walk before the release logged none | none |
 | `uncertain` share | `status` in `model.json` | FIRING | none; same script |
-| Authoring time | the author's statement | NO SOURCE: `SKILL.md` L43 and L66 tell the user the estimate (about 30 s an element) before the pass, not the time it took | the owner notes the time, or the skill gains the step in a later change |
+| Authoring time | the author's statement | NO SOURCE: `SKILL.md` L43 and L66 tell the user the estimate (about 30 s an element) before the pass, not the time it took | the owner notes the time, from the first map after the release; or the skill gains the step in a later change |
 | Model growth | `model.json` by script | UNKNOWN until the script exists | same script |
 | H12 | the strict level of `live/model.mjs`, run by `publish.mjs` on every publish | FIRING: a publish with a flagged element without detail is refused | none |
 
@@ -123,8 +127,10 @@ Day 7 check-in: 2026-12-18
 Day 30 retrospective: 2027-01-10
   -> Run `/measure` with "day 30" argument
 
-Guardrail monitoring: at each map's first revision
+Guardrail monitoring: at each map's first revision, by the owner, from the first map after the release
+  -> Capture now (lost if missed): re-read 5 Today cells; note the time of the detail pass; list the ids of entries a session sent
   -> Alert on: a wrong Today text; "This is wrong" on an element with a detail; uncertain above 3%; authoring time or model growth doubled
+  -> On an alert: read the entries; the owner decides to keep, change or roll back
 ```
 
 These are reminders for whoever started the run. No scheduled task was made.
