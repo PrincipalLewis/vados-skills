@@ -34,7 +34,7 @@ Lifecycle: created by a POST; never edited or deleted by the skill.
 `<folder>/recheck-ids.txt`. Writers: `live/server.mjs` appends one id a line as it stores each stamped entry, and creates the file when it is absent; `live/recheck-ids.mjs` writes it empty before the Agent call and rebuilds it from the stamps at the end (ADR-010). Read by: the session (to skip the ask, FR-001 AC 2), the change-detail count (`--exclude <ids file>`).
 
 - Content: the `id` of each entry with `sender: "recheck"`, in `createdAt` order (ties keep log order), duplicates dropped, one a line, `\n` after each; 0 bytes when there is none.
-- Constraints: ids and newlines only (FR-012 AC 3); the server only appends; the script rebuilds in place by a temp file and rename, after the reader's listener stopped accepting, so no append races it; the server appends in the order it stores, so the appended file and a rebuild from the same log are the same bytes.
+- Constraints: ids and newlines only (FR-012 AC 3); the server only appends; the script rebuilds in place by a temp file and rename, after the reader's listener stopped accepting, so no append races it; the server appends in the order it stores, so the appended file and a rebuild from the same log are the same bytes while the clock does not step back (the rebuild is in `createdAt` order); the rebuild wins at the end.
 - Lifecycle: written empty before the Agent call, appended to by the server while the reader posts, rebuilt after the recheck ends. A session that dies mid-run leaves a correct file. Its presence marks the map as rechecked; never deleted by the skill.
 
 ## Entity: RecheckReport (new)

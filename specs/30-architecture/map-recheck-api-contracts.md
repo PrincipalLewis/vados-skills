@@ -35,7 +35,7 @@ Request (JSON, at most 16384 bytes): `type`, `targetType`, `targetId`, `flowId`,
 Response 201: `{id}`. Stored as FeedbackEntry; on the reader listener with `sender: "recheck"`, and its id appended to `recheck-ids.txt`; prints `FEEDBACK …`. The ids append opens the file with `O_NOFOLLOW`, so a symlink in its place makes it fail; that failure, as any failed ids append, goes to stderr and is not a 500 (the entry is stored), and the rebuild replaces the link by rename. The log append follows a symlink (an accepted risk, ADR-010).
 Errors, in check order:
 - 413 `Feedback too long`; 400 `Invalid JSON`.
-- Reader listener only: `d?.type` other than `explain` or `note`, a `null` body included: 403 `{error: W21}`, nothing stored. W27 prints once per refused type per server start (at most three lines: `challenge`, `choose`, `unknown type`); a later refusal of the same type prints nothing.
+- Reader listener only: `d?.type` other than `explain` or `note`, a `null` body included: 403 `{error: W21}`, nothing stored. W27 prints one line per refused press, no cap: the reader has no page-code or request tool (no `javascript_tool`, no shell, no fetch), so every refused press is one click, one of its own tool calls; anyone else needs the reader token.
 - Reader listener only: 60 stamped entries already stored since this server start: 429 `{error: W34}`, nothing stored, no id appended, nothing printed.
 - 409 `This review is closed.`
 - 400 or 409 from the model check, unchanged (`Unknown feedback type`, `Review context is missing`, `Note is too long`, `Write a note before sending`, `The diagram changed: …` and the rest).

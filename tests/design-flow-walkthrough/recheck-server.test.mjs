@@ -166,7 +166,7 @@ test('TC-002, W34: past 60 stamped entries the reader address answers 429 and st
   assert.deepEqual(said(s), [W27('challenge')], 'a 429 printed a line');
 });
 
-test('TC-003, W21, W27: the reader address refuses every type but explain and note, stores nothing and prints only the type, once per type', async t => {
+test('TC-003, W21, W27: the reader address refuses every type but explain and note, stores nothing and prints only the type, one line per refused press', async t => {
   const dir = folder(t), { s, user, reader } = await start(t, dir);
   const SENT = 'Plum-4417';
   const refused = [
@@ -176,7 +176,9 @@ test('TC-003, W21, W27: the reader address refuses every type but explain and no
     null,
   ];
   for (const body of [...refused, ...refused]) assert.deepEqual(pick(await post(reader, body)), { status: 403, body: { error: W21 } }, JSON.stringify(body));
-  await until(s, () => said(s).length === 3, 'three refusal lines');
+  const lines = [W27('challenge'), W27('choose'), W27('unknown type'), W27('unknown type')];
+  await until(s, () => said(s).length === 8, 'eight refusal lines');
+  assert.deepEqual(said(s), [...lines, ...lines]);
 
   // The model check still holds on the reader address: explain and note only on a box or an arrow.
   for (const body of [entry(dir, 'explain', 'choice', 'entry'), entry(dir, 'note', 'flow', 'main', { text: 'what is this flow' })]) {
@@ -199,7 +201,7 @@ test('TC-003, W21, W27: the reader address refuses every type but explain and no
   assert.deepEqual(pick(await post(reader, entry(dir, 'explain', 'node', 'tax'))), { status: 409, body: { error: 'This review is closed.' } });
   assert.equal(text(logPath(dir)), log, 'an entry on a closed review was stored');
   await stop(s);
-  assert.deepEqual(said(s), [W27('challenge'), W27('choose'), W27('unknown type')]);
+  assert.deepEqual(said(s), [...lines, ...lines, W27('challenge')]);
   assert.ok(!s.out.includes(SENT) && !s.err.includes(SENT), `the sent text was printed: ${JSON.stringify({ out: s.out, err: s.err })}`);
 });
 

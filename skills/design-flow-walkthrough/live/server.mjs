@@ -64,7 +64,6 @@ function check(d, model) {
 
 // The session ends the recheck by writing the mark; it is taken once and removed, so the folder keeps only its own files.
 let stamped = 0, ended = false;
-const refused = new Set();
 function readerEnded() {
   if (!ended && fs.existsSync(endPath)) { ended = true; try { fs.rmSync(endPath, {force: true}); } catch (e) { console.error(`Cannot remove ${endPath}: ${e.message}`); } }
   return ended;
@@ -108,10 +107,10 @@ const handler = reader => async (req, res) => { try {
     // Asked again: the recheck may have ended while the body was read.
     if (reader && readerEnded()) { send(res, 403, {error: 'Invalid session'}); return; }
     let d; try { d = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { send(res, 400, {error: 'Invalid JSON'}); return; }
-    // The printed type comes from a fixed list, so no text the reader sent reaches the output; once per type, so a loop cannot flood it.
+    // The printed type comes from a fixed list, so no text the reader sent reaches the output; no cap, as each refusal is one of the reader's own clicks.
     if (reader && !READER_TYPES.includes(d?.type)) {
       const kind = ['challenge', 'choose'].includes(d?.type) ? d.type : 'unknown type';
-      if (!refused.has(kind)) { refused.add(kind); console.log(`REFUSED ${kind} from the reader's address`); }
+      console.log(`REFUSED ${kind} from the reader's address`);
       send(res, 403, {error: NOT_SENT}); return;
     }
     // Explain and note take no option; dropped so the reader's text is neither stored nor printed.
