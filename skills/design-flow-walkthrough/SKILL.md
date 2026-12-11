@@ -42,7 +42,7 @@ node <skill>/live/model.mjs <folder>/model.json
 
 The check requires a change detail on every `changed` and `proposed` box and arrow. If the server (step 3) prints that some elements have no change detail, tell the user in chat how many and about how long that takes (about 30 seconds an element), then write the missing ones before showing the map.
 
-Before the first revision goes to the user, have a reader who did not write the `today` cells (a subagent) read 5 of them, spread over the `changed` elements (all of them when fewer), against the code at each element's `source` (in `explain` mode, the code before the PRs). Correct each wrong cell. When that revision goes to the user, say in chat how many of the 5 were wrong, and how long writing the change details took: minutes, and for how many elements.
+Write the change details in one pass after the rest of the model, and run `date` before the first and after the last. Then, before the first revision goes to the user, have a reader who did not write the `today` cells (a subagent) read 5 of them, spread over the `changed` elements (all of them when fewer), against the code at each element's `source` (in `explain` mode, the code before the PRs). Correct each wrong cell. When that revision goes to the user, say in chat how many of the 5 were wrong, and how long writing the change details took: minutes, and for how many elements.
 
 Mark something `existing` only when `source` points at the code (people, `actor`, and results, `outcome`, need none); everything else is `proposed`, `changed` or `uncertain`. In `explain` mode, `proposed` means "added by these PRs" — say so in `subtitle`.
 
@@ -65,7 +65,7 @@ On a `NEW`/`PENDING` event or a chat message:
    - `challenge` or `choose`: update nodes, edges and every affected flow; add a `decisions` entry. Also add one for anything the user confirmed in chat.
    - A new domain word in your answer goes into `terms`.
    - Always update `revisionNote`: what this revision changed, without its number (the page writes "Revision N." before it).
-   - On a map where `changed` or `proposed` elements have no change detail (the server prints how many), the first publish needs one on each of them, whatever it is for, the closing revision included. Before writing them, tell the user in chat how many elements need a detail first and about how long that takes (about 30 seconds an element). When that revision is published, say in chat how long writing them took: minutes, and for how many elements.
+   - On a map where `changed` or `proposed` elements have no change detail (the server prints how many), the first publish needs one on each of them, whatever it is for, the closing revision included. Before writing them, tell the user in chat how many elements need a detail first and about how long that takes (about 30 seconds an element). Run `date` before the first and after the last; when that revision is published, say in chat how long writing them took: minutes, and for how many elements.
 4. `shasum -a 256 <folder>/model.json`, then `node <skill>/live/publish.mjs <folder> <draft.json> <sha> <feedback-id>...` with only the ids you handled. Pass ids as separate arguments (zsh does not split an unquoted `$IDS`). On "Model changed", rebase on the new model.
 5. Reply in chat in 2–4 lines: the answer or what changed. The page refreshes in place.
 6. If a shared snapshot exists, rebuild it and republish it to the same artifact (see Sharing).
