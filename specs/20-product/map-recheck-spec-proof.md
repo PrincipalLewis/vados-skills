@@ -94,6 +94,7 @@ Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-0
 | session answers | cost line, after the reader's figures | revisions whose `revisionNote` holds W13 | integer | 0 to asked; copy path 0 or 1 | `Session: {n} answer(s)` |
 | session time | cost line, after the session answers | for each of those revisions, its publish time (the session runs `date` after `publish.mjs`; neither `publish.mjs` nor `model.json` keeps a time) less the `createdAt` of the oldest stamped entry it answers (copy path: less the reader's end), summed | under 120 s: whole seconds; else minutes, 1 decimal | 0 answers: `0 s`; a time not noted: `time not shown` | `, {t}.` |
 | report | W35 | the path of `recheck-report.md` | - | - | `Saved what it had: {report}.` |
+| type | W38 | the bare agent type whose tools line in the agent list differs from its shipped file's `tools` line | - | `recheck-reader` or `recheck-copy-reader`; one W38 line each | `No recheck by {type}:` |
 
 When the reader was stopped (M4, M5) it sent no report: `asked` comes from the stamps, `answered` from the stamped ids the model acknowledged before the stop, `late` from those acknowledged after it, `texts changed` from the session's answers; steps read, change details read, elements no step shows and re-reads read `not given`; A and C read W19.
 

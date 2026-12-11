@@ -71,12 +71,12 @@ When the reader's last message arrives (its report, and the completion notice):
      else if (Date.now() > until) { clearInterval(t); fs.rmSync(f, {force: true}); console.log("server gone"); }
    }, 100);' <folder>/.recheck-ended
    ```
-   On `server gone` the server did not take the mark and the command deleted it: treat the server as gone, write no other mark, and go on.
+   On `server gone` the mark was not taken (the server is gone, or the address was already ended) and the command deleted it: write no other mark and go on with step 2. This alone is not section 7.
 2. Close any tab left on the reader's port: the Browser pane's tab list shows each tab's address.
 3. `node <skill>/live/recheck-ids.mjs <folder>` rebuilds `recheck-ids.txt` from the stamps.
 4. Live page: read the server's output once and count its `REFUSED {type} from the reader's address` lines, one a refused press: that count is `Refused presses: {n}.`
 5. Answer the reader entries still waiting, as in section 4; each is answered after the reader ended, not checked by it.
-6. Copy path: answer the report's C points in one revision, an `explain` on each element or a text fix, with a `revisionNote` that starts with `Recheck answer: `. Publish it (in the cloud: change `model.json`, validate it, rebuild the snapshot and republish to the same Artifact link), run `date`, then delete `<copy>`.
+6. Copy path: run `date` when the reader's report arrives; answer the report's C points in one revision, an `explain` on each element or a text fix, with a `revisionNote` that starts with `Recheck answer: `. Publish it (in the cloud: change `model.json`, validate it, rebuild the snapshot and republish to the same Artifact link), run `date`, then delete `<copy>`.
 7. Save `<folder>/recheck-report.md` (section 8), then post the summary (section 9).
 
 ## 6. Stopped early
