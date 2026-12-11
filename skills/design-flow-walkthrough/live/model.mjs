@@ -50,8 +50,38 @@ function https(owner, v, errs) {
   try { if (new URL(v).protocol !== 'https:') throw 0; } catch { errs.push(`${owner}: source must be an https URL`); }
 }
 
+// variants: the ids of the listed variants; undefined when the map lists none, null when the list is faulty
+function variants(m, strict, errs) {
+  const v = m.variants;
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v) || v.some(x => !obj(x) || !text(x.label))) { errs.push('variants must be a list of {id, label}'); return null; }
+  const before = errs.length, seen = ids(v, 'variant', errs);
+  if (errs.length > before) return null;
+  if (strict) {
+    if (v.length < 2) errs.push(`${v.length} variant${v.length === 1 ? '' : 's'}; at least 2`);
+    if (v.length > 2) errs.push(`${v.length} variants; at most 2`);
+    for (const x of v) if (words(x.label) > 3) errs.push(`variant ${x.id}: label is ${words(x.label)} words; at most 3`);
+  }
+  return [...seen];
+}
+
+function byVariant(p, n, r, listed, capped, errs) {
+  const pv = r.plannedByVariant;
+  if (!obj(pv) || Object.values(pv).some(v => !text(v))) { errs.push(`${p}: row ${n} Planned per variant must be an object of texts`); return; }
+  if (!capped || listed === null) return;
+  if (listed === undefined) { errs.push(`${p}: row ${n} has a Planned per variant, but the map lists no variants`); return; }
+  if (r.planned !== undefined) errs.push(`${p}: row ${n} has both a Planned text and a Planned per variant; keep one`);
+  for (const id of listed) if (!Object.hasOwn(pv, id)) errs.push(`${p}: row ${n} has no Planned text for variant ${id}`);
+  for (const [id, v] of Object.entries(pv)) {
+    if (!listed.includes(id)) errs.push(`${p}: row ${n} Planned names variant ${id}, which the map does not list`);
+    else if (words(v) > 12) errs.push(`${p}: row ${n} Planned for ${id} is ${words(v)} words; at most 12`);
+  }
+  const texts = Object.values(pv).map(v => v.trim());
+  if (texts.length > 1 && texts.every(v => v === texts[0])) errs.push(`${p}: row ${n} has the same Planned text for every variant; write it once as Planned`);
+}
+
 // changeDetail: the read level tests only the shape the page draws, so a cap changed later cannot stop a stored map from opening
-function changeDetail(at, el, strict, errs) {
+function changeDetail(at, el, strict, errs, listed) {
   const d = el.changeDetail, st = el.status, p = `${at}: change detail`;
   if (d === undefined) { if (strict && flagged(el)) errs.push(`${at}: a ${st} element needs change detail (a why and 1 to 4 rows)`); return; }
   if (!obj(d)) { errs.push(`${p} must be an object with a why and rows`); return; }
@@ -65,11 +95,12 @@ function changeDetail(at, el, strict, errs) {
     d.rows.forEach((r, i) => {
       over(`row ${i + 1} what`, r.what, 3);
       for (const side of SIDES) {
-        const v = r[side.key];
-        if (v === undefined) { if (capped && needs(side)) errs.push(`${p}: row ${i + 1} has no ${side.name} text; a ${st} element needs one`); }
+        const v = r[side.key], perVariant = side.key === 'planned' && r.plannedByVariant !== undefined;
+        if (v === undefined) { if (capped && needs(side) && !perVariant) errs.push(`${p}: row ${i + 1} has no ${side.name} text; a ${st} element needs one`); }
         else if (!text(v)) errs.push(`${p}: row ${i + 1} ${side.name} must be text`);
         else over(`row ${i + 1} ${side.name}`, v, 12);
       }
+      if (r.plannedByVariant !== undefined) byVariant(p, i + 1, r, listed, capped, errs);
     });
   }
   const s = d.steps;
@@ -99,7 +130,7 @@ export function validate(m, { strict = false } = {}) {
   if (!m || !text(m.title) || !str(m.subtitle) || !Number.isInteger(m.revision) || m.revision < 1) errs.push('title, subtitle and a positive integer revision are required');
   if (!Array.isArray(m?.nodes) || !m.nodes.length || !Array.isArray(m?.edges) || !Array.isArray(m?.flows) || !m.flows.length) { errs.push('nodes, edges and flows are required'); throw Error(errs.join('\n')); }
   const ns = ids(m.nodes, 'node', errs), es = ids(m.edges, 'edge', errs); ids(m.flows, 'flow', errs);
-  const byId = new Map(m.nodes.map(n => [n.id, n]));
+  const byId = new Map(m.nodes.map(n => [n.id, n])), listed = variants(m, strict, errs);
   for (const n of m.nodes) {
     const at = `node ${n.id}`;
     if (!text(n.label) || !str(n.description)) errs.push(`${at}: label and description are required`);
@@ -108,7 +139,7 @@ export function validate(m, { strict = false } = {}) {
     if (!Number.isFinite(n.x) || !Number.isFinite(n.y) || n.x < 0 || n.y < 0) errs.push(`${at}: x and y must be non-negative numbers`);
     if (n.parent !== undefined && !ns.has(n.parent)) errs.push(`${at}: parent ${n.parent} does not exist`);
     if (n.collapsed !== undefined && typeof n.collapsed !== 'boolean') errs.push(`${at}: collapsed must be a boolean`);
-    https(at, n.source, errs); alternatives(at, n.alternatives, errs); issues(at, n.issues, errs); explained(at, n.explain, errs); changeDetail(at, n, strict, errs);
+    https(at, n.source, errs); alternatives(at, n.alternatives, errs); issues(at, n.issues, errs); explained(at, n.explain, errs); changeDetail(at, n, strict, errs, listed);
   }
   for (const n of m.nodes) { // parent chains must end
     const seen = new Set([n.id]); let p = n.parent;
@@ -120,7 +151,7 @@ export function validate(m, { strict = false } = {}) {
     if (!str(e.label)) errs.push(`${at}: label is required`);
     if (!KINDS.includes(e.kind)) errs.push(`${at}: kind must be one of ${KINDS.join(', ')}`);
     if (!STATUSES.includes(e.status)) errs.push(`${at}: status must be one of ${STATUSES.join(', ')}`);
-    https(at, e.source, errs); alternatives(at, e.alternatives, errs); issues(at, e.issues, errs); explained(at, e.explain, errs); changeDetail(at, e, strict, errs);
+    https(at, e.source, errs); alternatives(at, e.alternatives, errs); issues(at, e.issues, errs); explained(at, e.explain, errs); changeDetail(at, e, strict, errs, listed);
     if (e.description !== undefined && !str(e.description)) errs.push(`${at}: description must be a string`);
   }
   const stepIds = new Map();
