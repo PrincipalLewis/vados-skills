@@ -5,6 +5,8 @@ What is kept of the changes to the skills in this repo: one page per feature, it
 | File or folder | Holds |
 |---|---|
 | [change-detail-on-flagged-boxes.md](change-detail-on-flagged-boxes.md) | The change detail of the design-flow-walkthrough map: what it is, the hand checks, known limits, what is not built, the rollback |
+| [00-vision](00-vision/index.md) | The map recheck run (in progress): initiative brief and phase log |
+| [10-research](10-research/index.md) | The map recheck run: the problem brief and the discovery documents |
 | [40-decisions](40-decisions/index.md) | Architecture decision records |
 | [90-measurement](90-measurement/index.md) | The measurement plan and results of the change detail, Day 7 (2026-12-18) and Day 30 (2027-01-10) |
 
