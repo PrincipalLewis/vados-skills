@@ -10,7 +10,7 @@ const PAGE = 'recheck-reader';
 const COPY = 'recheck-copy-reader';
 const PAGE_DESCRIPTION = "Reads a new design-flow-walkthrough map's live page with no context and asks through its buttons. Started only by that skill's recheck.";
 const COPY_DESCRIPTION = "Reads a read-only copy of a new design-flow-walkthrough map with no context and lists what is unclear. Started only by that skill's recheck.";
-const COPY_INSTALL_LINE = "Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader uses any imported Browser pane cookies.";
+const COPY_INSTALL_LINE = "Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader can open any address (map content can leave the machine), with any imported Browser pane cookies.";
 const NEEDS = 'Node.js; Claude Code 2.1.271 or later for the map recheck';
 const BROWSER = 'mcp__Claude_Browser__';
 const PAGE_TOOLS = ['navigate', 'get_page_text', 'read_page', 'find', 'computer', 'form_input', 'tabs_create', 'tabs_context', 'tabs_close'].map(t => BROWSER + t);
