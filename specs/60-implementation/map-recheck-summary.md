@@ -47,7 +47,7 @@ Sources: task PRs #51-#56 (Summary, Panel summary), the dev plan as merged in ph
 **Task:** T-001, T-002 (#52)
 **Planned:** not in the plan.
 **Actual:** the reader's `optionId` is dropped, never stored or printed; the ids append opens with `O_NOFOLLOW`; tokens compared with `timingSafeEqual`; the ids script removes its temp file on any failed write; a race-guard test (a half-sent body, then the mark).
-**Reason:** review blocker: an `optionId` holding a newline reached the output and the log; the rest minors.
+**Reason:** review blocker: an `optionId` holding a newline reached the output and the log; major: the ids append followed a symlink; the rest minors.
 
 ### Deviation: the title marked as data
 **Task:** T-003, T-004 (#53)
@@ -70,7 +70,7 @@ Sources: task PRs #51-#56 (Summary, Panel summary), the dev plan as merged in ph
 ### Deviation: start order and a failed start
 **Task:** T-006 (#54)
 **Planned:** `recheck-ids.mjs`, then `recheck-task.mjs`, then the Agent call; a later request runs unless the folder holds `recheck-ids.txt`.
-**Actual:** `recheck-task.mjs` first, `recheck-ids.mjs` just before the Agent call; a later request keys on `recheck-report.md`; a start that fails before any reader runs saves nothing and says W39. FR-010, FR-012 AC 5 and FR-016 reworded to match.
+**Actual:** `recheck-task.mjs` first, `recheck-ids.mjs` just before the Agent call; a later request keys on `recheck-report.md`; a start that fails before any reader runs saves nothing and says W39. FR-012 AC 5 and FR-016 reworded to match.
 **Reason:** review major: a failed start left an empty ids file, and a later request then said a recheck ran with no report.
 
 ### Deviation: W37-W39 added
@@ -82,14 +82,14 @@ Sources: task PRs #51-#56 (Summary, Panel summary), the dev plan as merged in ph
 ### Deviation: the copy's folder, the error line, the end command
 **Task:** T-006 (#54)
 **Planned:** the copy under the session's scratch or temp folder, named for the map, deleted at the end.
-**Actual:** the copy sits in a fresh `mktemp -d` folder, deleted with it at every end of a copy-path run (end, stop, failed start); every `127.0.0.1` address and `token=` value cut from the Agent call error and the saved reader report; a test runs the end command on a temp folder.
+**Actual:** the copy sits in a fresh `mktemp -d` folder, deleted with it at every end of a copy-path run (end, stop, failed start); every `127.0.0.1` address and `token=` value cut from the Agent call error and the saved reader report; a test runs the end command on a temp folder. FR-010 reworded to match.
 **Reason:** review majors: the copy was left on a stop or a failed start; an error line could carry the reader token; the end command was checked as text only.
 
 ### Deviation: the skill-wide allowlists
 **Task:** T-007 (#55)
-**Planned:** paths resolve inside the skill folder, absolute ones from a fixed allowlist; only the two reader types in `subagent_type`; `.mjs` files import `node:` modules and skill files only.
-**Actual:** also `node:` in any quote, plus `process.binding` and `process.dlopen`; every file's extension from a fixed list; no file outside `references/recheck.md` names `subagent_type`, `Agent call`, `fork`, `general-purpose` or `Explore`; `..` segments, absolute, home or temp paths and `import.meta.dirname` checked against a 12-entry allowlist; only `flow-images.mjs` starts a process. FR-014 AC 2 reworded: at most 600 bytes; T0 measures 595. Item 4 unchanged.
-**Reason:** review majors: the first checks missed those forms.
+**Planned:** every path a file of the skill folder names resolves inside it; only the two reader types in `subagent_type`; `.mjs` files import `node:` modules and skill files only.
+**Actual:** every path to a skill file resolves inside the folder; absolute paths, `..` segments, home or temp paths and `import.meta.dirname` only from a fixed 12-entry allowlist. Also `node:` in any quote, plus `process.binding` and `process.dlopen`; every file's extension from a fixed list; no file outside `references/recheck.md` names `subagent_type`, `Agent call`, `fork`, `general-purpose` or `Explore`; only `flow-images.mjs` starts a process. FR-014 AC 2 reworded: at most 600 bytes; T0 measures 595. Item 4 unchanged.
+**Reason:** review majors: the first checks missed those forms, and "every path" was narrowed to what the test checks.
 
 ### Deviation: manifest test pins and TC-120
 **Task:** T-008 (#56)
