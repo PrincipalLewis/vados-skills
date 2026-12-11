@@ -135,6 +135,72 @@ for (const [name, change, line] of bothLevels) test(`both levels refuse ${name}`
   assert.deepEqual(faults(change, STRICT), [line]);
 });
 
+const VARIANTS = () => [{ id: 'per_cart', label: 'one call' }, { id: 'per_item', label: 'call per item' }];
+// The map lists two variants and row 2 of cart_svc differs between them; row 1 stays the same in both.
+const split = m => {
+  m.variants = VARIANTS();
+  const r = cart(m).rows[1];
+  delete r.planned;
+  r.plannedByVariant = { per_cart: 'the tax calculator once per cart', per_item: 'the tax calculator once per item' };
+};
+const byVariant = m => cart(m).rows[1].plannedByVariant;
+const and = (...changes) => m => changes.forEach(change => change(m));
+
+test('a Planned per variant passes both levels on a changed box and a proposed arrow, in place of a Planned text', () => {
+  const change = and(split, m => {
+    const r = edge(m, 'calc').changeDetail.rows[0];
+    delete r.planned;
+    r.plannedByVariant = { per_cart: 'CalculateTax(products) once per cart', per_item: 'CalculateTax(product) once per item' };
+  });
+  assert.deepEqual(faults(change), []);
+  assert.deepEqual(faults(change, STRICT), []);
+});
+
+const variantStrict = [
+  ['3 variants', m => { m.variants.push({ id: 'per_order', label: 'per order' }); byVariant(m).per_order = 'the tax calculator once per order'; }, '3 variants; at most 2'],
+  ['1 variant', m => { m.variants.pop(); delete byVariant(m).per_item; }, '1 variant; at least 2'],
+  ['a Planned per variant on a map that lists no variants', m => { delete m.variants; }, `${P}: row 2 has a Planned per variant, but the map lists no variants`],
+  ['a row with both a Planned text and a Planned per variant', m => { cart(m).rows[1].planned = 'the tax calculator'; }, `${P}: row 2 has both a Planned text and a Planned per variant; keep one`],
+  ['a Planned per variant that leaves a variant out', m => { delete byVariant(m).per_item; }, `${P}: row 2 has no Planned text for variant per_item`],
+  ['a Planned per variant for a variant the map does not list', m => { byVariant(m).per_order = 'once per order'; }, `${P}: row 2 Planned names variant per_order, which the map does not list`],
+  ['the same Planned text for every variant', m => { byVariant(m).per_item = byVariant(m).per_cart; }, `${P}: row 2 has the same Planned text for every variant; write it once as Planned`],
+];
+for (const [name, change, line] of variantStrict) test(`strict refuses ${name}; the read level accepts it`, () => {
+  assert.deepEqual(faults(and(split, change), STRICT), [line]);
+  assert.deepEqual(faults(and(split, change)), []);
+});
+
+const variantCaps = [
+  ['the words of a variant label', 3, (m, n) => { m.variants[0].label = words(n); }, n => `variant per_cart: label is ${n} words; at most 3`],
+  ['the words of a Planned text for one variant', 12, (m, n) => { byVariant(m).per_item = words(n); }, n => `${P}: row 2 Planned for per_item is ${n} words; at most 12`],
+];
+for (const [part, cap, set, line] of variantCaps) test(`strict accepts ${part} at the cap of ${cap} and refuses one more; the read level accepts it`, () => {
+  assert.deepEqual(faults(and(split, m => set(m, cap)), STRICT), []);
+  assert.deepEqual(faults(and(split, m => set(m, cap + 1)), STRICT), [line(cap + 1)]);
+  assert.deepEqual(faults(and(split, m => set(m, cap + 1))), []);
+});
+
+const PER_VARIANT = `${P}: row 2 Planned per variant must be an object of texts`;
+const VARIANT_LIST = 'variants must be a list of {id, label}';
+const variantBoth = [
+  ['a Planned per variant that is null', m => { cart(m).rows[1].plannedByVariant = null; }, PER_VARIANT],
+  ['a Planned per variant that is a list', m => { cart(m).rows[1].plannedByVariant = ['once per cart', 'once per item']; }, PER_VARIANT],
+  ['a Planned per variant that is text', m => { cart(m).rows[1].plannedByVariant = 'once per cart'; }, PER_VARIANT],
+  ['a blank Planned text for one variant', m => { byVariant(m).per_item = '  '; }, PER_VARIANT],
+  ['variants that are not a list', m => { m.variants = { per_cart: 'one call' }; }, VARIANT_LIST],
+  ['a variant without a label', m => { delete m.variants[1].label; }, VARIANT_LIST],
+  ['two variants with one id', m => { m.variants[1].id = 'per_cart'; }, 'invalid or duplicate variant id: per_cart'],
+];
+for (const [name, change, line] of variantBoth) test(`both levels refuse ${name}`, () => {
+  assert.deepEqual(faults(and(split, change)), [line]);
+  assert.deepEqual(faults(and(split, change), STRICT), [line]);
+});
+
+test('a variant named like a property every object has still needs its Planned text', () => {
+  const change = and(split, m => { m.variants[1].id = 'constructor'; delete byVariant(m).per_item; });
+  assert.deepEqual(faults(change, STRICT), [`${P}: row 2 has no Planned text for variant constructor`]);
+});
+
 test('both levels accept an empty list of open lines', () => {
   const change = m => { cart(m).open = []; };
   assert.deepEqual(faults(change, STRICT), []);
@@ -236,6 +302,12 @@ test('the caps fixture passes the strict level, sits at every cap, and has a fla
   assert.deepEqual(d.steps.today.map(s => s.mark).filter(Boolean), ['gone']);
   assert.deepEqual([...new Set(d.steps.planned.map(s => s.mark).filter(Boolean))].sort(), ['changed', 'new']);
   assert.deepEqual(d.open.map(count), [15, 15]);
+  assert.deepEqual(m.variants.map(v => count(v.label)), [3, 3]);
+  const perVariant = m.nodes.find(n => n.id === 'orders').changeDetail.rows[0];
+  assert.equal(perVariant.planned, undefined);
+  assert.deepEqual(Object.keys(perVariant.plannedByVariant), m.variants.map(v => v.id));
+  assert.deepEqual(Object.values(perVariant.plannedByVariant).map(count), [12, 12]);
+  assert.ok(m.variants.some(v => v.label.includes('<b>')), 'no <b> in a variant label');
   const texts = [d.why, ...d.rows.flatMap(r => [r.what, r.today, r.planned]), ...d.steps.today.map(s => s.text), ...d.steps.planned.map(s => s.text), ...d.open].join('\n');
   for (const part of ['<b>', '</script><script>', '<!--', '$&', String.fromCharCode(0x2028)]) assert.ok(texts.includes(part), `no ${JSON.stringify(part)} in the texts`);
   const proposed = m.edges.filter(e => e.status === 'proposed'), removed = m.nodes.filter(n => n.status === 'removed');

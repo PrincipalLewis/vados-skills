@@ -39,3 +39,15 @@ test('the detail quoted in model.md is the one cart_svc carries', () => {
   assert.ok(quoted, 'model.md quotes no changeDetail');
   assert.deepEqual(JSON.parse(`{${quoted[1]}}`).changeDetail, node('cart_svc').changeDetail);
 });
+
+test('the Planned per variant quoted in model.md passes the strict level on a row of cart_svc', () => {
+  const doc = fs.readFileSync(path.join(path.dirname(file), 'model.md'), 'utf8');
+  const list = doc.match(/```json\n("variants": [^\n]*)\n```/), row = doc.match(/```json\n(\{"what": [^\n]*"plannedByVariant"[^\n]*)\n```/);
+  assert.ok(list && row, 'model.md quotes no variants or no row with a Planned per variant');
+  const copy = structuredClone(m), quoted = JSON.parse(row[1]), rows = copy.nodes.find(n => n.id === 'cart_svc').changeDetail.rows, at = rows.findIndex(r => r.what === quoted.what);
+  assert.ok(at >= 0, `cart_svc has no row ${quoted.what}`);
+  assert.equal(quoted.today, rows[at].today);
+  copy.variants = JSON.parse(`{${list[1]}}`).variants;
+  rows[at] = quoted;
+  model.validate(copy, { strict: true });
+});

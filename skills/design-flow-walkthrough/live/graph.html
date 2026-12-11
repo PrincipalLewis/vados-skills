@@ -358,9 +358,18 @@ function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(c
  parts.push(form==='flow'?flowForm(d,x.status):form==='sentences'?sentencesForm(d):rowsForm(d,x.status));
  for(const o of d.open||[]){const p=el('div',undefined,'chg-open');p.append(el('strong',T.open),document.createTextNode(o));parts.push(p);}
  c.replaceChildren(...parts);c.setAttribute('aria-label',T.toPlanned+': '+name);c.hidden=false;placeChange();}
-function rowsForm(d,status){const T=CHG_TEXT,t=el('table',undefined,'chg-rows'),head=el('thead'),body=el('tbody'),hr=el('tr'),th=(text,scope,cls)=>{const c=el('th',text,cls);c.scope=scope;return c;};
- hr.append(el('td'),th(T.today,'col'),th(T.planned,'col','chg-p'));head.append(hr);t.append(head,body);
- for(const r of d.rows){const tr=el('tr'),a=el('td',r.today||T.notThere,r.today?'':'chg-none'),b=el('td',r.planned||T.gone,'chg-p'+(r.planned?'':' chg-none'));b.style.borderLeftColor=`var(--${status})`;tr.append(th(r.what,'row'),a,b);body.append(tr);}
+// The Planned columns of a detail: none unless a row differs per variant; then the variants the map lists, and any other a row names, by its id.
+function variantCols(d){const named=[...new Set(d.rows.flatMap(r=>r.plannedByVariant?Object.keys(r.plannedByVariant):[]))];if(!named.length)return[];
+ const listed=(model.variants||[]).map(v=>({id:v.id,label:v.label}));return[...listed,...named.filter(k=>!listed.some(v=>v.id===k)).map(k=>({id:k,label:k}))];}
+function rowsForm(d,status){const T=CHG_TEXT,vs=variantCols(d),t=el('table',undefined,'chg-rows'),head=el('thead'),body=el('tbody'),hr=el('tr'),th=(text,scope,cls)=>{const c=el('th',text,cls);c.scope=scope;return c;};
+ const corner=el('td'),today=th(T.today,'col'),planned=th(T.planned,vs.length?'colgroup':'col','chg-p');hr.append(corner,today,planned);head.append(hr);
+ if(vs.length){corner.rowSpan=today.rowSpan=2;planned.colSpan=vs.length;const vr=el('tr');for(const v of vs)vr.append(th(v.label,'col','chg-p'));head.append(vr);}
+ t.append(head,body);
+ const cell=text=>{const b=el('td',text||T.gone,'chg-p'+(text?'':' chg-none'));b.style.borderLeftColor=`var(--${status})`;return b;};
+ for(const r of d.rows){const tr=el('tr'),a=el('td',r.today||T.notThere,r.today?'':'chg-none');tr.append(th(r.what,'row'),a);
+  if(r.plannedByVariant&&vs.length)for(const v of vs)tr.append(cell(Object.hasOwn(r.plannedByVariant,v.id)?r.plannedByVariant[v.id]:undefined));
+  else{const b=cell(r.planned);if(vs.length)b.colSpan=vs.length;tr.append(b);}
+  body.append(tr);}
  return t;}
 function flowForm(d,status){const T=CHG_TEXT,box=el('div',undefined,'chg-flow');
  for(const [k,none] of [['today',T.notThere],['planned',T.gone]]){const col=el('div'),steps=d.steps?.[k]||[];col.append(el('div',T[k],'chg-th'));if(!steps.length)col.append(el('div',none,'chg-none'));
@@ -369,9 +378,13 @@ function flowForm(d,status){const T=CHG_TEXT,box=el('div',undefined,'chg-flow');
    if(tag)b.append(el('span',tag,'tag'));b.append(document.createTextNode(s.text));col.append(b);});
   box.append(col);}
  return box;}
-function sentencesForm(d){const T=CHG_TEXT,box=el('div',undefined,'chg-sent');
- for(const [k,none] of [['today',T.todayNone],['planned',T.plannedNone]]){const said=d.rows.filter(r=>r[k]).map(r=>r.what+': '+r[k]),s=said.length?T[k]+': '+said.join('; ').replace(/\.?\s*$/,'.'):none,i=s.indexOf(':')+1,p=el('p');
-  p.append(el('b',s.slice(0,i)),document.createTextNode(s.slice(i)));box.append(p);}
+function sentencesForm(d){const T=CHG_TEXT,box=el('div',undefined,'chg-sent'),vs=variantCols(d);
+ const say=(head,texts,none)=>{const said=d.rows.flatMap((r,i)=>texts[i]?[r.what+': '+texts[i]]:[]),s=said.length?head+': '+said.join('; ').replace(/\.?\s*$/,'.'):none,i=said.length?head.length+1:s.indexOf(':')+1,p=el('p');
+  p.append(el('b',s.slice(0,i)),document.createTextNode(s.slice(i)));box.append(p);};
+ say(T.today,d.rows.map(r=>r.today),T.todayNone);
+ if(!vs.length)say(T.planned,d.rows.map(r=>r.planned),T.plannedNone);
+ // One sentence a variant, the rows the variants share included, so each reads on its own.
+ for(const v of vs){const head=T.planned+', '+v.label;say(head,d.rows.map(r=>r.plannedByVariant?(Object.hasOwn(r.plannedByVariant,v.id)?r.plannedByVariant[v.id]:undefined):r.planned),head+': '+T.gone.toLowerCase()+'.');}
  return box;}
 function anchorOf(c){const q=id=>`[data-id="${CSS.escape(id)}"]`,box=id=>($('nodes').querySelector(q(id))||$('frames').querySelector(q(id)+' .frame-head'))?.getBoundingClientRect()||null;
  if(c.type==='node')return box(rep(c.id));
@@ -380,7 +393,8 @@ function anchorOf(c){const q=id=>`[data-id="${CSS.escape(id)}"]`,box=id=>($('nod
  if(g){const r=$('canvas').getBoundingClientRect(),at=c.x!==undefined&&c.d===g.d,x=r.left+(at?c.x:g.mx)*zoom,y=r.top+(at?c.y:g.my)*zoom;return{left:x,right:x,top:y,bottom:y};}
  // An arrow inside one closed group is not drawn; the group's box stands for both its ends.
  return rep(e.from)===rep(e.to)?box(rep(e.from)):null;}
-function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.min(430,innerWidth-24);if(!a){closeChange();return;}
+function chgWidth(){const d=detailOf(chg.type,chg.id);return d&&variantCols(d).length?560:430;}
+function placeChange(){if(!chg)return;const a=anchorOf(chg),c=$('chg'),w=Math.min(chgWidth(),innerWidth-24);if(!a){closeChange();return;}
  c.style.width=w+'px';const h=c.offsetHeight,inX=v=>Math.max(12,Math.min(v,innerWidth-12-w)),inY=v=>Math.max(12,Math.min(v,innerHeight-12-h)),r=a.right+12,l=a.left-12-w,under=a.bottom+12,over=a.top-12-h;
  // Beside it when a side has room, else under or over it; if nothing fits, the side with the smaller move, on a tie the left, which leaves the flag free.
  let x=inX(a.left),y=inY(a.top);

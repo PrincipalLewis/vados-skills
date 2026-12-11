@@ -3,12 +3,15 @@
   "subtitle": "Made-up test model: a changed box whose change detail sits at every cap, inside a changed group.",
   "revision": 1,
   "acknowledgedFeedback": [],
+  "variants": [{"id": "one_call", "label": "one <b>tax</b> call"}, {"id": "each_item", "label": "a call each"}],
   "nodes": [
     {"id": "app", "label": "Mobile app", "level": "actor", "status": "existing", "description": "Opens the cart.", "x": 30, "y": 230},
     {"id": "orders", "label": "Orders", "level": "domain", "status": "changed", "description": "Owns carts and what they need.", "x": 280, "y": 230,
      "changeDetail": {
        "why": "The domain stops keeping its own copy of product prices.",
-       "rows": [{"what": "prices", "today": "read from its own copy", "planned": "read from the product rows"}]
+       "rows": [{"what": "prices", "today": "read from its own copy", "plannedByVariant": {
+         "one_call": "read from the product rows, with one tax call for the cart",
+         "each_item": "read from the product rows, with one tax call for each item"}}]
      }},
     {"id": "cart_svc", "label": "CartService", "level": "service", "status": "changed", "parent": "orders", "description": "Loads the cart for the signed-in user.", "x": 280, "y": 230,
      "changeDetail": {
