@@ -25,7 +25,7 @@ Runs read with `gh run list --workflow test.yml` and `gh run view <id> --log`; n
 - **PR #57's head `b045b63`:** run 48840370714, 2026-12-11 17:48Z, success. Checkout `refs/pull/57/merge` = `70424c1` (`b045b63` merged into `c815516`); Node v22.23.5; `# tests 257`, `# pass 257`, `# fail 0`, `# skipped 0`, `# todo 0`. Every named test of the 8 recheck files (134) has an `ok` line; so do the generated ones (Q1-Q4, W3's 5 reasons).
 - **`feature/map-recheck` (`6c3b755`):** no run of its own: the workflow runs on pull requests and on pushes to `main` only (`test.yml` L2-5), and `gh run list --branch feature/map-recheck` is empty. `6c3b755`'s tree `3badf2d` equals `70424c1`'s, so run 48840370714 tested the feature head. `92658f0` (the qa start) has the same tree.
 - **`c1f8a29` (qa head):** no run yet: the qa branch has no PR. It changes `README.md` (W33), `SKILL.md` item 3, `references/recheck-task.md`, two spec files and the W33 constant in `recheck-agents.test.mjs`: inputs of TC-010, TC-013, TC-014 and TC-015. No test pins a replaced string (grep over `tests/`); the phase 7 PR's run reads them.
-- **Found, not fixed:** `c1f8a29` puts W33 over its cap. The spec proof's T11 row caps it at 1 line, 35 words, and still reads 35 words, 268 characters, pass yes; at `c1f8a29` the README line is 39 words, 297 characters (`wc -w`, `wc -m`). No test asserts the length.
+- **Found and fixed:** `c1f8a29` put W33 over its cap (39 words, 297 characters; T11 caps it at 35 words). The next commit trims four words and keeps `mkdir -p`: 35 words, 280 characters; T11 updated.
 - Each task PR's last run passed: #51 48817788963, #52 48822260619, #53 48820633351, #54 48829493901, #55 48833701008, #56 48835343238.
 
 All 23 on run 48840370714, files in `tests/design-flow-walkthrough/`:
@@ -86,6 +86,6 @@ Copied from the session's record; scratch paths written `<scratch>`, agent type 
 
 **Whole-change code review** (the session's; code-review skill, high, `origin/main...feature` `6c3b755`; 8 findings):
 - Fixed in `c1f8a29`: (2) the walk adds "Expand all" before "Fit" (`recheck-task.md`, ux spec rule 4); (4) `SKILL.md` item 3 "then run "4. Handle feedback""; (5) W33 gains `mkdir -p ~/.claude/agents &&` (README, test constant, spec proof).
-- To fix after the qa commit: (8) `specs/index.md` "from 006" to "from 011".
-- Decided by a run: (6) the copy under `mktemp -d` (the system temp folder here) may prompt the background copy reader: TC-105 records it.
+- Fixed after the qa commit: (8) `specs/index.md` "from 006" to "from 011".
+- Not shown by a run: (6) the copy under `mktemp -d` (the system temp folder here): in TC-105 the background copy reader read it in one Read, with no prompt.
 - Kept: (1) the reader acting on the user's tab: an accepted risk, TC-101 step 6 decides; (3) the refusal before the closed check: the reader's tools cannot send a `null` body, and a refused type is refused on a closed review too; (7) the ask keys on the copy reader by design (ADR-008: it is the path every setup has).
