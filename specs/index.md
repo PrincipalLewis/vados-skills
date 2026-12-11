@@ -11,6 +11,7 @@ What is kept of the changes to the skills in this repo: one page per feature, it
 | [30-architecture](30-architecture/index.md) | The map recheck run: components, data models, API contracts |
 | [40-decisions](40-decisions/index.md) | Architecture decision records |
 | [50-dev-plan](50-dev-plan/index.md) | The map recheck run: the task plan for phase 6 |
+| [70-qa](70-qa/index.md) | The map recheck run: the test strategy |
 | [90-measurement](90-measurement/index.md) | The measurement plan and results of the change detail, Day 7 (2026-12-18) and Day 30 (2027-01-10) |
 
 A new run in this repo numbers its ADRs from 006. Until 2027-01-10, `90-measurement/results.md` belongs to the change detail.
