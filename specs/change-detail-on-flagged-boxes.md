@@ -6,7 +6,7 @@ created: 2026-12-11
 
 # Change detail on flagged boxes
 
-Built and released on 2026-12-11 in the design-flow-walkthrough skill (#31, merge commit `42c3414`). Measured until 2027-01-10 (`90-measurement/results.md`).
+Built and released on 2026-12-11 in the design-flow-walkthrough skill (#31, merge commit `42c3414`). Measured until 2027-01-10 (`90-measurement/results.md`); #37 added two steps for that to `SKILL.md`: a re-read of 5 Today cells by a subagent, and the measured time of the detail pass.
 
 ## What it is
 
@@ -86,7 +86,6 @@ Before the release, this live walk was done on one real map; its findings went i
 ## Not built
 
 - A Planned column per variant, for designs with several variants (fix 5 from the owner's walk).
-- The counting script for the measurement, and two steps in the skill: the author's time for the detail pass, and a re-read of 5 Today cells.
 - The written design doc does not list the change detail.
 
 ## Rollback
