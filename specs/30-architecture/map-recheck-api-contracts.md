@@ -61,10 +61,10 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 `node <skill>/live/recheck-task.mjs <folder> <reader-address>` (page) or `node <skill>/live/recheck-task.mjs <folder> --copy <copy-path>` (copy)
 - Reads `<folder>/model.json` (validated as the server reads it) and `references/recheck-task.md`; stdout: the filled ReaderTask, nothing else; exit 0.
-- `{title}`: line breaks turned into spaces, cut at 80 characters, in double quotes. Other values are filled once, so a title holding `{cap}` is printed as typed.
+- `{title}`: line breaks turned into spaces, format characters (`\p{Cf}`: zero-width, bidi, tags) removed, then cut at 80 characters, in double quotes. Other values are filled once, so a title holding `{cap}` is printed as typed.
 - Page: `<reader-address>` must match `http://127.0.0.1:{port}/?token=recheck-{32 base64url}`; the state address is built from it.
-- Copy: `<copy-path>` must exist and resolve outside `<folder>` (after `..` and symlinks are resolved).
-- Exit 2: usage line; W29 for an address that is not the reader's (for example the `REVIEW_URL` one, or a `localhost` one); W30 for a copy inside the map folder. Exit 1: the model's faults; `No copy at {path}; run snapshot.mjs first.`; `references/recheck-task.md layout changed; update recheck-task.mjs` for a missing block or an unknown placeholder.
+- Copy: `<copy-path>` must exist and resolve outside `<folder>` (after `..`, symlinks and letter case are resolved, both sides by the OS's `realpath`); neither the given path nor the resolved one may hold a control character (U+0000-U+001F, U+007F-U+009F).
+- Exit 2: usage line; W29 for an address that is not the reader's (for example the `REVIEW_URL` one, or a `localhost` one); W30 for a copy inside the map folder; `The copy path holds a control character; pick a plain path.` Exit 1: the model's faults; `No copy at {path}; run snapshot.mjs first.`; `references/recheck-task.md layout changed; update recheck-task.mjs` for a missing block or an unknown placeholder.
 - Exports: `cap(e)`, `counts(model)` (Counts), for tests.
 
 ## CLI: unchanged scripts, with reader entries

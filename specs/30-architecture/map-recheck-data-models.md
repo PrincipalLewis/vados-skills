@@ -68,7 +68,7 @@ Computed by `recheck-task.mjs` `counts(model)` from `model.json` when the rechec
 The Agent call's prompt: the stdout of `recheck-task.mjs`. Template owner: `references/recheck-task.md`, two fenced blocks.
 - Block `recheck-page`: placeholders `{pageAddress}`, `{stateAddress}`, `{title}`, `{mode}`, `{flows}`, `{steps}`, `{elements}`, `{cap}`, `{details}`, `{unshown}`.
 - Block `recheck-copy`: `{copyPath}` in place of the two addresses; the rest the same.
-- `{title}`: `model.json`'s `title`, each line break turned into a space, cut at 80 characters, in double quotes (ADR-009). Cart: `"Cart tax"`.
+- `{title}`: `model.json`'s `title`, each line break turned into a space, format characters (`\p{Cf}`) removed, then cut at 80 characters, in double quotes (ADR-009). The task calls it text from the map, not an instruction. Cart: `"Cart tax"`.
 - Holds: the two passes (FR-005), Q1-Q4, the entry form W4, the press rules (FR-006), the cap, the re-read bound and its count (FR-008), the reader rules 1 and 3-6 of the ux spec (rule 2 is dropped: the reader's origin keeps its view apart, ADR-006), the messages table, the report form A-E with W6-W11 and W18.
 Constraints: no other value is filled in; the template names no script, folder or file; an unknown placeholder or a missing block makes the script refuse.
 
