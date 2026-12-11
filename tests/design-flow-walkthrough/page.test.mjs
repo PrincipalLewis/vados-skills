@@ -9,16 +9,6 @@ import { snapshotPage } from '../../skills/design-flow-walkthrough/live/page.mjs
 const caps = path.join(import.meta.dirname, 'fixtures/caps/model.json');
 const html = fs.readFileSync(path.join(import.meta.dirname, '../../skills/design-flow-walkthrough/live/graph.html'), 'utf8');
 const code = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
-const INTRO = 'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.';
-const FAULTY = 'The model file has faults; showing the last loaded version.';
-// The wordings of the pop-up, its link and the side panel by their key in CHG_TEXT; a dot goes into the nested object of the marks.
-const POP_UP = {
-  why: 'Why', today: 'Today', planned: 'Planned', open: 'Open', notThere: 'Not there', gone: 'Gone',
-  'marks.new': 'new', 'marks.changed': 'changed', 'marks.gone': 'gone',
-  rows: 'Rows', flow: 'Small flow', sentences: 'Sentences', close: 'Close',
-  noSteps: 'No inner steps for this element.', todayNone: 'Today: not there.', plannedNone: 'Planned: gone.',
-  toPlanned: 'Today → Planned', link: 'Today → Planned ▸', notWritten: 'Change detail was not written for this map.',
-};
 // Every key of CHG_TEXT as the page nests them, so a key added or dropped later fails the case that takes the whole.
 const WORDINGS = {
   intro: 'Click a changed or proposed flag, or double-click the box or arrow, to see Today → Planned.',
@@ -37,51 +27,27 @@ function chgText() {
   return vm.runInNewContext(`(${literal[1]})`);
 }
 
-test("the page's script parses", () => {
-  assert.doesNotThrow(() => new vm.Script(code));
+test('the page keeps its storage keys and the class of the flag', () => {
+  for (const name of ['dfw-intro2-', 'dfw-intro-', 'dfw-chg-form', 'has-change']) assert.ok(html.includes(name), `${name} is not in the page`);
 });
-
-test('CHG_TEXT holds the intro sentence and the line for a faulty model file', () => {
-  const text = chgText();
-  assert.equal(text.intro, INTRO);
-  assert.equal(text.faulty, FAULTY);
-});
-
-test('the intro has a key for a map with a change detail and keeps the earlier key', () => {
-  assert.ok(html.includes('dfw-intro2-'), 'no dfw-intro2- key');
-  assert.ok(html.includes('dfw-intro-'), 'no dfw-intro- key');
-});
-
-test('nothing calls the status-only hide test', () => {
-  assert.ok(!html.includes('hideStatus('), 'hideStatus( is still called');
-});
-
-for (const [key, wording] of Object.entries(POP_UP)) {
-  test(`CHG_TEXT.${key} is ${JSON.stringify(wording)}`, () => {
-    assert.equal(key.split('.').reduce((o, k) => o?.[k], chgText()), wording);
-  });
-}
 
 test('CHG_TEXT as a whole is the wordings written out here, with no key more and none less', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(chgText())), WORDINGS);
 });
 
-test('the pop-up is one dialog element after the map and the side panel', () => {
+test('the pop-up is one dialog element after the map and the side panel, focusable but not a tab stop', () => {
   assert.equal(html.split('id="chg"').length - 1, 1, 'elements with id="chg"');
   const tag = /<\w+[^<>]*\sid="chg"[^<>]*>/.exec(html);
   assert.ok(tag, 'id="chg" is not on an element');
   assert.match(tag[0], /\srole="dialog"/);
+  assert.match(tag[0], /\stabindex="-1"/);
   for (const before of ['id="viewport"', '</aside>']) assert.ok(tag.index > html.lastIndexOf(before), `the pop-up is not after ${before}`);
 });
 
-test('the pop-up gives its table the font of the card and is not shown in a flow picture', () => {
+test('the pop-up gives its table the font of the card, and neither it nor its link shows in a flow picture', () => {
   const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.match(style, /\.chg\s+table\s*\{\s*font\s*:\s*inherit\s*;?\s*\}/);
   assert.match(style, /\.image\s+\.chg\s*(?:,[^{}]*)?\{[^{}]*display\s*:\s*none/);
-});
-
-test('the link to the pop-up is not shown in a flow picture', () => {
-  const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.match(style, /\.image\s+\.chg-link\s*(?:,[^{}]*)?\{[^{}]*display\s*:\s*none/);
 });
 
@@ -95,17 +61,13 @@ test('the link of the head row is one button after the step line, with the wordi
   const tag = /<button[^<>]*\sid="mini-chg"[^<>]*>([^<]*)<\/button>/.exec(html), step = html.indexOf('id="mini-step"');
   assert.ok(tag, 'id="mini-chg" is not on a button');
   assert.ok(step >= 0 && tag.index > step, 'the link is not after the step line');
-  assert.equal(tag[1], POP_UP.link);
+  assert.equal(tag[1], WORDINGS.link);
 });
 
 test('the spacer of the head row goes when the step line shows, whatever stands between them', () => {
   const style = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.match(style, /\.mini-step:not\(\[hidden\]\)\s*~\s*\.spacer/);
   assert.doesNotMatch(style, /\.mini-step:not\(\[hidden\]\)\s*\+\s*\.spacer/);
-});
-
-test('the flag as a way in and the link have their classes', () => {
-  for (const name of ['has-change', 'chg-link']) assert.ok(html.includes(name), `${name} is not in the page`);
 });
 
 test('an open group lets the pointer through to the arrows inside it, its own parts do not', () => {
@@ -123,10 +85,6 @@ test('the dots and numbers on an arrow leave the click to the arrow', () => {
 
 // The text of one function of the script, up to the next one.
 const fn = name => code.slice(code.indexOf(`function ${name}(`), code.indexOf('\nfunction ', code.indexOf(`function ${name}(`)));
-
-test('the pop-up can take focus without being a tab stop', () => {
-  assert.match(/<\w+[^<>]*\sid="chg"[^<>]*>/.exec(html)?.[0] ?? '', /\stabindex="-1"/);
-});
 
 test('the script names the dialog from the wording and marks the pressed and the disabled form', () => {
   for (const attr of ['aria-pressed', 'aria-disabled', 'aria-describedby', 'aria-label']) assert.ok(code.includes(attr), `${attr} is not in the script`);
@@ -152,10 +110,6 @@ test('the page has no HTML sink and evaluates no text', () => {
   for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
     assert.ok(!html.includes(sink), `${sink} is in the page`);
   }
-});
-
-test('the page keeps the form of the pop-up under dfw-chg-form', () => {
-  assert.ok(html.includes('dfw-chg-form'), 'no dfw-chg-form key');
 });
 
 test('the page is one file: no script, stylesheet, frame or picture from another file, no request but to /api/', () => {

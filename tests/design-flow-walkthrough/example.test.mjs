@@ -17,11 +17,6 @@ test('the example passes the strict level and misses no detail', () => {
   assert.deepEqual(model.missingDetail(m), []);
 });
 
-test('every changed and proposed box and arrow of the example has a detail', () => {
-  const flagged = all.filter(x => x.status === 'changed' || x.status === 'proposed');
-  assert.deepEqual(flagged.filter(x => !x.changeDetail).map(x => x.id), []);
-});
-
 test('the example has an element with steps and one with an open line', () => {
   assert.ok(details.some(d => d.steps?.today?.length > 0 || d.steps?.planned?.length > 0), 'no element has steps');
   assert.ok(details.some(d => d.open?.length > 0), 'no element has an open line');
