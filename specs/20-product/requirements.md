@@ -48,8 +48,9 @@ Checked by the model check (counts, and words separated by spaces):
 Writing rules (told to the author in `references/model.md`, not checked):
 7. The why is one sentence: the reason, and, where the change replaces an existing way, which one.
 8. A row holds what is known. What the design does not say is an open line, one thing per line, never a guessed cell.
-9. A row about a measure (time, size, count) gives today's value in its Today text, also on a `proposed` element ("no call", "0 ms"), and marks a figure the design estimates and nobody measured with "(estimate)".
+9. On a `proposed` element a row leaves its Today text out where nothing exists today (the page shows "Not there"), never "none", "no call" or "0"; it gives one only for what exists now, such as the cost the new part replaces. A figure the design estimates and nobody measured is marked "(estimate)". Changed after the owner's walk on a real map (2026-12-11): about 18 Today cells there said only "none", "no call" or "0".
 10. Every text is plain text; the page shows it as written and never as markup.
+11. Each cell reads on its own to a reader who sees only the pop-up: a code name comes with what it does or takes, and a Planned cell leans only on the Today cell of its own row. Added after the owner's walk on a real map (2026-12-11), where two cells needed a question to be understood.
 
 ### FR-002: The check when a map is written or revised
 **Story:** US-007
@@ -67,7 +68,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Story:** US-004, US-005
 **Requirement:** The page shows an element's change detail in one small pop-up beside the element.
 **Acceptance Criteria:**
-1. The pop-up shows, top to bottom: the element's name (a box's label, or "from → to" for an arrow), its status and a close button; the why under the label "Why"; the form switch; the detail in the chosen form; the open lines, if any, each after the label "Open".
+1. The pop-up shows, top to bottom: the element's name (a box's label; for an arrow "from → to" and its label when it has one, so two arrows between the same boxes differ), its status and a close button; the why under the label "Why"; the form switch; the detail in the chosen form; the open lines, if any, each after the label "Open".
 2. It is at most 430 px wide, never wider than the window less 24 px, and at most 80% of the window's height; taller content scrolls inside it, and that scrolling never scrolls the map.
 3. Measured in the mock at 430 px wide: a detail at every cap (25-word why, 4 rows of 12-word cells) is 476 px high in the rows form, and about 615 px with two 15-word open lines. Both fit an 800 px window under the 80% limit. If phase 6 measures more, the caps stay and the pop-up scrolls.
 4. For a box it sits beside the box, top edges level: to the right when there is room, else to the left, else under the box, else over it; when none has room, the place that needs the smaller move; then moved to stay inside the window. So it can cover part of its own box only in a window narrower than about 1,078 px (two pop-ups, the box and the gaps) that is also too short for under or over. The owner accepted this as a limit at the phase 7 gate (2026-12-11). For an arrow it sits beside the point clicked, or beside the arrow's middle when opened from the link.
@@ -166,7 +167,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 **Acceptance Criteria:**
 1. The research step says: for each element to be marked `changed` or `proposed`, establish today's behaviour in the code, the planned behaviour and the reason.
 2. What to do when that fails: when part is unknown, the element keeps its status, the known part is the rows and the unknown part is an open line. When nothing about the change can be established, the element is marked `uncertain` and its description says what is not known (the owner's decision 4). An `uncertain` element that exists today cites `source`, so the Today view keeps it (FR-015).
-3. `model.md` documents each part of the detail, its cap and one example, and FR-001.7 to FR-001.10.
+3. `model.md` documents each part of the detail, its cap and one example, and FR-001.7 to FR-001.11.
 4. A Today text of a `changed` element is read in the code, so the element cites `source`. This is a writing rule, as it is for `existing` elements; the made-up example model needs no source.
 5. In `explain` mode Today is the code before the PRs and Planned is the code with them. `source` points at the code with the PRs, so a Today text is read in the same file before the PRs.
 6. A step that changes only for some inputs is marked changed and names the input in its text.
@@ -174,6 +175,7 @@ Writing rules (told to the author in `references/model.md`, not checked):
 8. Nothing private enters the skill; the example stays the made-up one (`README.md`, "Rules for every skill here").
 9. A detail holds no secret value, credential or personal data; it names a setting, not its value. The copy of a map is shared with others.
 10. When the server prints that flagged elements have no detail, the author writes them before showing the map.
+11. The revision note says what the revision changed, without its number: the page writes "Revision N." before it (the walk on a real map showed "Revision 6. Revision 6: …").
 
 ### FR-014: What goes where
 **Story:** US-003, US-008

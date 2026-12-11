@@ -8,7 +8,7 @@
 |---|---|
 | `title`, `subtitle` | `title` is 2–5 words. Put scope and "illustrative" disclaimers in `subtitle`. |
 | `revision`, `acknowledgedFeedback` | Start at `1` and `[]`. `publish.mjs` sets both afterwards; never edit them by hand. |
-| `revisionNote` | One line: what this revision changed. Shown in the page's status bar. |
+| `revisionNote` | One line: what this revision changed, without its number (the page writes "Revision N." before it). Shown in the page's status bar. |
 | `mode` | `design` (default) or `explain`. Sets the page's intro text and header. |
 | `terms` | `[{term, meaning}]`: every domain word a newcomer would ask about, one plain sentence each. Shown as "Terms used here". |
 | `nodes`, `edges`, `flows` | Required. |
@@ -81,7 +81,9 @@ Writing it:
 
 - `why`: one sentence giving the reason and, where the change replaces an existing way, which one.
 - A row holds what is known. What the design does not say goes in an open line, one thing per line, never in a row as a guess.
-- A row about a measure (time, size, count) gives today's value in `today`, on a `proposed` element too ("no call", "0 ms"). Mark a figure the design estimates and nobody measured with "(estimate)".
+- Each cell reads on its own, to a reader who sees only this pop-up. Say what a code name does or takes ("`getRates` takes one country", not "`getRates` needs a country"). A Planned cell may lean on the Today cell of its row ("the same, plus …"), never on what the pop-up does not show ("as today" when Today is empty).
+- On a `proposed` element, leave `today` out where nothing exists today: the page shows "Not there". Never write "none", "no call" or "0"; give a `today` only for what exists now, such as the cost the new part replaces.
+- Mark a figure the design estimates and nobody measured with "(estimate)".
 - Read every `today` text of a `changed` element in the code, and cite `source` on the element. In `explain` mode Today is the code before the PRs and Planned is the code with them; `source` points at the code with the PRs, so read a `today` text in the same file before the PRs.
 - An inner step that changes only for some inputs is marked `changed` and names the input in its text.
 - Every text is plain text: the page shows it as written, never as markup.

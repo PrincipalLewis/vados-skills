@@ -228,6 +228,14 @@ test('only a changed, proposed or removed element gives its detail, and none doe
   assert.equal(detailOf('node', 'changed'), undefined, 'a flow picture gives a detail');
 });
 
+test('the pop-up names a box by its label and an arrow by its two ends and its label', () => {
+  const nodes = { api: { label: 'Cart API' }, svc: { label: 'CartService' } };
+  const name = alone('changeName', { nodeById: id => nodes[id] });
+  assert.equal(name('node', { label: 'CartService' }), 'CartService');
+  assert.equal(name('edge', { from: 'api', to: 'svc', label: 'getCart(user)' }), 'Cart API → CartService: getCart(user)');
+  assert.equal(name('edge', { from: 'api', to: 'svc' }), 'Cart API → CartService', 'an arrow without a label');
+});
+
 // A stand-in for an element: it keeps its text and what was appended to it.
 const el = (tag, text, cls) => ({ tag, text: text ?? '', cls, kids: [], append(...kids) { this.kids.push(...kids); } });
 const said = node => node.text + (node.kids ?? []).map(said).join('');
