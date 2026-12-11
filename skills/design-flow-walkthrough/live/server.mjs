@@ -12,8 +12,12 @@ if (!dir) { console.error('Usage: node server.mjs <review-folder> [port]'); proc
 const port = process.argv[3] === undefined ? 0 : Number(process.argv[3]);
 if (!Number.isInteger(port) || port < 0 || port > 65535) { console.error('Invalid port'); process.exit(2); }
 const modelPath = path.join(dir, 'model.json'), feedbackPath = path.join(dir, 'feedback.ndjson'), watchPath = path.join(dir, '.watching');
+const idsPath = path.join(dir, 'recheck-ids.txt'), endPath = path.join(dir, '.recheck-ended');
 const htmlPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'graph.html');
-const token = crypto.randomBytes(24).toString('base64url');
+const token = crypto.randomBytes(24).toString('base64url'), readerToken = `recheck-${crypto.randomBytes(24).toString('base64url')}`;
+const READER_TYPES = ['explain', 'note'], READER_LIMIT = 60;
+const NOT_SENT = "Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.";
+const FULL = "Not sent: the recheck reader's address takes at most 60 entries.";
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
 
 function send(res, code, data, type = 'application/json; charset=utf-8') {
@@ -58,15 +62,24 @@ function check(d, model) {
   return d.optionId !== undefined || hasText ? null : 'Pick an alternative or describe what should change';
 }
 
+// The session ends the recheck by writing the mark; it is taken once and removed, so the folder keeps only its own files.
+let stamped = 0, ended = false;
+function readerEnded() {
+  if (!ended && fs.existsSync(endPath)) { ended = true; try { fs.rmSync(endPath, {force: true}); } catch {} }
+  return ended;
+}
+
 let missing;
 try { missing = missingDetail(snapshot().model).length; } catch (e) { console.error(`Cannot read model: ${e.message}`); process.exit(1); }
 fs.closeSync(fs.openSync(feedbackPath, 'a', 0o600)); // so a watcher has a file to follow
 
-const server = http.createServer(async (req, res) => { try {
+// One handler for both listeners; which one is known from the server the socket belongs to, never from a header.
+const handler = reader => async (req, res) => { try {
   const url = new URL(req.url, 'http://127.0.0.1');
-  const host = req.headers.host || '';
+  const host = req.headers.host || '', own = reader ? readerToken : token;
   if (!/^127\.0\.0\.1:\d+$/.test(host)) { send(res, 403, {error: 'Invalid host'}); return; }
-  if (url.searchParams.get('token') !== token && req.headers['x-review-token'] !== token) { send(res, 403, {error: 'Invalid session'}); return; }
+  if (url.searchParams.get('token') !== own && req.headers['x-review-token'] !== own) { send(res, 403, {error: 'Invalid session'}); return; }
+  if (reader && readerEnded()) { send(res, 403, {error: 'Invalid session'}); return; }
   if (req.method === 'GET' && url.pathname === '/') { send(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8'); return; }
   if (req.method === 'GET' && url.pathname === '/api/state') {
     try { const s = snapshot(); send(res, 200, {...s, pending: pending(s.model), watching: watching()}); printed = undefined; }
@@ -77,7 +90,12 @@ const server = http.createServer(async (req, res) => { try {
     const origin = req.headers.origin; if (origin && origin !== `http://${host}`) { send(res, 403, {error: 'Invalid origin'}); return; }
     let chunks = [], length = 0;
     for await (const chunk of req) { length += chunk.length; if (length > 16384) { send(res, 413, {error: 'Feedback too long'}); return; } chunks.push(chunk); }
+    // Asked again: the recheck may have ended while the body was read.
+    if (reader && readerEnded()) { send(res, 403, {error: 'Invalid session'}); return; }
     let d; try { d = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { send(res, 400, {error: 'Invalid JSON'}); return; }
+    // The printed type comes from a fixed list, so no text the reader sent reaches the output.
+    if (reader && !READER_TYPES.includes(d?.type)) { console.log(`REFUSED ${['challenge', 'choose'].includes(d?.type) ? d.type : 'unknown type'} from the reader's address`); send(res, 403, {error: NOT_SENT}); return; }
+    if (reader && stamped >= READER_LIMIT) { send(res, 429, {error: FULL}); return; }
     const snap = snapshot();
     if (snap.model.closed) { send(res, 409, {error: 'This review is closed.'}); return; }
     // Feedback on an older revision is kept while its flow, step and target still exist.
@@ -86,15 +104,24 @@ const server = http.createServer(async (req, res) => { try {
     if (problem) { send(res, gone ? 409 : 400, {error: gone ? `The diagram changed: ${problem}` : problem}); return; }
     const item = {id: crypto.randomUUID(), createdAt: new Date().toISOString(), type: d.type, targetType: d.targetType, targetId: d.targetId,
       ...(d.optionId !== undefined ? {optionId: d.optionId} : {}), flowId: d.flowId, stepId: d.stepId, version: d.version, revision: snap.model.revision,
-      ...(d.text?.trim() ? {text: d.text.trim()} : {})};
+      ...(reader ? {sender: 'recheck'} : {}), ...(d.text?.trim() ? {text: d.text.trim()} : {})};
     fs.appendFileSync(feedbackPath, JSON.stringify(item) + '\n', {mode: 0o600});
+    if (reader) {
+      stamped++;
+      // Stored by now: a failed append must not become a 500 and a resend; recheck-ids.mjs rebuilds the file from the log.
+      try { fs.appendFileSync(idsPath, `${item.id}\n`, {mode: 0o600}); } catch (e) { console.error(`Cannot append to ${idsPath}: ${e.message}`); }
+    }
     console.log(`FEEDBACK ${item.id} ${item.type} ${item.targetType}=${item.targetId}${item.optionId ? ' option=' + item.optionId : ''}`);
     send(res, 201, {id: item.id}); return;
   }
   send(res, 404, {error: 'Not found'});
-} catch (e) { console.error('request failed:', e.message); send(res, 500, {error: 'Local review server error'}); } });
+} catch (e) { console.error('request failed:', e.message); send(res, 500, {error: 'Local review server error'}); } };
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`REVIEW_URL http://127.0.0.1:${server.address().port}/?token=${token}\nMODEL ${modelPath}\nFEEDBACK ${feedbackPath}`);
+const server = http.createServer(handler(false)), readerServer = http.createServer(handler(true));
+const endWatch = setInterval(() => { if (readerEnded()) clearInterval(endWatch); }, 200);
+endWatch.unref();
+// The user's port first: port 0 could otherwise be given the very port the user asked for.
+server.listen(port, '127.0.0.1', () => readerServer.listen(0, '127.0.0.1', () => {
+  console.log(`REVIEW_URL http://127.0.0.1:${server.address().port}/?token=${token}\nREADER_URL http://127.0.0.1:${readerServer.address().port}/?token=${readerToken}\nMODEL ${modelPath}\nFEEDBACK ${feedbackPath}`);
   if (missing) console.log(missingLine(missing));
-});
+}));
