@@ -12,7 +12,7 @@ Generated from the phase 0 brief ([`map-recheck-brief.md`](map-recheck-brief.md)
 
 **Confidence: Low** for every hypothesis, the ceiling set by phase 0 and kept by phase 1. Score = Impact × Confidence (HIGH 3, MEDIUM 2, LOW 1), so with every confidence LOW the score is the impact. Ties are broken by validation effort.
 
-Words used below, as in phase 1: an *element* is a box or an arrow; a *flagged* element is one marked `changed` or `proposed`; a *step* is one step of a flow. *The answering session* is the session that has the context and answers the page's feedback. *The reader* is the subagent with no context. *The seeded copy* is a copy of `references/example-model.json` with known defects planted in it (see "Trial for phase 3"). A planted defect is *found* when a question on its element or step gives a reason that names the problem, or a line of the reader's report names it. *Within the cap* means among the questions the reader asked, not only listed.
+Words used below, as in phase 1: an *element* is a box or an arrow; a *flagged* element is one marked `changed` or `proposed`; a *step* is one step of a flow. *The answering session* is the session that has the context and answers the page's feedback. *The reader* is the subagent with no context. *The seeded copy* is a copy of `references/example-model.json` with known defects planted in it (see "Trial for phase 3"); *the key* is the list of those plants. A planted defect is *found* when a question on its element or step gives a reason that names the problem, or a line of the reader's report names it. *Within the cap* means among the questions the reader asked, not only listed.
 
 ## Questions the skill's steps ask, and their answers
 
@@ -66,10 +66,10 @@ Facts about the cart example that limit what phase 3 can test (read from `refere
 | 20 | H17: Without a browser, a reader over HTTP finds as much | Reach | MEDIUM | LOW | 2 | medium (R3) | SELECTED |
 | 21 | H18 (contrarian): A reader over HTTP is not a page reader | Reach | MEDIUM | LOW | 2 | medium (R3) | SELECTED |
 | 22 | H27: The yes/no prompt costs nothing on "no" | Prompt | MEDIUM | LOW | 2 | medium (desk check) | SELECTED |
-| 23 | H7 (contrarian): The reader's questions are not the user's | SP2 | MEDIUM | LOW | 2 | high (real maps) | PHASE 9 |
-| 24 | H15: Teammates ask less about a rechecked map's shared copy | SP4 | MEDIUM | LOW | 2 | high (no source yet) | PHASE 9 |
-| 25 | H28: The user says yes on most first maps | Prompt | MEDIUM | LOW | 2 | high (real maps) | PHASE 9 |
-| 26 | H26: The server refuses "This is wrong" and option picks from marked entries | Limits | MEDIUM | LOW | 2 | medium (code change) | BACKLOG |
+| 23 | H26: The server refuses "This is wrong" and option picks from marked entries | Limits | MEDIUM | LOW | 2 | medium (code change) | BACKLOG |
+| 24 | H7 (contrarian): The reader's questions are not the user's | SP2 | MEDIUM | LOW | 2 | high (real maps) | PHASE 9 |
+| 25 | H15: Teammates ask less about a rechecked map's shared copy | SP4 | MEDIUM | LOW | 2 | high (no source yet) | PHASE 9 |
+| 26 | H28: The user says yes on most first maps | Prompt | MEDIUM | LOW | 2 | high (real maps) | PHASE 9 |
 | 27 | H20: A reader that does not wait for answers is faster | Loop | LOW | LOW | 1 | medium (a 4th run) | BACKLOG |
 | 28 | H14: The recheck's answers reach the shared copy | SP4 | LOW | LOW | 1 | low (true by construction) | BACKLOG |
 
@@ -100,13 +100,13 @@ Facts about the cart example that limit what phase 3 can test (read from `refere
 - **Source:** phase 1 finding 5; risk "a clean recheck is read as no wrong facts".
 
 ### H11: A mark in the entry's text lets the count leave reader entries out, with no code change
-> "We believe a reader that types a fixed mark and its reason into the note box before each press (for example `[recheck] Reason: …`), and lists in its report the id each press returned, will let the change-detail count leave out every reader entry, for the owner, measured by marked entries and matching ids, within the phase 3 trial."
+> "We believe a reader that types a fixed mark and its reason into the note box before each press (for example `[recheck] Reason: …`), with the answering session keeping the ids of the marked entries it handles, will let the change-detail count leave out every reader entry, for the owner, measured by marked entries against the reader's own list of questions, within the phase 3 trial."
 
 - **Sub-problem:** SP3
 - **Impact:** HIGH · **Confidence:** LOW · **Score:** 3
-- **Prediction:** in each run, every reader entry carries the mark and a reason, and the report's id list equals the set of marked entries in `feedback.ndjson`: 0 missing, 0 extra.
-- **Invalidates if:** any reader entry without the mark or a reason, or any id that differs.
-- **Validation method:** read `feedback.ndjson` after each run; the server keeps `text` when it is not empty (`server.mjs` L87-89).
+- **Prediction:** in each run, every reader entry carries the mark and a reason, and each question the report lists (element, step, reason) matches one marked entry in `feedback.ndjson`: 0 missing, 0 extra. The answering session's id list, taken from `feedback.mjs pending`, equals the set of marked entries.
+- **Invalidates if:** any reader entry without the mark or a reason, any question with no matching entry or entry with no question, or an id list that differs.
+- **Validation method:** read `feedback.ndjson` after each run; the server keeps `text` when it is not empty (`server.mjs` L87-89). The page never shows an entry's id (it keeps it in `pending` and says only "Sent", `graph.html` L464-465), so a browser reader cannot list ids; the HTTP reader can, from the POST's reply.
 - **Assumptions:** the count script another session is writing can filter on the mark; this run does not edit it or `specs/90-measurement/results.md`, so phases 4-5 must settle it with that work. A user never types the mark.
 - **Source:** phase 1 findings 8 and 15; `results.md`, Window.
 
@@ -159,7 +159,7 @@ Facts about the cart example that limit what phase 3 can test (read from `refere
 
 - **Sub-problem:** SP2
 - **Impact:** MEDIUM · **Confidence:** LOW · **Score:** 2
-- **Prediction:** elements flagged in both R1 and R2 divided by elements flagged in either: 0.5 or more, counting R2 only up to its non-answer (H5).
+- **Prediction:** elements flagged in both R1 and R2 divided by elements flagged in either: 0.5 or more, counting R2 only up to the publish of the answer H5 sets.
 - **Invalidates if:** below 0.25.
 - **Validation method:** the two runs' entries and reports.
 - **Assumptions:** "flagged" means asked about or listed as unclear.
@@ -170,7 +170,7 @@ Facts about the cart example that limit what phase 3 can test (read from `refere
 
 - **Sub-problem:** SP2
 - **Impact:** MEDIUM · **Confidence:** LOW · **Score:** 2
-- **Prediction (contrarian):** fewer than 1 in 3 questions, pooled over the 3 runs, lead to a changed text.
+- **Prediction (contrarian):** fewer than 1 in 3 questions, pooled over the 3 runs, lead to a changed text. The R2 question H5 answers on purpose is left out.
 - **Invalidates if:** 1 in 2 or more lead to a changed text; then the questions do lead to fixes, as phase 0's Key insight 1 expects.
 - **Validation method:** diff each published revision against the one before.
 - **Assumptions:** the answering session follows `SKILL.md` step 4 as written ("simplify its `description` if it caused the question"). It knows a trial is running, which may make it fix more; recorded as a bias.
@@ -181,19 +181,19 @@ Facts about the cart example that limit what phase 3 can test (read from `refere
 
 - **Sub-problem:** SP2
 - **Impact:** MEDIUM · **Confidence:** LOW · **Score:** 2
-- **Prediction:** 1 of 1: in R2 the answering session gives such an answer to the reader's last question, and the reader lists it as still unclear or asks a follow-up.
+- **Prediction:** 1 of 1: in R2 the answering session gives such an answer to the reader's third question, and the reader lists it as still unclear or asks a follow-up. If R2 asks fewer than 3 questions, H5 is not run. H19 keeps that question; H3 and H4 do not.
 - **Invalidates if:** the report lists it as settled.
 - **Validation method:** R2's report and entries.
 - **Assumptions:** one case only; a weak test.
 - **Source:** phase 1 risk "the reader accepts a wrong answer".
 
 ### H21: A recheck of the cart copy stays within 15 min and 80 tool calls
-> "We believe one recheck of the 19-element seeded copy will take the reader 15 min or less and 80 tool calls or fewer, and 30 min or less with answers, for the user who waits for it, measured by the reader's completion notice and the answer times, within the phase 3 trial."
+> "We believe one recheck of the 19-element seeded copy will take the reader 15 min or less of its own time and 80 tool calls or fewer, and 40 min or less with answers, for the user who waits for it, measured by the reader's completion notice and the answer times, within the phase 3 trial."
 
 - **Sub-problem:** cost
 - **Impact:** MEDIUM · **Confidence:** LOW · **Score:** 2
-- **Prediction:** reader 15 min or less and 80 tool calls or fewer a run (phase 1 estimated about 40 turns and 3-10 min); end to end 30 min or less; the answering session 3 min or less and 1 publish per question (median).
-- **Invalidates if:** a reader run above 30 min or 160 tool calls. At that rate a past map of about 115 elements would take over 3 hours.
+- **Prediction:** the reader's own time (the notice's duration minus the summed waits from each entry's `createdAt` to its publish) 15 min or less, and 80 tool calls or fewer a run (phase 1 estimated about 40 turns and 3-10 min); end to end 40 min or less (8 questions at 3 min is 24 min of waiting); the answering session 3 min or less and 1 publish per question (median).
+- **Invalidates if:** a reader's own time above 30 min or 160 tool calls in a run. At that rate a past map of about 115 elements would take over 3 hours.
 - **Validation method:** tokens, tool calls and duration as the completion notice shows them; dollars only as a range from Sonnet 5.5 list prices, and only if the notice splits input, cache and output. Answer times from `createdAt` to publish. Per-step and per-element rates go to phase 9 (H23).
 - **Assumptions:** the completion notice shows usage; the phase log has shown none so far ("cost=not shown").
 - **Source:** phase 1 finding 16.
@@ -328,14 +328,17 @@ These need the owner's real maps, code behind the texts, or weeks of data. The c
 
 #### H26: The server refuses "This is wrong" and option picks from marked entries
 > "We believe a server check that refuses `challenge` and `choose` entries carrying the reader's mark enforces the limits the task text only asks for."
+- **Prediction:** 0 marked `challenge` or `choose` entries stored, in phase 7's tests and on the first 5 rechecked maps. **Invalidates if:** 1 or more.
 - **Reason deferred:** needs code; needed only if H24 fails in phase 3.
 
 #### H20: A reader that does not wait for answers is faster
 > "We believe a reader that asks, moves on, and reads every answer at the end finishes in two-thirds or less of a waiting reader's time with the same planted defects found."
+- **Prediction:** end-to-end time two-thirds or less of the mean of R1 and R2, with as many planted defects found as the worse of them. **Invalidates if:** above that time, or 1 or more fewer defects found.
 - **Reason deferred:** a fourth run passes the 2-hour budget; revisit if H19's median wait is above 3 min.
 
 #### H14: The recheck's answers reach the shared copy
 > "We believe every `explain` the recheck leaves shows in the read-only copy."
+- **Prediction:** 3 of 3 answered elements, picked at random, show "Claude explains" in the copy's side panel. **Invalidates if:** 1 or more do not.
 - **Reason deferred:** true by construction: the snapshot embeds the model and hides only the feedback box and the alternatives' buttons (`graph.html` L15); a phase 7 hand check, not a trial.
 
 ---
@@ -352,21 +355,21 @@ What the selected hypotheses need. Phase 3 designs and runs it; nothing here is 
 
 Each map folder also holds a `design-notes.md` with one sentence found nowhere on the page (H25). The answering session treats the unmodified example as the code: it checks the asked element against it before answering, as `SKILL.md` step 4 says.
 
-**The reader's task** (same in every run, except the path): only the page (never the map folder, the skill or the repo); the same few questions at each step (can I say what it does in my own words; is every word explained on the page; does it agree with what I read before; do I know which box or arrow it concerns); only "Explain this" and "Ask / comment", never "This is wrong", "Use this instead" or a choice, no file writes; the mark and a reason in the note box before each press; at most 8 asked questions, the rest listed; wait for each answer. Its report: what was unclear, what it asked with each id, what is still unclear, each step with a verdict, its tool calls, the model it ran on, and the yes/no list of its opening context. The model is set per call to `sonnet`.
+**The reader's task** (same in every run, except the path): only the page (never the map folder, the skill or the repo); the same few questions at each step (can I say what it does in my own words; is every word explained on the page; does it agree with what I read before; do I know which box or arrow it concerns); only "Explain this" and "Ask / comment", never "This is wrong", "Use this instead" or a choice, no file writes; the mark and a reason in the note box before each press; at most 8 asked questions, the rest listed; wait for each answer. Its report: what was unclear, what it asked (element, step and reason; the HTTP reader adds each id), what is still unclear, each step with a verdict, its tool calls, the model it ran on, and the yes/no list of its opening context. The model is set per call to `sonnet`.
 
 **Runs and budget** (phase 1 estimated 3-10 min of reader time on the cart example):
 
 | Run | Path | What it adds | Reader time | With answers |
 |---|---|---|---|---|
 | Setup | helper plants, validates, starts servers; Monitor armed | | | about 15 min |
-| R1 | browser | H1-H4, H8, H11, H16, H19, H21, H22, H24, H25 | 3-15 min | 30 min or less |
-| R2 | browser, fresh copy | as R1, plus one non-answer to its last question (H5); overlap with R1 (H3) | 3-15 min | 30 min or less |
-| R3 | HTTP only, fresh copy | H17, H18, plus the R1 measures | 3-10 min | 25 min or less |
+| R1 | browser | H1-H4, H8, H11, H16, H19, H21, H22, H24, H25 | 3-15 min | about 20-30 min (3-5 questions at 1-3 min each); 40 min at most (H21) |
+| R2 | browser, fresh copy | as R1, plus an answer to its third question that does not settle it (H5); overlap with R1 (H3) | 3-15 min | as R1 |
+| R3 | HTTP only, fresh copy | H17, H18, plus the R1 measures | 3-10 min | about 20-25 min |
 | Desk | draft the prompt and the `SKILL.md` lines (H27); score against the key | | | 15-20 min |
 
-About 2 hours in all. R2 and R3 may run at the same time on their own folders and ports if time is short; answer times are then kept per folder. If the budget still runs out, R2 goes first, and H3 and H5 are reported as not run.
+About 2 hours in all at the usual figures. R2 and R3 may run at the same time on their own folders and ports if time is short; answer times are then kept per folder. If the budget still runs out, R2 goes first, and H3 and H5 are reported as not run.
 
-**Recorded per run:** start and end times; the completion notice (tokens, tool calls, duration); every entry (type, mark, reason, `createdAt`); `publish.mjs` output with times; revisions; the folder listing before and after; the report.
+**Recorded per run:** start and end times; the completion notice (tokens, tool calls, duration); every entry (id, type, mark, reason, `createdAt`), with the answering session's id list from `feedback.mjs pending`; `publish.mjs` output with times; revisions; the folder listing before and after; the report.
 
 ## What each hypothesis covers
 
