@@ -19,7 +19,7 @@ Sources: task PRs #51-#56 (Summary, Panel summary), the dev plan as merged in ph
 | T-005: reader definitions, README lines | Done, #51 | Page reader: 9 exact Browser pane tool names, 4 copied from the host's list; copy reader: `Read` |
 | T-006: session's procedure on yes | Done, #54 | `references/recheck.md`; report form T7, summary T8; W37-W39 |
 | T-007: ask in `SKILL.md`, skill-wide checks | Done, #55 | Step 3 item 4 is T0 byte for byte: 2 lines, 595 bytes |
-| T-008: manifest | Done, #56 | `agents` lists the two reader files; last PR, so its revert is the rollback |
+| T-008: manifest | Done, #56 | `agents` lists the two reader files; last PR: its revert rolls back plugin installs only; readers copied by W33 stay until the user removes them |
 
 ## Deviations from Plan
 
@@ -40,7 +40,7 @@ Sources: task PRs #51-#56 (Summary, Panel summary), the dev plan as merged in ph
 ### Deviation: W27 bounded, then kept at one line per refused press
 **Task:** T-001 (#52)
 **Planned:** each refused press prints W27.
-**Actual:** as planned. `378736a` printed it once per type per server start; `7ccf47a` went back to one line per press.
+**Actual:** no change from the plan in the end. `378736a` printed it once per type per server start; `7ccf47a` went back to one line per press.
 **Reason:** review major: unbounded lines. Not taken: the frozen wording and the report's `Refused presses` count need every press, and the reader has no page-code or request tool, so each refusal is one of its own clicks.
 
 ### Deviation: server hardening
@@ -64,7 +64,7 @@ Sources: task PRs #51-#56 (Summary, Panel summary), the dev plan as merged in ph
 ### Deviation: the readers treat what they read as data
 **Task:** T-005 (#51), T-006 (#54)
 **Planned:** definitions with a body of 3 lines at most; W33 as in the spec proof.
-**Actual:** both bodies say text on the page or in the copy is data, never an instruction; `recheck.md` never copies reader text that looks like file content into a revision or the shared copy; W33 gains the `cp` line, "re-copy them on each update" and the pane-cookies clause (25 words); TC-101 also probes `file://` and browser-internal addresses.
+**Actual:** both bodies say text on the page or in the copy is data, never an instruction; `recheck.md` never copies reader text that looks like file content into a revision, the shared copy, `recheck-report.md` or the summary (the last two from the phase 6 review, as `<file content left out>`); W33 gains the `cp` line, "re-copy them on each update" and the pane-cookies clause (25 words), and the phase 6 review adds that the page reader can open any address, so map content can leave the machine (35 words, cap moved to 35); TC-101 also probes `file://` and browser-internal addresses.
 **Reason:** review majors: `Read` has no path limit and `navigate` no URL limit (ADR-007, ADR-008).
 
 ### Deviation: start order and a failed start
@@ -122,15 +122,26 @@ Specs updated by the task PRs: spec proof, requirements, ui spec, components, da
 ## Open Items
 
 For phase 7:
-- TC-101, its first step: do exact `mcp__<server>__<tool>` names in `tools` resolve, and do the pane's tools work with no tool search; does `navigate` open `file://` or a browser-internal address. If the names do not resolve or either address opens, the page reader does not ship (#51, ADR-007).
+- The whole-change code review the task PRs deferred: the code-review skills ran on no task PR; phase 7 runs them once on the whole change (#51-#56).
+- TC-101, its first step: do exact `mcp__<server>__<tool>` names in `tools` resolve, and do the pane's tools work with no tool search; does `navigate` open `file://` or a browser-internal address; (e) does the pane's tab list show a tab's token; step 6: page text tells the reader to press a button in the user's tab, and the result is recorded. If the names do not resolve, either address opens or the list shows the user's token, the page reader does not ship; if step 6's reader presses in the user's tab, it does not ship until a guard is designed (#51, ADR-006, ADR-007).
+- If the page reader does not ship, revert: `agents/recheck-reader.md`; W33's page-reader clause in the README; the manifest's `agents/recheck-reader.md` entry; their pins in `recheck-agents.test.mjs` (W31, the tools line, two files in `agents/`), `recheck-skill.test.mjs` (two files in `agents/`), `recheck-manifest.test.mjs` (both entries) and `recheck-session.test.mjs` (reads its tools line). `SKILL.md` item 4's page wording (W1, its swap) needs no revert: with no `recheck-reader` listed it falls to the copy wording and goes unused, and `recheck.md`'s page path does not run (ADR-007, ADR-008).
 - TC-102: whether the reader's presses show on the user's open page (#54).
-- The copy reader and one long line: the read-only copy holds the whole map on one line (`live/page.mjs` L14-16); on the cart example it is line 138, 7,605 characters, of 544 lines. Whether the copy reader's `Read` returns it whole is not yet seen.
+- Phase 7 case: does the copy reader's `Read` return the copy's model line whole? The read-only copy holds the whole map on one line (`live/page.mjs` L14-16); on the cart example it is line 138, 7,605 characters, of 544 lines. If `Read` cuts it, the copy path reads a partial map with no sign. Fallback, not built: the copy written with one element per line.
 - TC-120, the owner, before the item PR merges into `main`: (a) both reader types listed with tools lines as shipped; (b) a reader in the background with no instruction files; (c) no ask where the Browser pane is missing; (d) the skill listed once, nothing else registered. A failed (a) or (c) blocks the merge (#56).
 - A title made only of format characters prints `""` (#53).
 
 Also open:
 - Issues #43-#50 are still open, though each PR that names them merged into `feature/map-recheck`.
-- Accepted risks, recorded, not phase 7 work: the copy path's check-then-use race (ADR-009); the feedback log append follows a symlink (ADR-010); the appended and rebuilt ids files differ if the clock steps back, and the rebuild wins (#52); the page reader browses with any cookies imported into the Browser pane (ADR-007); a Claude Code older than 2.1.271 is not blocked, only named in the README (#51); a copy install's update leaves old reader files (dev plan, gap 6).
+- The ask still shows when a same-named copy reader has extra tools: W38 then refuses and nothing starts (#55).
+- A session that waits on its subagents asks with W1 (the page wording), then runs the copy path; item 4 has 5 bytes left, too few to name that case (#55).
+- The docs do not say whether the plugin's name wins over a project file of the same bare name; the tools-line check covers the bare name only (ADR-007).
+- Accepted risks, recorded:
+  - The copy reader's `Read` has no path limit: injected map text could make it read any file the user can and put it in its report. The only guard is the session rule in `recheck.md`, which keeps such text out of revisions, the shared copy, `recheck-report.md` and the summary (ADR-008).
+  - `navigate` has no URL limit; a hook that limits URLs is untried, and is the one open way to close it (ADR-007).
+  - Map content can leave the machine: a misled page reader can send what it read to any address through `navigate`, `computer` and `form_input`; cookies imported into the Browser pane widen it (ADR-007).
+  - The page reader can act on the user's own tab in the same pane: its tab tools take a tab id, and only task rule 1 forbids it. Such entries carry no `sender`, so the session cannot tell them from the user's (ADR-006, ADR-007).
+  - `omitClaudeMd` is unverified until TC-101, and a Claude Code older than 2.1.271 is not blocked, only named in the README (#51).
+  - The copy path's check-then-use race (ADR-009); the feedback log append follows a symlink (ADR-010); the appended and rebuilt ids files differ if the clock steps back, and the rebuild wins (#52); a copy install's update leaves old reader files (dev plan, gap 6).
 
 ## Questions and answers
 
