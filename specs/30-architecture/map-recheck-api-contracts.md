@@ -17,7 +17,7 @@ Entities: [`map-recheck-data-models.md`](map-recheck-data-models.md). Wordings: 
 | user | the given port (step 3: 47800 or a free one) | the user's token | `http://127.0.0.1:{port}` |
 | reader | 0 (the OS picks) | `recheck-` + 24 random bytes, base64url | `http://127.0.0.1:{readerPort}` |
 
-The listener is picked by the socket a request came in on, not by its `Host` header. Checks on every request, both listeners, in this order: `Host` is `127.0.0.1:` and a port (today's test, `server.mjs` L68), else 403 `Invalid host`; the listener's own token in `?token=` or `X-Review-Token`, else 403 `Invalid session` (the other listener's token is refused too); on the reader's listener, once the recheck has ended, 403 `Invalid session` for every request, nothing stored (ADR-010). Response headers unchanged (CSP, `no-store`, `nosniff`, `no-referrer`).
+The listener is picked by the socket a request came in on, not by its `Host` header. Checks on every request, both listeners, in this order: `Host` is `127.0.0.1:` and a port (today's test, `server.mjs` L68), else 403 `Invalid host`; the listener's own token in `?token=` or `X-Review-Token`, compared in constant time (a length mismatch is a refusal), else 403 `Invalid session` (the other listener's token is refused too); on the reader's listener, once the recheck has ended, 403 `Invalid session` for every request, nothing stored (ADR-010, the end mark below). Response headers unchanged (CSP, `no-store`, `nosniff`, `no-referrer`).
 
 ### Endpoint: GET /
 Component: server. Auth: the listener's token.
@@ -31,16 +31,21 @@ Used by: the page's poll every 1.5 s; the page reader's pass 1 (one read of the 
 
 ### Endpoint: POST /api/feedback
 Component: server. Auth: the listener's token; `Origin`, when sent, equals `http://{Host}` else 403 `Invalid origin`.
-Request (JSON, at most 16384 bytes): `type`, `targetType`, `targetId`, `flowId`, `stepId`, `version` (strings); `text` (string, at most 4000 characters, optional for `explain`, required for `note`); `optionId` (string, optional). A `sender` key is ignored.
-Response 201: `{id}`. Stored as FeedbackEntry; on the reader listener with `sender: "recheck"`, and its id appended to `recheck-ids.txt`; prints `FEEDBACK …`.
+Request (JSON, at most 16384 bytes): `type`, `targetType`, `targetId`, `flowId`, `stepId`, `version` (strings); `text` (string, at most 4000 characters, optional for `explain`, required for `note`); `optionId` (string, optional). A `sender` key is ignored. On the reader's listener `optionId` is ignored too (`explain` and `note` take none): never stored, never printed. What the reader's listener prints holds only fixed words, the entry's id and model ids.
+Response 201: `{id}`. Stored as FeedbackEntry; on the reader listener with `sender: "recheck"`, and its id appended to `recheck-ids.txt`; prints `FEEDBACK …`. The ids append opens the file with `O_NOFOLLOW`, so a symlink in its place makes it fail; that failure, as any failed ids append, goes to stderr and is not a 500 (the entry is stored), and the rebuild replaces the link by rename. The log append follows a symlink (an accepted risk, ADR-010).
 Errors, in check order:
 - 413 `Feedback too long`; 400 `Invalid JSON`.
-- Reader listener only: `d?.type` other than `explain` or `note`, a `null` body included: 403 `{error: W21}`, nothing stored, prints W27.
+- Reader listener only: `d?.type` other than `explain` or `note`, a `null` body included: 403 `{error: W21}`, nothing stored. W27 prints one line per refused press, no cap: the reader has no page-code or request tool (no `javascript_tool`, no shell, no fetch), so every refused press is one click, one of its own tool calls; anyone else needs the reader token.
 - Reader listener only: 60 stamped entries already stored since this server start: 429 `{error: W34}`, nothing stored, no id appended, nothing printed.
 - 409 `This review is closed.`
 - 400 or 409 from the model check, unchanged (`Unknown feedback type`, `Review context is missing`, `Note is too long`, `Write a note before sending`, `The diagram changed: …` and the rest).
 - 500 `Local review server error`.
 404 `Not found` for any other path, both listeners.
+
+### End mark: `<folder>/.recheck-ended`
+- The session ends the recheck by writing an empty `.recheck-ended`. The server checks for it on every reader request (again after the body is read) and every 200 ms, so it takes and deletes it within 200 ms; from then on every reader request gets 403 `Invalid session`, nothing stored or printed, until the server stops. The user's listener is unaffected.
+- A mark present at start is removed before the listeners start and not obeyed (a symlink is removed itself, not followed). If the server cannot delete the mark, it prints one line to stderr.
+- The session waits for the mark to be gone with a time limit, then runs `recheck-ids.mjs`; on time-out it deletes the mark itself. When the server is gone, it writes no mark.
 
 The page shows any `error` in the line under the note box and adds ` Your note is still here.` when the note held text (`graph.html` L480), so W21 and W34 show there.
 
@@ -54,6 +59,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 `node <skill>/live/recheck-ids.mjs <folder>`
 - Reads `<folder>/feedback.ndjson` (missing: no entries); writes `<folder>/recheck-ids.txt` (IdsFile) through a temp file and rename; stdout `wrote {path} ({k} id(s))` (W28), exit 0.
+- Order: `createdAt`. That equals the server's store order, so the appended file and a rebuild give the same lines, unless the clock steps back between two stores; the rebuild runs last, so its order wins.
 - Exit 2: `Usage: node recheck-ids.mjs <review-folder>`. Exit 1: `{folder} is not a folder`, or the write fails (the old file stays).
 - Run: before the Agent call (no stamps yet, so an empty file); at the end, after the reader's listener stopped accepting: the reader's report, a stop, the review closed, or the server gone (components F7). Between the two, the server appends.
 
