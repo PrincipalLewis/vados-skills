@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {snapshot as readSnapshot, readFeedback, missingDetail, FEEDBACK_TYPES} from './model.mjs';
+import {snapshot as readSnapshot, readFeedback, missingDetail, missingLine, FEEDBACK_TYPES} from './model.mjs';
 
 const dir = process.argv[2] && path.resolve(process.argv[2]);
 if (!dir) { console.error('Usage: node server.mjs <review-folder> [port]'); process.exit(2); }
@@ -96,5 +96,5 @@ const server = http.createServer(async (req, res) => { try {
 
 server.listen(port, '127.0.0.1', () => {
   console.log(`REVIEW_URL http://127.0.0.1:${server.address().port}/?token=${token}\nMODEL ${modelPath}\nFEEDBACK ${feedbackPath}`);
-  if (missing) console.log(`${missing} changed or proposed elements have no change detail; the next revision needs it`);
+  if (missing) console.log(missingLine(missing));
 });

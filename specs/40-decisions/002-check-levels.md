@@ -33,4 +33,4 @@ Option A. The read level tests only the shape the page needs to draw a detail; t
 - **Negative:** a map can be shown once without detail if its author skips a step the skill tells them to run.
 - **Risks:** a script added later that writes a model must ask for the strict level itself.
 - **In a cloud session** no `publish.mjs` runs, so "the first publish is strict" does not hold there; `SKILL.md` runs the command line check before each rebuild of the copy instead.
-- **A map written before this change:** every publish after release needs every detail first, the closing revision included. The skill tells the user so in chat before it starts. Whether the closing revision should be let through is the owner's call at the phase gate; this record assumes no exception.
+- **A map written before this change:** every publish after release needs every detail first, the closing revision included. The skill tells the user so in chat before it starts. Whether the closing revision should be let through was the owner's call at the phase 5 gate: approved on 2026-12-10, the default stands, with no exception for the closing revision.

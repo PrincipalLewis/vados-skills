@@ -24,7 +24,7 @@ Nine tasks, nine pull requests into `feature/change-detail-on-flagged-boxes`, ea
 
 ## Deviations from Plan
 
-None changes a requirement's intent or a frozen wording. Each was named in its pull request.
+No frozen wording changes. Three places depart from a requirement as written and are named at the phase 7 gate: focus after a close (FR-009.4, the entry below; narrowed in phase 7), a box partly covered by its pop-up in a window under 1,078 px (FR-003.4, under Known limits) and the tallest pop-up at 646 px where FR-003.3 expected about 615 px (the same criterion lets it scroll). Each deviation was named in its pull request.
 
 ### Deviation: the intro sentence only on a map that has a detail
 **Task:** T-004
@@ -108,7 +108,8 @@ None changes a requirement's intent or a frozen wording. Each was named in its p
 **Task:** T-007
 **Planned:** FR-009.4: "Esc or ✕ returns focus to the link", with no condition; the same criterion ends "Opened with the pointer, the pop-up takes no focus."
 **Actual:** Esc and ✕ return focus to the link when the pop-up was opened by keyboard. A pop-up opened with the pointer leaves focus where it is, also when the reader has tabbed into it since: there Esc drops focus to the page, which departs from the criterion's first sentence.
-**Reason:** Returning focus after every close would scroll the page to the side panel's link on Esc after a flag click. What tells the cases apart is where focus is at the close, not how the pop-up was opened; that rule is not built. Step H13 of phase 7 scores the case, and it is named at the gate.
+**Reason:** Returning focus after every close would scroll the page to the side panel's link on Esc after a flag click. What tells the cases apart is where focus is at the close, not how the pop-up was opened; that rule was not built in phase 6. Step H13 of phase 7 scores the case, and it is named at the gate.
+**Phase 7:** the review round built the rule. Esc and ✕ return focus to the link when the pop-up was opened by keyboard or focus is inside it, the second without scrolling the page. A pop-up opened with the pointer, with focus still on the page, leaves it there.
 
 ### Deviation: Tab order inside the pop-up is the drawn order
 **Task:** T-007
@@ -184,10 +185,17 @@ Known limits of what was built:
 - In a window narrower than 1,078 px a box near the middle is partly covered by its pop-up when the card fits neither under nor over it (seen on `caps` at 800 × 600). FR-003.4 holds from that width up.
 - The tallest pop-up (`caps`, rows form) is 646 px, not the 615 px FR-003.3 expected; in an 800 px window it scrolls 6 px inside.
 - A page opened while the stored model is already faulty says "showing the last loaded version" with nothing drawn.
-- A pop-up opened with the pointer, tabbed into and closed by Esc leaves focus on the page, against FR-009.4 (see the deviation); so does every close other than Esc and ✕, and a new revision's redraw when focus was on a control inside the pop-up.
+- Every close other than Esc and ✕ leaves focus where it is, and a new revision's redraw drops focus that was on a control inside the pop-up. (The case of a pop-up opened with the pointer, tabbed into and closed by Esc was closed in phase 7, see the deviation.)
 - The active arrow's label, the packet at its end and a group's header still lie over an arrow and take the click there.
 - A triple click on the flag ends closed.
 
 Left for later phases:
 - The issues #10 to #18 close when the item pull request is merged into `main`.
 - Whether the front-matter key of the initiative brief that records the skills library's commit should reach `main`: the owner's call before phase 8.
+
+## Phase 7 review round
+
+The review panel of phase 7 ran once; its fixes are on the phase 7 branch, tests first. Results of the checks: `../70-qa/test-results.md`.
+- Page: focus goes back to the link whenever the pop-up had it (the deviation above); the pop-up of an arrow opened by a click keeps the click point only while the arrow keeps its path, and stands at the arrow's middle once the arrow has moved.
+- Scripts: `model.mjs` holds the count line and the pointer line once; `server.mjs`, `snapshot.mjs`, `publish.mjs` and the command line use them. What they print is unchanged.
+- Tests: five cases run the page's own functions (`viewHides`, `detailOf`, `sentencesForm`, `closeChange`, `openChange` with `anchorOf`); the picture case fails on the workflow's runner when no browser runs; the `caps` fixture gains a flagged group and steps with one empty side. 152 tests.

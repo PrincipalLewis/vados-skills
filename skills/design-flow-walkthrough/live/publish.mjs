@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {snapshot, validate, readFeedback} from './model.mjs';
+import {snapshot, validate, readFeedback, aboutDetail, DETAIL_POINTER} from './model.mjs';
 
 const [folder, draft, base, ...ids] = process.argv.slice(2);
 if (!folder || !draft || !base) { console.error('Usage: node publish.mjs <review-folder> <draft.json> <base-sha256> [feedback-id ...]'); process.exit(2); }
@@ -22,4 +22,4 @@ try {
   fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + '\n', {flag: 'wx', mode: 0o600});
   try { fs.renameSync(tmp, file); } catch (e) { fs.rmSync(tmp, {force: true}); throw e; }
   console.log(`Published revision ${next.revision}; ${ids.length} feedback item(s) acknowledged.`);
-} catch (e) { console.error(e.message); if (/^draft: .*change detail/m.test(e.message)) console.error('See references/model.md, changeDetail.'); process.exit(1); }
+} catch (e) { console.error(e.message); if (e.message.split('\n').some(line => line.startsWith('draft: ') && aboutDetail(line))) console.error(DETAIL_POINTER); process.exit(1); }

@@ -183,3 +183,91 @@ test('the copy of caps has no raw </script or <!-- in the model it embeds, gives
   assert.ok(own === code, 'the script of the page does not follow the embedded model unchanged');
   assert.doesNotThrow(() => new vm.Script(own));
 });
+
+// A function of the page as its own source: the shortest text from its name that parses as one function.
+function cut(name) {
+  const start = code.indexOf(`function ${name}(`);
+  assert.ok(start >= 0, `the page has no function ${name}`);
+  for (let end = code.indexOf('}', start); end >= 0; end = code.indexOf('}', end + 1)) {
+    const text = code.slice(start, end + 1);
+    try { new vm.Script(`(${text})`); return text; } catch {}
+  }
+  return assert.fail(`function ${name} of the page does not end`);
+}
+// The function runs on its own: every other name it uses is a property of world, read and written there.
+const alone = (name, world) => vm.runInContext(`${cut(name)};${name}`, vm.createContext(world));
+// A value made in the other context, compared as plain data.
+const plain = value => JSON.parse(JSON.stringify(value ?? null));
+
+test('the Today view hides an uncertain element only when it cites no source', () => {
+  const hide = /const HIDE=(\{.*?\});/.exec(code), rule = /const viewHides=(.+);\n/.exec(code);
+  assert.ok(hide && rule, 'the page has no HIDE or no viewHides');
+  const world = { HIDE: vm.runInNewContext(`(${hide[1]})`), view: 'today' }, hides = vm.runInNewContext(`(${rule[1]})`, world);
+  const cited = { status: 'uncertain', source: 'https://example.com/cart/tax.ts' }, bare = { status: 'uncertain' };
+  assert.equal(hides(cited), false, 'Today hides an uncertain element that cites a source');
+  assert.equal(hides(bare), true, 'Today shows an uncertain element without a source');
+  assert.equal(hides({ status: 'proposed', source: cited.source }), true, 'Today shows a proposed element');
+  for (const view of ['planned', 'compare']) {
+    world.view = view;
+    for (const x of [cited, bare]) assert.equal(hides(x), false, `${view} hides an uncertain element`);
+  }
+  world.view = 'planned';
+  assert.equal(hides({ status: 'removed' }), true, 'Planned shows a removed element');
+});
+
+test('only a changed, proposed or removed element gives its detail, and none does in a flow picture', () => {
+  const detail = { why: 'w', rows: [{ what: 'a', planned: 'b' }] };
+  const items = Object.fromEntries(['changed', 'proposed', 'removed', 'existing', 'uncertain'].map(status => [status, { status, changeDetail: detail }]));
+  items.bare = { status: 'changed' };
+  const world = { IMAGE: false, nodeById: id => items[id], edgeById: id => items[id] }, detailOf = alone('detailOf', world);
+  for (const type of ['node', 'edge']) {
+    for (const id of ['changed', 'proposed', 'removed']) assert.equal(detailOf(type, id), detail, `${type} ${id}`);
+    for (const id of ['existing', 'uncertain', 'bare', 'unknown']) assert.equal(detailOf(type, id), undefined, `${type} ${id}`);
+  }
+  world.IMAGE = true;
+  assert.equal(detailOf('node', 'changed'), undefined, 'a flow picture gives a detail');
+});
+
+// A stand-in for an element: it keeps its text and what was appended to it.
+const el = (tag, text, cls) => ({ tag, text: text ?? '', cls, kids: [], append(...kids) { this.kids.push(...kids); } });
+const said = node => node.text + (node.kids ?? []).map(said).join('');
+
+test('the sentences form lists the rows that have a text, ends with one full stop and says when a side has none', () => {
+  const form = alone('sentencesForm', { CHG_TEXT: chgText(), el, document: { createTextNode: text => ({ text }) } });
+  const read = rows => form({ rows }).kids.map(said);
+  assert.deepEqual(read([{ what: 'returns', today: 'prices only', planned: 'prices and tax' }, { what: 'calls', planned: 'the tax calculator.' }]),
+    ['Today: returns: prices only.', 'Planned: returns: prices and tax; calls: the tax calculator.']);
+  assert.deepEqual(read([{ what: 'call', planned: 'tax per product back' }]), ['Today: not there.', 'Planned: call: tax per product back.']);
+  assert.deepEqual(read([{ what: 'holds', today: 'a copy of each price' }]), ['Today: holds: a copy of each price.', 'Planned: gone.']);
+});
+
+test('Esc or ✕ gives the focus back to the link when the pop-up had it, and no other way out does', () => {
+  const close = ({ kb, inside, focusBack }) => {
+    const calls = [], within = {}, card = { hidden: false, contains: x => x === within };
+    const world = { chg: { type: 'node', id: 'a', kb }, $: () => card, document: { activeElement: inside ? within : {} },
+      chgLink: () => ({ focus: how => calls.push(how?.preventScroll === true ? 'without scrolling' : 'scrolling to it') }) };
+    alone('closeChange', world)(focusBack);
+    assert.equal(world.chg, null, 'the pop-up is still open');
+    assert.equal(card.hidden, true, 'the card is still shown');
+    return calls;
+  };
+  assert.deepEqual(close({ kb: true, inside: true, focusBack: true }), ['scrolling to it'], 'opened by keyboard');
+  assert.deepEqual(close({ kb: false, inside: true, focusBack: true }), ['without scrolling'], 'opened with the pointer, focus inside the pop-up');
+  assert.deepEqual(close({ kb: false, inside: false, focusBack: true }), [], 'opened with the pointer, focus on the page');
+  assert.deepEqual(close({ kb: true, inside: true }), [], 'closed by a press outside');
+});
+
+test('a pop-up opened by a click on an arrow stands at the click while the arrow keeps its path, then at the middle of the arrow', () => {
+  const canvas = { getBoundingClientRect: () => ({ left: 100, top: 50 }) }, drawn = { mx: 200, my: 120, d: 'M0 0L9 9' };
+  const world = { chg: null, chgWas: null, zoom: 2, geo: new Map([['e', drawn]]), CSS: { escape: text => text }, rep: id => id, edgeById: () => ({ from: 'a', to: 'b' }),
+    $: id => (id === 'canvas' ? canvas : { focus() {}, querySelector: () => null }), detailOf: () => ({}), stop() {}, showAnchor() {}, drawChange() {} };
+  const click = { clientX: 120, clientY: 90, target: { classList: { contains: name => name === 'hit' }, closest: () => null } };
+  alone('openChange', world)('edge', 'e', click);
+  assert.deepEqual(plain(world.chg), { type: 'edge', id: 'e', kb: false, x: 10, y: 20, d: 'M0 0L9 9' });
+  const anchor = () => plain(alone('anchorOf', world)(world.chg));
+  assert.deepEqual(anchor(), { left: 120, right: 120, top: 90, bottom: 90 }, 'not at the click');
+  world.geo.set('e', { ...drawn, d: 'M0 0L9 40' });
+  assert.deepEqual(anchor(), { left: 500, right: 500, top: 290, bottom: 290 }, 'not at the middle of the arrow that moved');
+  world.chg = { type: 'edge', id: 'e', kb: true };
+  assert.deepEqual(anchor(), { left: 500, right: 500, top: 290, bottom: 290 }, 'opened from the link, not at the middle');
+});
