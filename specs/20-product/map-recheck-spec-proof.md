@@ -66,7 +66,7 @@ Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-0
 | list sizes | summary list heads | lines of A, B, C | integer | 0 and up; 0 shows W6, W7 or W8 | `Found unclear ({n}):`, `Asked ({n}):`, `Still unclear after the answers ({n}):` |
 | steps read | header | D lines, of the steps of all flows in `model.json` | integer | 0 to N; under N is shown as it is | `Steps: {d} of {N}` |
 | change details read | header, D | o: the reader's count; F: the boxes and arrows with status `changed`, `proposed` or `removed` and a `changeDetail` (the ones the page shows one for), counted by `live/recheck-task.mjs` and given in the reader's task | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
-| elements no step shows | header, D | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's arrow and no end of one, counted by `live/recheck-task.mjs` and given in the reader's task (FR-002) | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
+| elements no step shows | header, D | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's main arrow (`edge`) and no end of one (an `also` arrow counts), counted by `live/recheck-task.mjs` and given in the reader's task (FR-002) | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
 | duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
 | tool calls | cost line | completion notice | integer | missing: `tool calls not shown` | `tool calls {n}` |
 | tokens | cost line | completion notice | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
@@ -188,7 +188,7 @@ TaxService is the planned owner of tax maths. It is not yet confirmed that a sep
 
 ### T6 The reader's report (its last message), saved word for word in `recheck-report.md`
 
-A line names a place: an element's label, or a step's title when the step's own text is at fault, then `({flow}, step {n})` or `(no step)`. Section E's `no` for the instruction files is what the readers' `omitClaudeMd: true` should give (ADR-007); phase 3's readers, started without it, all said yes (H25). A yes is recorded in phase 7 as the setup not applying.
+A line names a place: an element's label, or a step's title when the step's own text is at fault, then `({flow}, step {n})` or `(no step)`. Section E's `no` for the instruction files is what the readers' `omitClaudeMd: true` should give (ADR-007); phase 3's readers, started without it, all said yes (H25). A yes for either instruction file is recorded in phase 7 as the setup not applying. The docs do not say whether the memory index loads; its line is recorded as the reader gives it.
 
 O:
 ```
@@ -746,5 +746,5 @@ One test for each id (W1, W1b, W2 … W33, Q1-Q4, the cap), plus the list heads,
 | W27 | a refused reader press prints W27 with the type, and the sent text appears nowhere in the output |
 | W28 | `recheck-ids.mjs` prints W28 with the count; with no `feedback.ndjson` it writes an empty file and prints `(0 id(s))` |
 | W29, W30 | `recheck-task.mjs` given the `REVIEW_URL` address exits 2 with W29; given a copy inside the map folder, 2 with W30; its page output holds the two reader addresses and no other address or path, its copy output the one copy path |
-| W31, W32 | each agent file's `description` is W31 or W32 word for word; its `tools` hold no shell, write, edit or agent tool; `model: sonnet`, `background: true`, `omitClaudeMd: true`; the marketplace entry lists both files |
+| W31, W32 | each agent file's `description` is W31 or W32 word for word; its `tools` hold no shell, write, edit or agent tool, the page reader's `disallowedTools` name both `browser_batch` tools, and neither has a `memory` field; `model: sonnet`, `background: true`, `omitClaudeMd: true`; the marketplace entry lists both files |
 | W33 | `README.md` holds W33 under the copy install |

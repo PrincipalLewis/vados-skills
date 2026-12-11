@@ -109,6 +109,11 @@ Docs read 2026-12-11: sub-agents (`code.claude.com/docs/en/sub-agents`), plugins
 | How the skill itself is named under such a plugin | not stated | - (ADR-008, Option A not taken) |
 | A skill's text may tell Claude to call the Agent tool with a type | not stated in the docs; done today (`SKILL.md` L26) and in the loop check | - |
 | Deferred MCP tools in a subagent need `ToolSearch` | not stated | - |
+| `ToolSearch` lets a subagent call a tool outside its `tools` list | not stated | phase 7 |
+| `omitClaudeMd` needs Claude Code v2.1.271 or later; managed policy files still load | verified | sub-agents, "Frontmatter reference" |
+| `omitClaudeMd` also drops the memory index | not stated | - |
+| A `memory` field adds Read, Write and Edit to a subagent | verified | sub-agents, "Enable persistent memory" |
+| `browser_batch` runs the server's other tools by name | observed in this host's tool description; not in the docs | - |
 | Subagents can use the desktop Browser pane | not stated; observed (phase 3 readers, inherited tools) | - |
 | A subagent with an allowlisted Browser pane | not run | phase 7 |
 | The Browser pane's page-text tool returns `/api/state` as text | observed here once, scratch cart copy | this phase |
@@ -124,7 +129,7 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 | Requirement | Met by |
 |---|---|
 | FR-001, FR-014, FR-018 AC 1 | `SKILL.md` item 4 (T0) |
-| FR-002 | `recheck.md` (Agent call), `recheck-task.mjs`, the agent files |
+| FR-002 | `recheck.md` (Agent call), `recheck-task.mjs`, the agent files. AC 4: `SKILL.md` points on yes to `recheck.md`, which runs `recheck-task.mjs` on `recheck-task.md`; the task text is in no file `SKILL.md` loads before a yes |
 | FR-003, FR-018 | the agent files' tool lists; ADR-007, ADR-008 |
 | FR-004 | server's reader listener (W26); `recheck.md` (W11 to F5) |
 | FR-005, FR-006, FR-008 | `references/recheck-task.md` |
@@ -153,6 +158,7 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 - **Agent list cost** (phase 7): measure the two entries' size in a session's agent list.
 - **Allowlisted Browser pane, partial `tools`, `ToolSearch`** (phase 7): the page path's first run tells; an Agent call error runs F5.
 - **Browser automation servers**: left out of the page reader's tools (ADR-007); add one by exact tool names if wanted.
+- **Cart counts** (checked here on the example model): flows 2, steps 10, E 19, cap 10, F 9, U 5 with each step's main arrow only (4 if `also` arrows counted).
 - **A dead session's empty ids file**: rebuilt by anyone with `recheck-ids.mjs`; the count owner runs it before a count (hand-over).
 - **Hand-over to the count owner** (FR-015 AC 2, FR-012 AC 3): report rechecked maps apart; run `recheck-ids.mjs` before a count.
 

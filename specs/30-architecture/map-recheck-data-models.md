@@ -61,7 +61,7 @@ Computed by `recheck-task.mjs` `counts(model)` from `model.json` when the rechec
 - `elements` (E): boxes plus arrows, any status [19].
 - `cap`: `min(20, max(8, ceil(E / 2)))` [10].
 - `details` (F): boxes and arrows whose status is `changed`, `proposed` or `removed` and that have a `changeDetail`: the ones the page shows one for (`graph.html` L340) [9].
-- `unshown` (U): boxes that are no end of any step's arrow, plus arrows that are no step's arrow [5: `orders`, `catalog`, `product_svc`, `product_store`, `merge`].
+- `unshown` (U): boxes that are no end of any step's main arrow (`edge`), plus arrows that are no step's `edge` [5: `orders`, `catalog`, `product_svc`, `product_store`, `merge`]. An `also` arrow lights up with its step but is not selected, so its detail shows only on a click: `merge` (step `s6`'s `also`) counts.
 
 ## Entity: ReaderTask (new)
 
@@ -81,7 +81,7 @@ Two agent files in `skills/design-flow-walkthrough/agents/`, listed in the marke
 name: recheck-reader
 description: Reads a new design-flow-walkthrough map's live page with no context and asks through its buttons. Started only by that skill's recheck.
 tools: ToolSearch, mcp__Claude_Browser__*, mcp__claude-in-chrome__*
-disallowedTools: mcp__Claude_Browser__preview_start, mcp__Claude_Browser__javascript_tool, mcp__Claude_Browser__tabs_select, mcp__Claude_Browser__request_access, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__file_upload, mcp__claude-in-chrome__upload_image, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__select_browser, mcp__claude-in-chrome__switch_browser
+disallowedTools: mcp__Claude_Browser__preview_start, mcp__Claude_Browser__javascript_tool, mcp__Claude_Browser__tabs_select, mcp__Claude_Browser__request_access, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__file_upload, mcp__claude-in-chrome__upload_image, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__select_browser, mcp__claude-in-chrome__switch_browser, mcp__Claude_Browser__browser_batch, mcp__claude-in-chrome__browser_batch
 model: sonnet
 background: true
 omitClaudeMd: true
@@ -94,7 +94,7 @@ Body: three lines at most: read as a newcomer with no context; follow the task y
 - `tools: Read`, no `disallowedTools`.
 - Body: the same, with "the copy is all you read; you send nothing".
 
-Constraints: `tools` holds no `Bash`, `PowerShell`, `REPL`, `Monitor`, `Write`, `Edit`, `NotebookEdit`, `Agent`, `SendMessage`, and no MCP server other than the two browser servers. The tool names are the ones this host's desktop app and Chrome extension list; the docs do not list them. The deny list holds every tool of the two servers that runs page code or commands, uploads or saves files, brings a tab to the front or asks the user for access; phase 6 checks it against each server's list, phase 7 reads it (FR-003 AC 1).
+Constraints: `tools` holds no `Bash`, `PowerShell`, `REPL`, `Monitor`, `Write`, `Edit`, `NotebookEdit`, `Agent`, `SendMessage`, and no MCP server other than the two browser servers; no `memory` field (it adds Read, Write and Edit, sub-agents docs). `browser_batch` is denied because it runs the server's other tools by name, the denied ones included. A new tab's `foreground` flag cannot be denied; "never bring it to the front" stays in the task. The tool names are the ones this host's desktop app and Chrome extension list; the docs do not list them. The deny list holds every tool of the two servers that runs page code or commands, uploads or saves files, brings a tab to the front or asks the user for access; phase 6 checks it against each server's list, phase 7 reads it (FR-003 AC 1).
 Lifecycle: shipped with the skill; changed only by a release.
 
 ## Entity: ServerOutput (changed)

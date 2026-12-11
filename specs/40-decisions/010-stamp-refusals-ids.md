@@ -28,7 +28,7 @@ FR-009 fixes the stamp `sender: "recheck"` and the 403 on the reader's `challeng
 - The stamp is the field `sender`, value `"recheck"`, placed after `revision` and before `text`, set only by the reader's listener; a body's `sender` is never read. Entries from the user's port never carry it.
 - The reader's port allows `explain` and `note` only; any other type gets 403 with W21, before the review-closed and model checks, and nothing is stored.
 - No cap in the server. A press counts when the server stored it (the page said "Sent."); a 400, 403 or 409 stores nothing and does not count.
-- Each refused press prints `REFUSED {type} from the reader's address` (W27) on the server's output; `{type}` is one of the four known types or `unknown type`, never the sent text.
+- Each refused press prints `REFUSED {type} from the reader's address` (W27) on the server's output; `{type}` is `challenge`, `choose` or `unknown type`, never the sent text.
 - `feedback.mjs` and `publish.mjs` do not change: `pending` prints each entry whole, so the stamp shows; `watch` lines and `/api/state`'s `pending` list keep their fixed fields; `publish.mjs` acknowledges a stamped id like any other.
 - `recheck-ids.mjs` writes `recheck-ids.txt` from the stamps in `createdAt` order, an empty file when there are none or no log exists (cloud); the session runs it before the Agent call and after the last reader ends, and again after any stamped entry that lands later.
 
