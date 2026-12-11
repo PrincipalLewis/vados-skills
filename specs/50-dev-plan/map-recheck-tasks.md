@@ -101,7 +101,7 @@ The phases below follow the skill's rule (critical path first); this table is th
 - TC-010, FR-014 AC 1: step 2's re-read paragraph equals the text pinned in the test, word for word.
 - TC-010, FR-014 AC 2, NFR-003, measured on content: item 4 is at most 6 lines and at most 600 bytes (150 tokens), and no other line of `SKILL.md` names the recheck. CI has no baseline to diff against, and a measure on content also survives other runs' edits to `SKILL.md`.
 - TC-010, FR-002 AC 4: `SKILL.md` names `references/recheck.md` only in item 4, after the yes, and never names `recheck-task`.
-- TC-014, FR-003 AC 5, as an allowlist: every path a file of the skill folder names resolves inside the skill folder (no other skill; `live/recheck-task.mjs` reaching `references/` passes). The `subagent_type` values in `references/recheck.md` are only `design-flow-walkthrough:recheck-reader`, `design-flow-walkthrough:recheck-copy-reader` and their bare names, and `agents/` holds exactly the two reader files.
+- TC-014, FR-003 AC 5, as an allowlist: every path to a skill file resolves inside the skill folder; absolute paths only from a fixed allowlist (no other skill; `live/recheck-task.mjs` reaching `references/` passes). The `subagent_type` values in `references/recheck.md` are only `design-flow-walkthrough:recheck-reader`, `design-flow-walkthrough:recheck-copy-reader` and their bare names, and `agents/` holds exactly the two reader files.
 - TC-014, NFR-007: the skill's `.mjs` files import only `node:` modules and files in the skill folder; the repo has no `package.json`.
 
 ### T-008: List the agent files in the plugin's manifest
