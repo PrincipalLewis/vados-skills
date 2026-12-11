@@ -343,7 +343,8 @@ function openChange(type,id,ev,kb){if(!detailOf(type,id))return;if(!kb&&chgWas==
  // The select has redrawn the arrows, so a click on one is told by its class; the point is kept in canvas pixels, with the path it lies on, to stay on the arrow.
  const r=$('canvas').getBoundingClientRect(),at=type==='edge'&&ev?.target.classList.contains('hit');
  stop();chg={type,id,kb:!!kb,x:at?(ev.clientX-r.left)/zoom:undefined,y:at?(ev.clientY-r.top)/zoom:undefined,d:at?geo.get(id)?.d:undefined};if(ev?.target.closest('.chg-link'))showAnchor();drawChange();if(kb)$('chg').focus();}
-function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(chg.id):edgeById(chg.id),d=detailOf(chg.type,chg.id),name=chg.type==='node'?x.label:`${nodeById(x.from).label} → ${nodeById(x.to).label}`;
+function changeName(type,x){if(type==='node')return x.label;const ends=`${nodeById(x.from).label} → ${nodeById(x.to).label}`;return x.label?`${ends}: ${x.label}`:ends;}
+function drawChange(){const c=$('chg'),T=CHG_TEXT,x=chg.type==='node'?nodeById(chg.id):edgeById(chg.id),d=detailOf(chg.type,chg.id),name=changeName(chg.type,x);
  const head=el('div',undefined,'chg-head'),close=el('button','✕','chg-x');close.type='button';close.setAttribute('aria-label',T.close);close.onclick=()=>closeChange(true);head.append(el('strong',name),el('span',x.status,'tag'),close);
  const why=el('div',undefined,'explain');why.append(el('strong',T.why),document.createTextNode(d.why));
  // A remembered 'Small flow' shows the rows of an element without steps and stays remembered.

@@ -31,7 +31,7 @@
     {"id": "open", "from": "app", "to": "cart_api", "kind": "http", "status": "existing", "label": "GET /cart"},
     {"id": "load", "from": "cart_api", "to": "cart_svc", "kind": "call", "status": "existing", "label": "getCart(user)"},
     {"id": "read_products", "from": "cart_svc", "to": "product_db", "kind": "db", "status": "proposed", "label": "read product rows",
-     "changeDetail": {"why": "Tax depends on each product's tax class, which only the products DB holds.", "rows": [{"what": "sends", "planned": "the product ids of the cart's items"}, {"what": "gets back", "planned": "one row per product, with its tax class"}, {"what": "reads per cart", "today": "no read", "planned": "one batch read"}]},
+     "changeDetail": {"why": "Tax depends on each product's tax class, which only the products DB holds.", "rows": [{"what": "sends", "planned": "the product ids of the cart's items"}, {"what": "gets back", "planned": "one row per product, with its tax class"}, {"what": "reads per cart", "planned": "one batch read"}]},
      "issues": [{"rule": "Cross-domain access goes through the owning service; no shared databases.", "source": "Illustrative rule"}],
      "alternatives": [{"id": "via_service", "title": "Call ProductService.Get", "summary": "CartService → ProductService over gRPC", "tradeoff": "One more hop, but the Catalog domain keeps ownership of its data."}]},
     {"id": "product_store", "from": "product_svc", "to": "product_db", "kind": "db", "status": "existing", "label": "load"},

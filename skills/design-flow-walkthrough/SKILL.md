@@ -62,7 +62,7 @@ On a `NEW`/`PENDING` event or a chat message:
    - On either, when the target has a change detail and the question shows it was unclear, correct or extend the detail as well.
    - `challenge` or `choose`: update nodes, edges and every affected flow; add a `decisions` entry. Also add one for anything the user confirmed in chat.
    - A new domain word in your answer goes into `terms`.
-   - Always update `revisionNote`.
+   - Always update `revisionNote`: what this revision changed, without its number (the page writes "Revision N." before it).
    - On a map where `changed` or `proposed` elements have no change detail (the server prints how many), the first publish needs one on each of them, whatever it is for, the closing revision included. Before writing them, tell the user in chat how many elements need a detail first and about how long that takes (about 30 seconds an element).
 4. `shasum -a 256 <folder>/model.json`, then `node <skill>/live/publish.mjs <folder> <draft.json> <sha> <feedback-id>...` with only the ids you handled. Pass ids as separate arguments (zsh does not split an unquoted `$IDS`). On "Model changed", rebase on the new model.
 5. Reply in chat in 2–4 lines: the answer or what changed. The page refreshes in place.
