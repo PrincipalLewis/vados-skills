@@ -104,13 +104,13 @@ Each source, checked against `main` at `42c3414`. The skill sends nothing anywhe
 
 | Metric | Source | Status | Action needed |
 |--------|--------|--------|---------------|
-| Primary | `live/server.mjs` L87-90 appends each page entry to `feedback.ndjson` with `type`, `targetType`, `targetId`, `revision` and `createdAt`; the types are `note`, `choose`, `challenge`, `explain` (`live/model.mjs` L7) | FIRING: the 6 questions of the walk before the release were logged and answered | the counting script is not in the repo: write it from the counting rule before Day 7 |
+| Primary | `live/server.mjs` L87-90 appends each page entry to `feedback.ndjson` with `type`, `targetType`, `targetId`, `revision` and `createdAt`; the types are `note`, `choose`, `challenge`, `explain` (`live/model.mjs` L7) | FIRING: the 6 questions of the walk before the release were logged and answered | none: the counting script exists, kept on the owner's machine outside this repo; checked on test folders against hand counts |
 | Secondary | the `text` of the same entries | FIRING | none; sorted by hand |
-| Today texts wrong | a re-read by hand | NO SOURCE in the skill: neither `SKILL.md` nor `references/model.md` asks for the 5-cell re-read | the owner does it at each map's first revision, from the first map after the release; or the skill gains the step in a later change |
+| Today texts wrong | the re-read, in the skill since #37 | IN THE SKILL: `SKILL.md` L45, before the first revision goes to the user a subagent that did not write them reads 5 Today cells against the code at each element's `source` and says in chat how many were wrong | none for maps written by an installed copy updated after #37; for maps before that, the owner does it |
 | "This is wrong" | `challenge` entries without `optionId` in `feedback.ndjson` | FIRING on reading the code (`live/graph.html` L469); the walk before the release logged none | none |
 | `uncertain` share | `status` in `model.json` | FIRING | none; same script |
-| Authoring time | the author's statement | NO SOURCE: `SKILL.md` L43 and L66 tell the user the estimate (about 30 s an element) before the pass, not the time it took | the owner notes the time, from the first map after the release; or the skill gains the step in a later change |
-| Model growth | `model.json` by script | UNKNOWN until the script exists | same script |
+| Authoring time | the author's statement, measured since #37 | IN THE SKILL: `SKILL.md` L45 and L68, the details are written in one pass with `date` before and after, and the time is said in chat | as above |
+| Model growth | `model.json` by script | FIRING: the counting script prints it | none |
 | H12 | the strict level of `live/model.mjs`, run by `publish.mjs` on every publish | FIRING: a publish with a flagged element without detail is refused | none |
 
 No dashboard: the counts come from the map folders on the owner's machine. They stay there and only counts go into this file.
@@ -127,8 +127,9 @@ Day 7 check-in: 2026-12-18
 Day 30 retrospective: 2027-01-10
   -> Run `/measure` with "day 30" argument
 
-Guardrail monitoring: at each map's first revision, by the owner, from the first map after the release
-  -> Capture now (lost if missed): re-read 5 Today cells; note the time of the detail pass; list the ids of entries a session sent
+Guardrail monitoring: at each map's first revision
+  -> The skill (installed copy updated after #37): re-reads 5 Today cells; says the measured time of the detail pass
+  -> The owner (lost if missed): the ids of entries a session sent; the two above for maps written before the update
   -> Alert on: a wrong Today text; "This is wrong" on an element with a detail; uncertain above 3%; authoring time or model growth doubled
   -> On an alert: read the entries; the owner decides to keep, change or roll back
 ```
