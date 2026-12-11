@@ -10,7 +10,7 @@ confidence: Low
 
 Nothing new is drawn. The reader's entries use the page's existing waiting signals, its answers use the status bar, and W21 uses the line under the note box. The owner reads three chat outputs (T1, T2, T8), whose form is set below. `live/graph.html` does not change, so none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75) is triggered.
 
-Line numbers are `live/graph.html` at this branch. Wordings W1-W33 and renders T0-T11: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md). Flow and decisions D1-D8: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Reader address: ADR-006.
+Line numbers are `live/graph.html` at this branch. Wordings W1-W36 and renders T0-T11: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md). Flow and decisions D1-D8: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Reader address: ADR-006.
 
 ## Constraints
 
@@ -141,8 +141,9 @@ Nothing is cut. `.status` and `.notice` have no overflow rule, so long text wrap
 |---|---|---|
 | `challenge` with a typed note | W21 + " Your note is still here." (T10, 22 words, 118 characters) | `--muted`, 13 px, `role="status"`, the same as "Write a note before sending" today |
 | `choose`, or an empty "Use this instead" | W21 (17 words, 93 characters) | the same |
+| an `explain` or `note` once 60 reader entries are stored since the server started (429; no case reaches it, the cap is at most 20) | W34, plus " Your note is still here." when the note held text (16 words, 89 characters; 11 and 64 without) | the same |
 
-The page adds the suffix itself (L480). The server sends only W21 (api contracts).
+The page adds the suffix itself (L480). The server sends only W21 or W34 (api contracts).
 
 ### Patterns
 - **Waiting:** "Claude is writing an answer…" (L467); no spinner, no new motion.
@@ -179,9 +180,9 @@ Each would trigger all 18 hand checks by the change-detail rule. Below are the o
 
 D2 and D4 stay as the ux spec decided: no change. The ux spec's next steps asked this step to confirm them.
 
-## Spec-proof changes (listed, not made)
+## Spec-proof changes (item 1 made in the phase 5 review, item 2 not made)
 
-1. **T4's heading** says "the page writes "Revision N." before it". On an answer revision the page writes `Updated to revision N: ` (L532). `Revision N. ` shows only when the page loads. Reword it to: `(page status bar; the page writes "Updated to revision N: " before it, or "Revision N. " when the page loads)`.
+1. **T4's heading** said "the page writes "Revision N." before it". On an answer revision the page writes `Updated to revision N: ` (L532); `Revision N. ` shows only when the page loads. Made in the phase 5 review: the heading now says so.
 2. **T8 and part 3's T8 row (FR-013 AC 5), only if phase 7 sees lines join:** one blank line between blocks in every T8 render, and the 26-line cap counts lines with text.
 
 ## Questions and answers
@@ -200,7 +201,6 @@ Automatic mode: no one was asked. Each question a step asks is answered from the
 | 6 | Where to write? | `specs/20-product/map-recheck-ui-spec.md` and its row in `index.md`, not `specs/26-ui/` | initiative brief, Setup |
 | 6 | A tokens file (6.2)? | Not written: no token changes, and the run allows this file and the index row only | the run's task |
 | 6 | Branch, staging, commit, push (6.3)? | Skipped. Two other skills share this worktree, and the orchestrator commits each skill's files apart | the run's task |
-| - | Telegram notice | Skipped: Telegram is not connected | initiative brief, Setup |
 
 ## Next steps
 

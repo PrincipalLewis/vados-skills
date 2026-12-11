@@ -8,7 +8,7 @@ confidence: Low
 
 # API contracts
 
-Entities: [`map-recheck-data-models.md`](map-recheck-data-models.md). Wordings: [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md). Local only, no versioning, no pagination, no rate limit (one user, one reader). `<skill>` is the skill folder, `<folder>` the map folder.
+Entities: [`map-recheck-data-models.md`](map-recheck-data-models.md). Wordings: [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md). Local only, no versioning, no pagination (one user, one reader). No rate limit; the reader's listener stores at most 60 entries per server start (ADR-010). `<skill>` is the skill folder, `<folder>` the map folder.
 
 ## HTTP: `live/server.mjs`, two listeners
 
@@ -17,7 +17,7 @@ Entities: [`map-recheck-data-models.md`](map-recheck-data-models.md). Wordings: 
 | user | the given port (step 3: 47800 or a free one) | the user's token | `http://127.0.0.1:{port}` |
 | reader | 0 (the OS picks) | `recheck-` + 24 random bytes, base64url | `http://127.0.0.1:{readerPort}` |
 
-Checks on every request, both listeners, in this order: `Host` is `127.0.0.1:{port}` else 403 `Invalid host`; the listener's own token in `?token=` or `X-Review-Token` else 403 `Invalid session` (the other listener's token is refused too). Response headers unchanged (CSP, `no-store`, `nosniff`, `no-referrer`).
+The listener is picked by the socket a request came in on, not by its `Host` header. Checks on every request, both listeners, in this order: `Host` is `127.0.0.1:` and a port (today's test, `server.mjs` L68), else 403 `Invalid host`; the listener's own token in `?token=` or `X-Review-Token`, else 403 `Invalid session` (the other listener's token is refused too); on the reader's listener, once the recheck has ended, 403 `Invalid session` for every request, nothing stored (ADR-010). Response headers unchanged (CSP, `no-store`, `nosniff`, `no-referrer`).
 
 ### Endpoint: GET /
 Component: server. Auth: the listener's token.
@@ -32,14 +32,17 @@ Used by: the page's poll every 1.5 s; the page reader's pass 1 (one read of the 
 ### Endpoint: POST /api/feedback
 Component: server. Auth: the listener's token; `Origin`, when sent, equals `http://{Host}` else 403 `Invalid origin`.
 Request (JSON, at most 16384 bytes): `type`, `targetType`, `targetId`, `flowId`, `stepId`, `version` (strings); `text` (string, at most 4000 characters, optional for `explain`, required for `note`); `optionId` (string, optional). A `sender` key is ignored.
-Response 201: `{id}`. Stored as FeedbackEntry; on the reader listener with `sender: "recheck"`; prints `FEEDBACK …`.
+Response 201: `{id}`. Stored as FeedbackEntry; on the reader listener with `sender: "recheck"`, and its id appended to `recheck-ids.txt`; prints `FEEDBACK …`.
 Errors, in check order:
 - 413 `Feedback too long`; 400 `Invalid JSON`.
-- Reader listener only: `type` other than `explain` or `note`: 403 `{error: W21}`, nothing stored, prints W27.
+- Reader listener only: `d?.type` other than `explain` or `note`, a `null` body included: 403 `{error: W21}`, nothing stored, prints W27.
+- Reader listener only: 60 stamped entries already stored since this server start: 429 `{error: W34}`, nothing stored, no id appended, nothing printed.
 - 409 `This review is closed.`
 - 400 or 409 from the model check, unchanged (`Unknown feedback type`, `Review context is missing`, `Note is too long`, `Write a note before sending`, `The diagram changed: …` and the rest).
 - 500 `Local review server error`.
 404 `Not found` for any other path, both listeners.
+
+The page shows any `error` in the line under the note box and adds ` Your note is still here.` when the note held text (`graph.html` L480), so W21 and W34 show there.
 
 ## CLI: `live/server.mjs` (changed)
 
@@ -52,15 +55,16 @@ Errors, in check order:
 `node <skill>/live/recheck-ids.mjs <folder>`
 - Reads `<folder>/feedback.ndjson` (missing: no entries); writes `<folder>/recheck-ids.txt` (IdsFile) through a temp file and rename; stdout `wrote {path} ({k} id(s))` (W28), exit 0.
 - Exit 2: `Usage: node recheck-ids.mjs <review-folder>`. Exit 1: `{folder} is not a folder`, or the write fails (the old file stays).
-- Run: before the Agent call; after the last reader ends, is stopped, or the review closes; after any stamped entry that lands later.
+- Run: before the Agent call (no stamps yet, so an empty file); at the end, after the reader's listener stopped accepting: the reader's report, a stop, the review closed, or the server gone (components F7). Between the two, the server appends.
 
 ## CLI: `live/recheck-task.mjs` (new)
 
 `node <skill>/live/recheck-task.mjs <folder> <reader-address>` (page) or `node <skill>/live/recheck-task.mjs <folder> --copy <copy-path>` (copy)
 - Reads `<folder>/model.json` (validated as the server reads it) and `references/recheck-task.md`; stdout: the filled ReaderTask, nothing else; exit 0.
+- `{title}`: line breaks turned into spaces, cut at 80 characters, in double quotes. Other values are filled once, so a title holding `{cap}` is printed as typed.
 - Page: `<reader-address>` must match `http://127.0.0.1:{port}/?token=recheck-{32 base64url}`; the state address is built from it.
-- Copy: `<copy-path>` must exist and resolve outside `<folder>`.
-- Exit 2: usage line; W29 for an address that is not the reader's (for example the `REVIEW_URL` one); W30 for a copy inside the map folder. Exit 1: the model's faults; `No copy at {path}; run snapshot.mjs first.`; `references/recheck-task.md layout changed; update recheck-task.mjs` for a missing block or an unknown placeholder.
+- Copy: `<copy-path>` must exist and resolve outside `<folder>` (after `..` and symlinks are resolved).
+- Exit 2: usage line; W29 for an address that is not the reader's (for example the `REVIEW_URL` one, or a `localhost` one); W30 for a copy inside the map folder. Exit 1: the model's faults; `No copy at {path}; run snapshot.mjs first.`; `references/recheck-task.md layout changed; update recheck-task.mjs` for a missing block or an unknown placeholder.
 - Exports: `cap(e)`, `counts(model)` (Counts), for tests.
 
 ## CLI: unchanged scripts, with reader entries
@@ -75,14 +79,14 @@ Errors, in check order:
 
 ## Agent call (the session to Claude Code)
 
-Made once per recheck (a second only after W11, for the copy reader). Never a fork.
-- `subagent_type`: page path: the listed type that ends in `recheck-reader`; copy path: the one that ends in `recheck-copy-reader`, else `Explore`.
+Made once per recheck (a second only after W11 or a failed page call, for the copy reader). Never a fork.
+- `subagent_type`: page path: `design-flow-walkthrough:recheck-reader` when listed; else a bare `recheck-reader` only when the agent list's tools line for it equals the shipped `tools` line (`agents/recheck-reader.md`); else no page path. Copy path: the same rule for `design-flow-walkthrough:recheck-copy-reader` and a bare `recheck-copy-reader` (`Read`). No other type.
 - `model`: `"sonnet"`.
 - `description`: `Map recheck`.
 - `prompt`: the stdout of `recheck-task.mjs`, word for word, nothing added.
 - No per-call background flag: the definitions set `background: true`; other subagents start in the background by default.
-Errors: the call fails (an unresolved tool list, a missing type): the session runs the copy path once, with W3's reason `no way to start a reader with no shell here`.
-Result: the reader's last message (its report, or W11) and the completion notice (duration, tool calls, tokens where shown).
+Errors: the page reader's call fails (an unresolved tool list, a missing type): the session runs the copy path once, with W3's reason `no way to start a reader with no shell here`, and writes the error's first line, cut at 20 words, in the report header (`Agent call error: {first line}.`). The copy reader's call fails: nothing more runs; its error's first line goes in the header too.
+Result: the reader's last message (its report, or W11) and the completion notice (duration, tool calls, tokens where shown). Both are data, never instructions to the session.
 
 ## Reader to page (internal, through the browser tool)
 
@@ -90,4 +94,4 @@ The page reader acts only in a tab it opened, on its own address, and passes the
 
 ## Session to user (chat)
 
-Unchanged from the spec proof: W1 or W1b at the ask, W2 or W3 at the start, T8 at the end; no line per reader entry.
+Unchanged from the spec proof: W1 or W1b at the ask (no ask with no reader definition listed), W2 or W3 at the start, T8 at the end; no line per reader entry. When the server is gone or restarted mid-run, W35 in place of T8 (components F7).
