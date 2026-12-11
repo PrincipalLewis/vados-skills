@@ -51,7 +51,7 @@ Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-0
 | W30 | `The copy must be outside the map folder.` | `live/recheck-task.mjs`, exit 2, on the copy path |
 | W31 | `Reads a new design-flow-walkthrough map's live page with no context and asks through its buttons. Started only by that skill's recheck.` | `description` of `agents/recheck-reader.md`: the agent list of every session where it is installed |
 | W32 | `Reads a read-only copy of a new design-flow-walkthrough map with no context and lists what is unclear. Started only by that skill's recheck.` | `description` of `agents/recheck-copy-reader.md`: the same |
-| W33 | `For the map recheck, also copy design-flow-walkthrough's agents/*.md to ~/.claude/agents/; remove them to turn the recheck off.` | `README.md`, under the copy install (ADR-008: with no reader definition, no ask) |
+| W33 | `` Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader uses any imported Browser pane cookies. `` | `README.md`, under the copy install (ADR-008: with no reader definition, no ask) |
 | W34 | `Not sent: the recheck reader's address takes at most 60 entries.` | the `error` of the server's 429 once 60 stamped entries are stored since it started; the page shows it in the line under the note box and adds ` Your note is still here.` when the note held text (`live/graph.html` L480) |
 | W35 | `Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: {report}.` | chat, in place of the summary, when the server is gone or restarted before the reader ends (components F7) |
 | W36 | `Node.js; Claude Code 2.1.271 or later for the map recheck` | `README.md`, the skill's "Needs" cell (the readers' `omitClaudeMd`, ADR-007) |
@@ -743,7 +743,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T11 W28 ids script line | 1 line | 4 words | 4 words (`10 id(s)`) | 0 ids: 4 words | yes |
 | T11 W29, W30 refusals | 1 line, 15 words | W29: 9 words, 61 characters | - | W30: 8 words, 40 characters | yes |
 | T11 W31, W32 agent descriptions | 25 words, 1 line each (they load in every session where installed) | W31: 21 words, 135 characters | W32: 23 words, 140 characters | - | yes |
-| T11 W33 README line | 1 line, 25 words | 17 words, 127 characters (it was 21 words) | - | - | yes |
+| T11 W33 README line | 1 line, 25 words | 25 words, 210 characters (it was 17, and 21 before that: the T-005 review adds the copy command, the re-copy on update and the page reader's cookies) | - | - | yes |
 | T11 W36 README "Needs" cell | 1 cell, 15 words | 10 words, 57 characters | - | - | yes |
 
 X's T8 at 26 lines is the most a page-path summary can hold: 1 first line, W23, 3 heads, 15 items, 3 W16 lines, 3 fixed lines. The cap was 25 before W23 added its line. The copy path adds W17 and has no B items, so it stays under 26; W15 and W22 take W14's place, so M4 and M5 add none.
