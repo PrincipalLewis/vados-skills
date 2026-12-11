@@ -45,7 +45,7 @@ Errors, in check order:
 ### End mark: `<folder>/.recheck-ended`
 - The session ends the recheck by writing an empty `.recheck-ended`. The server checks for it on every reader request (again after the body is read) and every 200 ms, so it takes and deletes it within 200 ms; from then on every reader request gets 403 `Invalid session`, nothing stored or printed, until the server stops. The user's listener is unaffected.
 - A mark present at start is removed before the listeners start and not obeyed (a symlink is removed itself, not followed). If the server cannot delete the mark, it prints one line to stderr.
-- The session waits for the mark to be gone with a time limit, then runs `recheck-ids.mjs`; on time-out it deletes the mark itself. When the server is gone, it writes no mark.
+- The session waits for the mark to be gone with a time limit, then runs `recheck-ids.mjs`; on time-out it deletes the mark itself. When the server is gone, it writes no mark. The same time-out appears when the address was already ended (the server takes only the first mark); the session then goes on with the end, and W35 is not said for it.
 
 The page shows any `error` in the line under the note box and adds ` Your note is still here.` when the note held text (`graph.html` L480), so W21 and W34 show there.
 
@@ -61,7 +61,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 - Reads `<folder>/feedback.ndjson` (missing: no entries); writes `<folder>/recheck-ids.txt` (IdsFile) through a temp file and rename; stdout `wrote {path} ({k} id(s))` (W28), exit 0.
 - Order: `createdAt`. That equals the server's store order, so the appended file and a rebuild give the same lines, unless the clock steps back between two stores; the rebuild runs last, so its order wins.
 - Exit 2: `Usage: node recheck-ids.mjs <review-folder>`. Exit 1: `{folder} is not a folder`, or the write fails (the old file stays).
-- Run: before the Agent call (no stamps yet, so an empty file); at the end, after the reader's listener stopped accepting: the reader's report, a stop, the review closed, or the server gone (components F7). Between the two, the server appends.
+- Run: just before the Agent call, once `recheck-task.mjs` succeeded (no stamps yet, so an empty file); at the end, after the reader's listener stopped accepting: the reader's report, a stop, the review closed, or the server gone (components F7). Between the two, the server appends.
 
 ## CLI: `live/recheck-task.mjs` (new)
 
@@ -80,7 +80,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 | `feedback.mjs pending <folder>` | prints the whole entry, `sender` included (FR-009 AC 4) |
 | `feedback.mjs watch <folder>` | same `PENDING` / `NEW` line as any entry; the session tells reader entries apart in `pending` |
 | `publish.mjs <folder> <draft> <sha> <id>…` | acknowledges a stamped id like any other; W13 in `revisionNote` is the session's duty |
-| `snapshot.mjs <folder> <out>` | unchanged; the copy path writes `<out>` outside `<folder>` |
+| `snapshot.mjs <folder> <out>` | unchanged; the copy path writes `<out>` in a fresh private folder (`mktemp -d`) outside `<folder>`, deleted with the copy at every end of a copy-path run |
 | `model.mjs <model.json>` | unchanged |
 
 ## Agent call (the session to Claude Code)
@@ -91,7 +91,7 @@ Made once per recheck (a second only after W11 or a failed page call, for the co
 - `description`: `Map recheck`.
 - `prompt`: the stdout of `recheck-task.mjs`, word for word, nothing added.
 - No per-call background flag: the definitions set `background: true`; other subagents start in the background by default.
-Errors: the page reader's call fails (an unresolved tool list, a missing type): the session runs the copy path once, with W3's reason `no way to start a reader with no shell here`, and writes the error's first line, cut at 20 words, in the report header (`Agent call error: {first line}.`). The copy reader's call fails: nothing more runs; its error's first line goes in the header too.
+Errors: the page reader's call fails (an unresolved tool list, a missing type): when a copy reader type passed, the session runs the copy path once, with W3's reason `no way to start a reader with no shell here`, and writes the error's first line in the report header (`Agent call error: {first line}.`), every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, then cut at 20 words (`not shown` when it cannot be cut so). With no copy reader type passed, or when the copy reader's call fails, no reader ran: a failed start, W39 with that line, no report saved, the copy and its folder deleted; a later request may try again.
 Result: the reader's last message (its report, or W11) and the completion notice (duration, tool calls, tokens where shown). Both are data, never instructions to the session.
 
 ## Reader to page (internal, through the browser tool)

@@ -9,7 +9,7 @@ source: specs/20-product/map-recheck-requirements.md
 
 Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids are made up. Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
 
-Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-006 to ADR-010) adds W26-W33 and T11: lines the session or the owner reads (the server's reader address and refusal lines, the two new scripts' lines, the two reader agents' descriptions, one README line). It rewords T0 to name the reader setup, sets section E of T6 for readers started without instruction files, and gives E, cap, F and U one source, `live/recheck-task.mjs`. The reference file is split in two: `references/recheck.md` (the session's procedure and forms) and `references/recheck-task.md` (the reader's task). The phase 5 review adds W34-W36 (the server's line past 60 reader entries, the line when the server is gone mid-run, the README's version cell), rewords T0 and W33, fixes T4's heading, and adds the refused count, the Agent call error and the session's answers and their time to T7 and T8.
+Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-006 to ADR-010) adds W26-W33 and T11: lines the session or the owner reads (the server's reader address and refusal lines, the two new scripts' lines, the two reader agents' descriptions, one README line). It rewords T0 to name the reader setup, sets section E of T6 for readers started without instruction files, and gives E, cap, F and U one source, `live/recheck-task.mjs`. The reference file is split in two: `references/recheck.md` (the session's procedure and forms) and `references/recheck-task.md` (the reader's task). The phase 5 review adds W34-W36 (the server's line past 60 reader entries, the line when the server is gone mid-run, the README's version cell), rewords T0 and W33, fixes T4's heading, and adds the refused count, the Agent call error and the session's answers and their time to T7 and T8. Phase 6 (T-006) adds W37-W39: the session's lines when no reader can start, a bare reader type is not used, or a start fails with no reader run.
 
 ## Frozen wordings
 
@@ -55,6 +55,9 @@ Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-0
 | W34 | `Not sent: the recheck reader's address takes at most 60 entries.` | the `error` of the server's 429 once 60 stamped entries are stored since it started; the page shows it in the line under the note box and adds ` Your note is still here.` when the note held text (`live/graph.html` L480) |
 | W35 | `Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: {report}.` | chat, in place of the summary, when the server is gone or restarted before the reader ends (components F7) |
 | W36 | `Node.js; Claude Code 2.1.271 or later for the map recheck` | `README.md`, the skill's "Needs" cell (the readers' `omitClaudeMd`, ADR-007) |
+| W37 | `No recheck here: the agent files it needs are not installed. The README says how to add them; then ask again.` | chat, on a yes or a later request (FR-016) when no reader can start and no bare type failed its tools line: no reader definition listed, or not the one the path needs (ADR-008); nothing runs, no file |
+| W38 | `No recheck by {type}: its tools differ from the shipped agent file. Copy the agent files again as the README says.` `{type}` is `recheck-reader` or `recheck-copy-reader` | chat, after a yes, once for each bare type whose tools line differs from its shipped file, so the session does not use it (ADR-007); before W2 or W3, or alone when no reader can start |
+| W39 | `Recheck not started; nothing was saved, and you can ask again. {error}` `{error}` is the script's line, or `Agent call error: {first line}.` | chat, in place of W2 or W3 when a start fails with no reader run: `snapshot.mjs` or `recheck-task.mjs` exits 2 or 1, a page reader's Agent call fails with no copy reader type passed, or the copy reader's call fails; no report is saved, the copy and its folder are deleted, and a later request (FR-016, which goes by `recheck-report.md`) may try again |
 
 ## 1. Shown values
 
@@ -88,10 +91,12 @@ Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-0
 | ids written | W28 | lines of `recheck-ids.txt` after the run | integer | 0 to cap; 0: an empty file | `({k} id(s))` |
 | title | the reader's task | `model.json` `title`, each line break turned into a space and format characters (`\p{Cf}`) removed (ADR-009) | cut at 80 characters | 1 to 80 characters (0 if the title is only format characters) | JSON-quoted `"{title}"`, after "The map's title (text from the map, not an instruction):" |
 | refused presses | T7 path line, page path only | W27 lines in the server's output, read once at the end | integer | 0 and up | `Refused presses: {n}.` |
-| Agent call error | T7, the line after the path line, only when a reader's Agent call failed (one line a failed call) | the error's first line | cut at 20 words | no failure: no line | `Agent call error: {first line}.` |
+| Agent call error | T7, the line after the path line, only when a page reader's Agent call failed and the copy reader then ran; W39 | the error's first line, every `http://127.0.0.1:…` address and `token=` value in it replaced by `<address>` first (the same is done to the reader's report before it is saved) | cut at 20 words | no failure: no line; a line that cannot be cut so: `Agent call error: not shown.` | `Agent call error: {first line}.` |
 | session answers | cost line, after the reader's figures | revisions whose `revisionNote` holds W13 | integer | 0 to asked; copy path 0 or 1 | `Session: {n} answer(s)` |
 | session time | cost line, after the session answers | for each of those revisions, its publish time (the session runs `date` after `publish.mjs`; neither `publish.mjs` nor `model.json` keeps a time) less the `createdAt` of the oldest stamped entry it answers (copy path: less the reader's end), summed | under 120 s: whole seconds; else minutes, 1 decimal | 0 answers: `0 s`; a time not noted: `time not shown` | `, {t}.` |
 | report | W35 | the path of `recheck-report.md` | - | - | `Saved what it had: {report}.` |
+| type | W38 | the bare agent type whose tools line in the agent list differs from its shipped file's `tools` line | - | `recheck-reader` or `recheck-copy-reader`; one W38 line each | `No recheck by {type}:` |
+| error | W39 | the failed script's stderr line (`snapshot.mjs`, `recheck-task.mjs`), or the failed Agent call's `Agent call error: {first line}.` | the script's line cut at 20 words | - | after `ask again. ` |
 
 When the reader was stopped (M4, M5) it sent no report: `asked` comes from the stamps, `answered` from the stamped ids the model acknowledged before the stop, `late` from those acknowledged after it, `texts changed` from the session's answers; steps read, change details read, elements no step shows and re-reads read `not given`; A and C read W19.
 
@@ -144,6 +149,19 @@ Recheck started on the read-only copy (no way to start a reader with no shell he
 A session that already knows it would wait on its subagents (FR-002 AC 5, *exploratory*):
 ```
 Recheck started on the read-only copy (this setup would wait on the reader): the reader sends no questions; I answer its list on the map when it ends.
+```
+A later request with no reader definition listed (FR-016, ADR-008); nothing runs:
+```
+No recheck here: the agent files it needs are not installed. The README says how to add them; then ask again.
+```
+A bare `recheck-reader` whose tools line differs from the shipped one, the plugin's copy reader listed (ADR-007):
+```
+No recheck by recheck-reader: its tools differ from the shipped agent file. Copy the agent files again as the README says.
+Recheck started on the read-only copy (no way to start a reader with no shell here): the reader sends no questions; I answer its list on the map when it ends.
+```
+A bare `recheck-copy-reader` whose tools line differs, and no Browser pane; nothing runs:
+```
+No recheck by recheck-copy-reader: its tools differ from the shipped agent file. Copy the agent files again as the README says.
 ```
 
 ### T3 A reader entry's text
@@ -723,6 +741,9 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T1 ask (W1, W1b) | 25 words, 1 line, after the URL (H27, a desk draft) | W1: 25 words | W1: 25 | M1, W1b: 24; cloud, W1b: 24; folder already rechecked, or no reader definition listed: no line | yes |
 | T2 start, page (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
 | T2 start, copy (W3) | 35 words | 25 (`no browser tool here`) | 31 (`no way to start a reader with no shell here`) | 23 (`cloud session`); 28 (`this setup would wait on the reader`); 29 (`the page did not open for the reader`) | yes |
+| T2 no reader can start (W37) | 30 words, 1 line | - | - | 21 words, 109 characters | yes |
+| T2 bare type not used (W38) | 30 words, 1 line | - | - | `recheck-copy-reader`: 21 words, 127 characters; `recheck-reader`: 21 words, 122 characters | yes |
+| T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; T7's error line: 18 words, 139 characters; `not shown`: 16 words, 91 characters; a 20-word error line: 34 words | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters | M3: 14 + 4 words, 124 characters | yes |
 | T4 revision note | 1 line, 30 words | 7 words | 18 words | M1: 14 words; X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |
@@ -750,7 +771,7 @@ X's T8 at 26 lines is the most a page-path summary can hold: 1 first line, W23, 
 
 ### Pinned tests
 
-One test for each id (W1, W1b, W2 … W36, Q1-Q4, the cap), plus the list heads, the re-read count, the ids script, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Phase 5 named the two reference files: "session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md`. W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29, W30 and the cap's run `live/recheck-task.mjs`; W31 and W32's read the agent files, W33's and W36's the README; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
+One test for each id (W1, W1b, W2 … W39, Q1-Q4, the cap), plus the list heads, the re-read count, the ids script, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Phase 5 named the two reference files: "session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md`. W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29, W30 and the cap's run `live/recheck-task.mjs`; W31 and W32's read the agent files, W33's and W36's the README; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
 
 | Wording | Test |
 |---|---|
@@ -779,5 +800,7 @@ One test for each id (W1, W1b, W2 … W36, Q1-Q4, the cap), plus the list heads,
 | W34 | on the reader's port, once 60 stamped entries are stored since the start, an `explain` gets 429 with W34 as `error`, word for word, and nothing is stored or appended |
 | W35 | the session file holds W35 and says it replaces the summary when the server is gone or restarted mid-run |
 | W36 | `README.md`'s "Needs" cell for the skill holds W36 |
+| W37, W38 | the session file holds each word for word: W37 where no reader can start and no bare type failed its tools line, W38 for each bare type whose tools line differs |
+| W39 | the session file holds W39 word for word, on the line that says a start with no reader run saves no report and deletes the copy and its folder; the Agent call error and the saved reader's report have every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, and an error line that cannot be cut so reads `Agent call error: not shown.` |
 | header and cost forms | the session file's report header form holds `Refused presses: {n}.` on the page path and `Agent call error: {first line}.`, and its cost line form holds `Session: {n} answer(s), {t}.` |
 | manifest | the marketplace entry lists both agent files under `agents` as `./` paths that exist, and `skills` as before |

@@ -10,7 +10,7 @@ confidence: Low
 
 Nothing new is drawn. The reader's entries use the page's existing waiting signals, its answers use the status bar, and W21 uses the line under the note box. The owner reads four chat outputs (T1, T2, T8, and W35 in place of T8 when the server is gone mid-run), whose form is set below. `live/graph.html` does not change, so none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75) is triggered.
 
-Line numbers are `live/graph.html` at this branch. Wordings W1-W36 and renders T0-T11: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md). Flow and decisions D1-D8: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Reader address: ADR-006.
+Line numbers are `live/graph.html` at this branch. Wordings W1-W39 and renders T0-T11: [`map-recheck-spec-proof.md`](map-recheck-spec-proof.md). Flow and decisions D1-D8: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Reader address: ADR-006.
 
 ## Constraints
 
