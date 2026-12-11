@@ -194,8 +194,60 @@ test('the pop-up names a box by its label and an arrow by its two ends and its l
 const el = (tag, text, cls) => ({ tag, text: text ?? '', cls, kids: [], append(...kids) { this.kids.push(...kids); } });
 const said = node => node.text + (node.kids ?? []).map(said).join('');
 
+const VARIANTS = [{ id: 'per_cart', label: 'one call' }, { id: 'per_item', label: 'call per item' }];
+const cols = variants => alone('variantCols', { model: { variants } });
+const shared = { what: 'returns', today: 'prices only', planned: 'prices and tax' };
+const split = { what: 'calls', today: 'nothing', plannedByVariant: { per_item: 'once per item', per_cart: 'once per cart' } };
+
+test('a detail has variant columns only when a row has a Planned per variant: the listed variants first, then any other by its id', () => {
+  assert.deepEqual(plain(cols(VARIANTS)({ rows: [shared] })), []);
+  assert.deepEqual(plain(cols(VARIANTS)({ rows: [shared, split] })), VARIANTS);
+  assert.deepEqual(plain(cols(undefined)({ rows: [split] })), [{ id: 'per_item', label: 'per_item' }, { id: 'per_cart', label: 'per_cart' }]);
+  assert.deepEqual(plain(cols([VARIANTS[0]])({ rows: [split] })), [VARIANTS[0], { id: 'per_item', label: 'per_item' }]);
+});
+
+// A stand-in for a table part: el, plus the style the rows form sets on a Planned cell.
+const part = (tag, text, cls) => ({ ...el(tag, text, cls), style: {} });
+const rowsOf = t => t.kids.flatMap(section => section.kids.map(tr => tr.kids.map(c => [said(c), c.colSpan ?? 1, c.rowSpan ?? 1])));
+
+test('the rows form gives each variant a Planned column, and a row the variants share spans them', () => {
+  const t = alone('rowsForm', { CHG_TEXT: chgText(), el: part, variantCols: cols(VARIANTS) })({ rows: [shared, split, { what: 'holds', today: 'a copy', plannedByVariant: { per_cart: 'nothing' } }] }, 'changed');
+  assert.deepEqual(rowsOf(t), [
+    [['', 1, 2], ['Today', 1, 2], ['Planned', 2, 1]],
+    [['one call', 1, 1], ['call per item', 1, 1]],
+    [['returns', 1, 1], ['prices only', 1, 1], ['prices and tax', 2, 1]],
+    [['calls', 1, 1], ['nothing', 1, 1], ['once per cart', 1, 1], ['once per item', 1, 1]],
+    [['holds', 1, 1], ['a copy', 1, 1], ['nothing', 1, 1], ['Gone', 1, 1]],
+  ]);
+  const [head, body] = t.kids;
+  assert.deepEqual([head.kids[0].kids[2].scope, ...head.kids[1].kids.map(c => c.scope)], ['colgroup', 'col', 'col']);
+  assert.deepEqual(body.kids.flatMap(tr => tr.kids.slice(2).map(c => c.style.borderLeftColor)), Array(5).fill('var(--changed)'));
+});
+
+test('the rows form of a detail without a Planned per variant keeps one Planned column, on a map that lists variants too', () => {
+  const t = alone('rowsForm', { CHG_TEXT: chgText(), el: part, variantCols: cols(VARIANTS) })({ rows: [shared] }, 'changed');
+  assert.deepEqual(rowsOf(t), [[['', 1, 1], ['Today', 1, 1], ['Planned', 1, 1]], [['returns', 1, 1], ['prices only', 1, 1], ['prices and tax', 1, 1]]]);
+});
+
+test('the pop-up is wider for a detail with a Planned per variant', () => {
+  const width = d => alone('chgWidth', { chg: { type: 'node', id: 'a' }, detailOf: () => d, variantCols: cols(VARIANTS) })();
+  assert.equal(width({ rows: [shared] }), 430);
+  assert.equal(width({ rows: [shared, split] }), 560);
+  assert.equal(width(undefined), 430, 'an element that has no detail any more');
+  assert.match(fn('placeChange'), /Math\.min\(chgWidth\(\),/);
+});
+
+test('the sentences form gives one Planned sentence a variant, with the rows the variants share', () => {
+  const form = alone('sentencesForm', { CHG_TEXT: chgText(), el, document: { createTextNode: text => ({ text }) }, variantCols: cols(VARIANTS) });
+  assert.deepEqual(form({ rows: [shared, split] }).kids.map(said), [
+    'Today: returns: prices only; calls: nothing.',
+    'Planned, one call: returns: prices and tax; calls: once per cart.',
+    'Planned, call per item: returns: prices and tax; calls: once per item.',
+  ]);
+});
+
 test('the sentences form lists the rows that have a text, ends with one full stop and says when a side has none', () => {
-  const form = alone('sentencesForm', { CHG_TEXT: chgText(), el, document: { createTextNode: text => ({ text }) } });
+  const form = alone('sentencesForm', { CHG_TEXT: chgText(), el, document: { createTextNode: text => ({ text }) }, variantCols: cols(VARIANTS) });
   const read = rows => form({ rows }).kids.map(said);
   assert.deepEqual(read([{ what: 'returns', today: 'prices only', planned: 'prices and tax' }, { what: 'calls', planned: 'the tax calculator.' }]),
     ['Today: returns: prices only.', 'Planned: returns: prices and tax; calls: the tax calculator.']);
