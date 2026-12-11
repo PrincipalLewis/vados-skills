@@ -5,7 +5,6 @@ created: 2026-12-10
 route: Full Cycle
 phases: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 mode: manual
-igorflow: 1b303de156fc81d20f5871904c79231a85ebfd28
 ---
 
 # Change detail on flagged boxes
