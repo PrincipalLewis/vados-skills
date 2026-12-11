@@ -12,7 +12,7 @@ What ran, and on what:
 - **Commit under test:** `b87277a`, the last one that touches the skill or its tests. The review round's fixes are in it.
 - **Workflow:** run 48676079270 on that commit: 152 tests, 152 pass, none skipped; the picture case ran.
 - **By hand:** copies built from that commit with `snapshot.mjs` (the example 79,425 bytes, `caps` 76,680, `old-map` 76,995), opened as files in a Chromium browser at 1280 × 800. Real pointer, wheel and key events; positions, sizes, focus and texts read from the page by read-only helpers appended to the check copies (the helpers are not in the repository).
-- **By helper sessions:** the pictures, the project checks and two reading lines (one session); the copy on the artifact host, in a signed-in Chrome, judged by screenshots (another). Where a helper reported a gap, the place was read again.
+- **By helper sessions:** the pictures, the project checks and two reading lines (one session); the copy on the artifact host, in a signed-in Chrome, judged by screenshots (another). Where a helper reported a gap, the requirement's line was read again; two helpers agree on the two lines of TC-029.
 
 ## Summary
 
@@ -25,6 +25,8 @@ What ran, and on what:
 | **Total** | **35** | **1** | **0** | **36** |
 
 No whole case was skipped; four parts of cases were not run (see "Skipped").
+
+Five passing cases are judged against the build where phase 6 built it differently from the requirement's text (the deviations in `../60-implementation/summary.md`; the plan marks each): TC-010, TC-017, TC-023, TC-024, TC-025. TC-022 is of the same family and is reported as a failure, because there the reader sees the difference. Judged against the text, each of the five would be a failure of the same kind; that judgement is the owner's.
 
 ## Results by case
 
