@@ -1,16 +1,11 @@
 # Specs
 
-Working files of changes to the skills in this repo, one folder per phase.
+What is kept of the changes to the skills in this repo: one page per feature, its decisions and its measurement. Each orchestrator run's full documents stay in the git history; the feature page links to them.
 
-| Folder | Holds |
+| File or folder | Holds |
 |---|---|
-| [00-vision](00-vision/index.md) | Initiative briefs and phase logs |
-| [10-research](10-research/index.md) | Problem briefs, research, hypotheses, validation |
-| [20-product](20-product/index.md) | Product spec: stories, requirements, spec proof, UX |
-| [30-architecture](30-architecture/index.md) | Components, data models, interface contracts |
+| [change-detail-on-flagged-boxes.md](change-detail-on-flagged-boxes.md) | The change detail of the design-flow-walkthrough map: what it is, the hand checks, known limits, what is not built, the rollback |
 | [40-decisions](40-decisions/index.md) | Architecture decision records |
-| [50-dev-plan](50-dev-plan/index.md) | Dev tasks with order and dependencies |
-| [60-implementation](60-implementation/index.md) | Session log; implementation summary with deviations and files |
-| [70-qa](70-qa/index.md) | Test strategy; test plan and results of phase 7 |
-| [80-devops](80-devops/index.md) | Release record: what is released, rollback, checks after the merge |
-| [90-measurement](90-measurement/index.md) | Measurement plan and results: Day 7 and Day 30 |
+| [90-measurement](90-measurement/index.md) | The measurement plan and results of the change detail, Day 7 (2026-12-18) and Day 30 (2027-01-10) |
+
+A new run in this repo numbers its ADRs from 006. Until 2027-01-10, `90-measurement/results.md` belongs to the change detail.
