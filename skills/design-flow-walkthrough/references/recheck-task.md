@@ -22,7 +22,7 @@ Before the first flow, open the model text once in your tab and read it whole: e
 
 Pass 2: the walk
 Open your page in the same tab. Take the first flow from step 1 and go through each step in order with "Next ▶"; then each next flow the same way. At each step read the step's title and text, the selected box or arrow in the side panel (its description, and its change detail, opened), and the boxes the step's arrow joins.
-After the last flow, read the {unshown} elements no step shows. Press "Show full map", then "Fit". Select each box not yet read: boxes are buttons; select a group by the name in its header, never its "−". Then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow. The panel then reads "Selected connection" and "A → B". Stop when all are read or every arrow was tried.
+After the last flow, read the {unshown} elements no step shows. Press "Show full map", "Expand all", then "Fit". Select each box not yet read: boxes are buttons; select a group by the name in its header, never its "−". Then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow. The panel then reads "Selected connection" and "A → B". Stop when all are read or every arrow was tried.
 
 At each place, ask yourself:
 1. Can I say what this does in my own words?
@@ -92,7 +92,7 @@ Rules
 
 The read
 The copy is a read-only copy of the map's page. The map is the JSON after `window.__SNAPSHOT__=` in its first script: model.flows holds the flows and their steps (edge, also, title, text), model.nodes the boxes, model.edges the arrows (label, description, changeDetail, explain), and model.terms the terms ("Terms used here"). Read the copy whole; if a read is cut, read the rest in parts.
-Take the first flow from step 1 and go through each step in order; then each next flow the same way. At each step read its title and text, the arrow it names in edge (and also), with its label, description and change detail, and the boxes that arrow joins. Then read the {unshown} elements no step shows: the boxes that are no end of any step's edge, and the arrows that are no step's edge.
+Take the first flow from step 1 and go through each step in order; then each next flow the same way. At each step read its title and text, the arrow it names in edge (and also), with its label, description and change detail, and the boxes that arrow joins. Then read the {unshown} elements no step shows: the boxes that are no end of any step's edge, and the arrows that are no step's edge (an arrow only in a step's also counts).
 
 At each place, ask yourself:
 1. Can I say what this does in my own words?

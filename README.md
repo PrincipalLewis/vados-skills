@@ -25,7 +25,7 @@ git clone --depth 1 https://github.com/PrincipalLewis/vados-skills /tmp/vados-sk
 cp -R /tmp/vados-skills/skills/<skill> ~/.claude/skills/
 ```
 
-Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader can open any address (map content can leave the machine), with any imported Browser pane cookies.
+Map recheck: `mkdir -p ~/.claude/agents && cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy on each update, remove to turn off; the page reader can open any address (map content can leave the machine), with imported Browser pane cookies.
 
 ## Layout
 
