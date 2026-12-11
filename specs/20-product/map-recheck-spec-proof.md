@@ -7,7 +7,7 @@ source: specs/20-product/map-recheck-requirements.md
 
 # Spec proof: map recheck
 
-Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask, the chat lines, the page's entries and revision notes, the reader's report, the saved report and the ids file. Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids are made up. Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
+Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids are made up. Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
 
 ## Frozen wordings
 
@@ -17,7 +17,7 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 |---|---|---|
 | W1 | `Run a recheck of the map with a Sonnet subagent that has no context? It asks on this page, then reports what was unclear.` | last line of step 3's message, page path |
 | W1b | `Run a recheck of the map with a Sonnet subagent that has no context? It reads a read-only copy, then reports what was unclear.` | the same, where the copy path will run (no browser tool, cloud session, a setup that waits on subagents); `SKILL.md` holds it as a swap of W1's second sentence (T0) |
-| W2 | `Recheck started: a reader with no context is reading the map on the page. Its questions show there as waiting for Claude; at most {cap}.` | chat, on yes, page path |
+| W2 | `Recheck started: a reader with no context is reading the map on the page. Its questions show there as waiting for Claude; at most {cap}. Yours are answered first.` | chat, on yes, page path |
 | W3 | `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` `{reason}` is one of: `no browser tool here`, `cloud session`, `this setup waits on subagents`, `the page did not open for the reader` | chat, on yes, copy path |
 | W4 | `[recheck] Reason: ` | start of every reader entry's text |
 | W5 | `This checks clarity, not facts: a clear text can still be wrong.` | report header, summary |
@@ -36,6 +36,7 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | W18 | `answered; still unclear after the answer` | B summary and C marker |
 | W19 | `Not given: the reader was stopped before its report.` | A and C when the reader was stopped |
 | W20 | `None: no question was asked.` | empty answers section of `recheck-report.md` |
+| W21 | `Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.` | the `error` of the server's 403 to a `challenge` or `choose` from the reader's address; the page shows it in the line under the note box and adds ` Your note is still here.` when the note held text (`live/graph.html` L480) |
 | Q1-Q4 | `Can I say what this does in my own words?` `Is every word explained on the page?` `Does it agree with what I read before?` `Do I know which box or arrow it concerns?` | the reader's task |
 
 ## 1. Shown values
@@ -50,7 +51,7 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | list sizes | summary list heads | lines of A, B, C | integer | 0 and up; 0 shows W6, W7 or W8 | `Unclear ({n}):`, `Asked ({n}):`, `Still unclear ({n}):` |
 | steps read | header | D lines, of the steps of all flows in `model.json` | integer | 0 to N; under N is shown as it is | `Steps: {d} of {N}` |
 | change details read | header | the reader's count, of the elements with a `changeDetail` | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
-| elements no step shows | header | the reader's count, of the boxes and arrows that are no step's arrow and no end of one | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
+| elements no step shows | header | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's arrow and no end of one, counted by the session and given in the reader's task | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
 | duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
 | tool calls | cost line | completion notice | integer | missing: `tool calls not shown` | `tool calls {n}` |
 | tokens | cost line | completion notice | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
@@ -74,7 +75,7 @@ Six cases. **O** ordinary: page path, 2 questions, both answered, 1 text changed
 At the end of step 3, as its item 4:
 ```
 4. Once a map, if its folder has no `recheck-ids.txt`, end that message with "Run a recheck of the map with a Sonnet subagent that has no context? It asks on this page, then reports what was unclear." With no browser tool for `127.0.0.1`, in a cloud session, or where you wait on subagents, put "It reads a read-only copy" for "It asks on this page".
-   Only a yes in chat starts it: follow [references/recheck.md](references/recheck.md). It checks clarity for a reader; the step 2 re-read checks facts against the code and still runs.
+   Only a yes as the user's next chat message starts it: follow [references/recheck.md](references/recheck.md). It checks clarity for a reader; the step 2 re-read checks facts against the code and still runs.
 ```
 W1b is shown as built from this swap; it is never stored whole in `SKILL.md`.
 
@@ -96,7 +97,7 @@ The folder already holds `recheck-ids.txt`, or the server was restarted: no ask 
 
 O, X, M2, M3, M4:
 ```
-Recheck started: a reader with no context is reading the map on the page. Its questions show there as waiting for Claude; at most 10.
+Recheck started: a reader with no context is reading the map on the page. Its questions show there as waiting for Claude; at most 10. Yours are answered first.
 ```
 M1:
 ```
@@ -593,15 +594,28 @@ X: 10 lines, `…0001` to `…0010`, in `createdAt` order; the 2 user entries (`
 M1, M2b: the file exists and is empty (0 bytes).
 M3: 2 lines.
 
+### T10 A refused press (the line under the note box, on the reader's address)
+
+In none of the six cases: the reader's task forbids the press, and the server refuses it if it comes. Nothing is stored and the press does not count toward the cap.
+
+`challenge` with a typed note ("This is wrong"):
+```
+Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment. Your note is still here.
+```
+`choose`, or "Use this instead" with an empty note:
+```
+Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.
+```
+
 ## 3. Renders and length checks
 
 Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newline) on the texts of part 2, `{x}` filled in. Caps from the requirements, `references/model.md` and `live/server.mjs`.
 
 | Shape | Cap | O | X | Missing case | Pass |
 |---|---|---|---|---|---|
-| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27) | draft: 2 lines, 536 bytes, 134 tokens | - | - | yes |
+| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27) | draft: 2 lines, 560 bytes, 140 tokens | - | - | yes |
 | T1 ask (W1, W1b) | 25 words, 1 line, after the URL (H27) | W1: 24 words | W1: 24 | M1, W1b: 24; folder already rechecked: no line | yes |
-| T2 start, page (W2) | 30 words | 25 (cap 10) | 25 (cap 20) | - | yes |
+| T2 start, page (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
 | T2 start, copy (W3) | 35 words | 25 (`no browser tool here`) | 29 (`the page did not open for the reader`) | 23 (`cloud session`) | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters | M3: 14 + 4 words, 124 characters | yes |
 | T4 revision note | 1 line, 30 words | 7 words | 18 words | M1: 14 words | yes |
@@ -613,12 +627,13 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T7 answer lines | 25 words a line | longest 19 | 25 | M3: 20; M2b: W20 | yes |
 | T8 summary | 25 lines; 40 words a line; 5 items a list | 17 lines; longest 21 words | 25 lines; longest 21 | M1: 21 lines; M2b: 10; M3: 17, longest 23; M4: 10, longest 23 | yes |
 | T9 ids | 1 id a line, 36 characters; lines ≤ cap | 2 | 10 (cap 10) | M1: 0 bytes | yes |
+| T10 refused press (W21) | 25 words, 1 line | with a note: 22 words, 118 characters | - | no note (`choose`, an empty "Use this instead"): 17 words, 93 characters | yes |
 
 X's T8 at 25 lines is the most a page-path summary can hold: 1 first line, 3 heads, 15 items, 3 W16 lines, 3 fixed lines. The copy path adds W17 and has no B items, so it stays under 25; W15 takes W14's place, so M4 adds none.
 
 ### Pinned tests
 
-One test for each id (W1, W1b, W2 … W20, Q1-Q4, the cap): a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Each reads the recheck reference file (named in phase 5) or `SKILL.md`, and fails when a wording changes.
+One test for each id (W1, W1b, W2 … W21, Q1-Q4, the cap): a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Each reads the recheck reference file (named in phase 5) or `SKILL.md`, except W21's, which reads `live/server.mjs` or its reply; each fails when a wording changes.
 
 | Wording | Test |
 |---|---|
@@ -632,5 +647,6 @@ One test for each id (W1, W1b, W2 … W20, Q1-Q4, the cap): a row naming several
 | W12 | the reference file holds W12, and no other model line |
 | W13 | the reference file says a recheck answer's `revisionNote` starts with W13 |
 | W14, W15, W16, W17, W19, W20 | the reference file holds each summary and report wording |
+| W21 | a reader `challenge` and a reader `choose` each get 403 with W21 as `error`, word for word, and store nothing; the same from the user's address gets 201 |
 | Q1-Q4 | the reference file holds the four questions, in order |
 | cap | the reference file's cap formula gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 |
