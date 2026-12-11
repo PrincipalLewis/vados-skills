@@ -225,8 +225,8 @@ test('the rows form gives each variant a Planned column, and a row the variants 
 });
 
 test('the rows form of a detail without a Planned per variant keeps one Planned column, on a map that lists variants too', () => {
-  const t = alone('rowsForm', { CHG_TEXT: chgText(), el: part, variantCols: cols(VARIANTS) })({ rows: [shared] }, 'changed');
-  assert.deepEqual(rowsOf(t), [[['', 1, 1], ['Today', 1, 1], ['Planned', 1, 1]], [['returns', 1, 1], ['prices only', 1, 1], ['prices and tax', 1, 1]]]);
+  const t = alone('rowsForm', { CHG_TEXT: chgText(), el: part, variantCols: cols(VARIANTS) })({ rows: [shared, { what: 'holds', today: 'a copy', plannedByVariant: {} }] }, 'changed');
+  assert.deepEqual(rowsOf(t), [[['', 1, 1], ['Today', 1, 1], ['Planned', 1, 1]], [['returns', 1, 1], ['prices only', 1, 1], ['prices and tax', 1, 1]], [['holds', 1, 1], ['a copy', 1, 1], ['Gone', 1, 1]]]);
 });
 
 test('the pop-up is wider for a detail with a Planned per variant', () => {
@@ -244,6 +244,8 @@ test('the sentences form gives one Planned sentence a variant, with the rows the
     'Planned, one call: returns: prices and tax; calls: once per cart.',
     'Planned, call per item: returns: prices and tax; calls: once per item.',
   ]);
+  const three = alone('sentencesForm', { CHG_TEXT: chgText(), el, document: { createTextNode: text => ({ text }) }, variantCols: cols([...VARIANTS, { id: 'per_order', label: 'per order' }]) });
+  assert.equal(said(three({ rows: [split] }).kids[3]), 'Planned, per order: gone.', 'a listed variant no row names');
 });
 
 test('the sentences form lists the rows that have a text, ends with one full stop and says when a side has none', () => {
