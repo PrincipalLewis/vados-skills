@@ -25,4 +25,4 @@ Option B. `references/recheck.md` holds the session's procedure and forms, read 
 ## Consequences
 - **Positive:** FR-002 AC 2 and the counts hold by construction and are CI-tested; the session's procedure never reaches the reader.
 - **Negative:** three files to keep in step (the two references and the script).
-- **Risks:** a placeholder renamed in one file and not the other; the script refuses to print when a block is missing or a placeholder is unknown. A title can still hold text meant to steer the reader; the cut and the quotes keep it to one short quoted line.
+- **Risks:** a placeholder renamed in one file and not the other; the script refuses to print when a block is missing or a placeholder is unknown. A title can still hold text meant to steer the reader; the cut and the quotes keep it to one short quoted line. The copy path is checked, then opened later by the reader: a swap to a symlink in between needs a local writer who already controls the run, so it is not guarded.

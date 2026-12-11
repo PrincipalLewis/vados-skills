@@ -8,6 +8,7 @@ import {snapshot} from './model.mjs';
 const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address>, or <review-folder> --copy <copy-path>';
 const NOT_READER = "Not the reader's address: pass the READER_URL line's address.";
 const INSIDE = 'The copy must be outside the map folder.';
+const CONTROL = 'The copy path holds a control character; pick a plain path.';
 const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.mjs';
 const TEMPLATE = fileURLToPath(new URL('../references/recheck-task.md', import.meta.url));
 const READER = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/\?token=(recheck-[A-Za-z0-9_-]{32})$/;
@@ -18,6 +19,7 @@ const BLOCKS = {
   'recheck-copy': {fill: ['copyPath', ...VALUES], keep: []},
 };
 const SLOT = /\{([^{}\n]*)\}/g;
+const CONTROL_CHAR = /[\u0000-\u001f\u007f-\u009f]/;
 
 export const cap = e => Math.min(20, Math.max(8, Math.ceil(e / 2)));
 
@@ -34,7 +36,8 @@ export function counts(model) {
   };
 }
 
-const quote = t => JSON.stringify([...t.replace(/\r\n|[\n\r\v\f\u0085\u2028\u2029]/g, ' ')].slice(0, 80).join(''));
+// Format characters (zero-width, bidi, tags) go before the cut, so hidden text neither shows nor uses up the 80.
+const quote = t => JSON.stringify([...t.replace(/\r\n|[\n\r\v\f\u0085\u2028\u2029]/g, ' ').replace(/\p{Cf}/gu, '')].slice(0, 80).join(''));
 const refuse = (exit, message) => Object.assign(Error(message), {exit});
 
 function blocks() {
@@ -59,9 +62,11 @@ function task(args) {
   const dir = path.resolve(folder), {model} = snapshot(path.join(dir, 'model.json')), c = counts(model);
   const values = {title: quote(model.title), mode: model.mode ?? 'design', flows: c.flows, steps: c.steps, elements: c.elements, cap: c.cap, details: c.details, unshown: c.unshown};
   if (copy) {
+    if (CONTROL_CHAR.test(third)) throw refuse(2, CONTROL);
     if (!fs.existsSync(third) || !fs.statSync(third).isFile()) throw refuse(1, `No copy at ${third}; run snapshot.mjs first.`);
-    // Both sides resolved, so neither a symlink nor a .. step can bring the copy back into the folder.
-    const real = fs.realpathSync(third), rel = path.relative(fs.realpathSync(dir), real);
+    // Both sides resolved by the OS, so a symlink, a .. step or another letter case cannot bring the copy back into the folder.
+    const real = fs.realpathSync.native(third), rel = path.relative(fs.realpathSync.native(dir), real);
+    if (CONTROL_CHAR.test(real)) throw refuse(2, CONTROL);
     if (!(rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel))) throw refuse(2, INSIDE);
     values.copyPath = real;
   } else {
