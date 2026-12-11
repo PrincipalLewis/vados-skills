@@ -202,8 +202,13 @@ Edge and safety cases for written code (the skill's notes on AI-written code): t
 ### TC-120 The owner's install check before `main`
 **Requirement:** FR-003, FR-018 (the plugin install's reader names); ADR-007 (the manifest's own PR as the rollback).
 **When:** before the owner merges the item PR into `main`; phase 8 carries it to the item PR. The owner runs it, or says yes to it.
-**Steps:** install the plugin from the item branch; open a session; check that the skill loads and the agent list shows `design-flow-walkthrough:recheck-reader` and `design-flow-walkthrough:recheck-copy-reader` with their tools lines.
-**Expected:** both listed and the skill runs. On a fail, revert T-008's commit: the skill still loads, with no ask. Phase 7 may add a static check of the manifest against the docs, with no `claude` session started.
+**Steps:** install the plugin from the item branch; open a session in the desktop app and one in a terminal; record what each shows:
+- (a) after the plugin install, the agent list shows `design-flow-walkthrough:recheck-reader` and `design-flow-walkthrough:recheck-copy-reader`, with tools lines exactly as shipped;
+- (b) a reader started in the desktop app runs in the background, and its section E reports the instruction files as not loaded;
+- (c) where the Browser pane is missing (the terminal session), no ask is shown, and a started page reader either fails to launch or has no tools beyond its list, recorded as seen;
+- (d) the skill list shows the skill once, and nothing else is registered: no hooks, commands or servers.
+
+**Expected:** (a)-(d) hold and the skill runs. A failed (a) or (c) blocks the item PR's merge. On a fail, revert T-008's commit: the skill still loads, with no ask. Phase 7 may add a static check of the manifest against the docs, with no `claude` session started.
 
 ## Coverage
 
