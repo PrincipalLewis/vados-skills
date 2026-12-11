@@ -71,6 +71,7 @@ No one was asked. Each answer comes from the task, the briefs or the trial.
 | 2 | Human validation requests | None sent; recorded as "no human in this run, trial evidence used" | the run's task |
 | 3 | Verdict per hypothesis | By the rules fixed before the runs | [`verdict-rules.md`](map-recheck-trial/verdict-rules.md) |
 | 4 | Who decides BUILD / ITERATE / ABANDON? | Automatic mode: review panel once (Skeptic, Domain Expert, Architect), then the rule as written | the run's task; skill, Automatic mode |
+| 4 | How is `/review --panel` run? | No `review` skill is installed here, so its file was followed: the three persona files given to three Sonnet subagents, then the non-code synthesis (below) | the session's skill list; the library's review skill |
 | 5 | Split? | No (below) | step 5 criteria |
 | 6 | Where to write? | This file, with the `map-recheck-` prefix, in place of `validation-results.md` | run rules |
 | 7 | Branch, staging, message | `phase/map-recheck/discovery`, staged by path, `[phase 3] …`, in place of `phase/validation`, `git add -A` and `[validation] …` | run rules; the run's task |
