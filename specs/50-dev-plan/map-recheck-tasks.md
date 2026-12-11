@@ -41,16 +41,16 @@ The phases below follow the skill's rule (critical path first); this table is th
 | G4 | T-007 | T-006 merged | none |
 | G5 | T-008, the last PR | T-007 merged | none |
 
-| Task | Files (skill paths under `skills/design-flow-walkthrough/`, tests under `tests/design-flow-walkthrough/`) | Test strategy cases |
-|---|---|---|
-| T-001 | `live/server.mjs` (changed); `scripts.test.mjs` (changed: one line); `recheck-server.test.mjs` (new) | TC-001 to TC-005 |
-| T-002 | `live/recheck-ids.mjs` (new); `recheck-ids.test.mjs` (new) | TC-006, TC-007 |
-| T-003 | `references/recheck-task.md` (new); `recheck-task-text.test.mjs` (new) | TC-015 |
-| T-004 | `live/recheck-task.mjs` (new); `recheck-task-script.test.mjs` (new) | TC-008, TC-009 |
-| T-005 | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md` (new); `README.md` (changed); `recheck-agents.test.mjs` (new) | TC-012, TC-013 |
-| T-006 | `references/recheck.md` (new); `recheck-session.test.mjs` (new) | TC-011, TC-016 |
-| T-007 | `SKILL.md` (changed: step 3 item 4); `recheck-skill.test.mjs` (new) | TC-010, TC-014 |
-| T-008 | `.claude-plugin/marketplace.json` (changed); `recheck-manifest.test.mjs` (new) | TC-017 |
+| Task | Issue | Files (skill paths under `skills/design-flow-walkthrough/`, tests under `tests/design-flow-walkthrough/`) | Test strategy cases |
+|---|---|---|---|
+| T-001 | #43 | `live/server.mjs` (changed); `scripts.test.mjs` (changed: one line); `recheck-server.test.mjs` (new) | TC-001 to TC-005 |
+| T-002 | #44 | `live/recheck-ids.mjs` (new); `recheck-ids.test.mjs` (new) | TC-006, TC-007 |
+| T-003 | #45 | `references/recheck-task.md` (new); `recheck-task-text.test.mjs` (new) | TC-015 |
+| T-004 | #47 | `live/recheck-task.mjs` (new); `recheck-task-script.test.mjs` (new) | TC-008, TC-009 |
+| T-005 | #46 | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md` (new); `README.md` (changed); `recheck-agents.test.mjs` (new) | TC-012, TC-013 |
+| T-006 | #48 | `references/recheck.md` (new); `recheck-session.test.mjs` (new) | TC-011, TC-016 |
+| T-007 | #49 | `SKILL.md` (changed: step 3 item 4); `recheck-skill.test.mjs` (new) | TC-010, TC-014 |
+| T-008 | #50 | `.claude-plugin/marketplace.json` (changed); `recheck-manifest.test.mjs` (new) | TC-017 |
 
 ## Phase A — MVP
 
