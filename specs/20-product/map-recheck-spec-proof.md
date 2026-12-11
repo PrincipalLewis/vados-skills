@@ -9,6 +9,8 @@ source: specs/20-product/map-recheck-requirements.md
 
 Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids are made up. Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
 
+Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-006 to ADR-010) adds W26-W33 and T11: lines the session or the owner reads (the server's reader address and refusal lines, the two new scripts' lines, the two reader agents' descriptions, one README line). It rewords T0 to name the reader setup, sets section E of T6 for readers started without instruction files, and gives E, cap, F and U one source, `live/recheck-task.mjs`. The reference file is split in two: `references/recheck.md` (the session's procedure and forms) and `references/recheck-task.md` (the reader's task).
+
 ## Frozen wordings
 
 `{x}` is a value of part 1. Each wording has one pinned test (part 3).
@@ -42,21 +44,29 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | W24 | `Reader's entries ({k}), listed so user questions can be counted: {path}` | last line of the summary, after `Report: {path}.` |
 | W25 | `answered on the page; text not changed` | an "Asked" item of the summary whose answer changed no text |
 | Q1-Q4 | `Can I say what this does in my own words?` `Is every word explained on the page?` `Does it agree with what I read before?` `Do I know which box or arrow it concerns?` | the reader's task |
+| W26 | `READER_URL http://127.0.0.1:{port}/?token=recheck-{random}` | second line of `live/server.mjs`'s start output; the session reads it; never in chat, the report or the summary (FR-004 AC 3) |
+| W27 | `REFUSED {type} from the reader's address` | `live/server.mjs` output, one line per refused reader press; nothing stored |
+| W28 | `wrote {path} ({k} id(s))` | `live/recheck-ids.mjs` output |
+| W29 | `Not the reader's address: pass the READER_URL line's address.` | `live/recheck-task.mjs`, exit 2, when its address lacks the reader's token form (for example the `REVIEW_URL` one) |
+| W30 | `The copy must be outside the map folder.` | `live/recheck-task.mjs`, exit 2, on the copy path |
+| W31 | `Reads a new design-flow-walkthrough map's live page with no context and asks through its buttons. Started only by that skill's recheck.` | `description` of `agents/recheck-reader.md`: the agent list of every session where it is installed |
+| W32 | `Reads a read-only copy of a new design-flow-walkthrough map with no context and lists what is unclear. Started only by that skill's recheck.` | `description` of `agents/recheck-copy-reader.md`: the same |
+| W33 | `For the map recheck on the live page, also copy design-flow-walkthrough's agents/*.md to ~/.claude/agents/; without them it reads a read-only copy.` | `README.md`, under the copy install (ADR-008) |
 
 ## 1. Shown values
 
 | Value | Shown in | Source | Rounding | Range edges | Label |
 |---|---|---|---|---|---|
-| E | not shown; sets the cap | boxes plus arrows in `model.json` when the recheck starts, any status | integer | 1 and up | - |
-| cap | W2, W14, header | `min(20, max(8, ceil(E / 2)))`, a guess: phase 9 is its first test | `ceil` | E 1 → 8; 16 → 8; 17 → 9; 19 → 10; 38 → 19; 39 → 20; 115 → 20 | `at most {cap}` |
+| E | the reader's task; sets the cap | boxes plus arrows in `model.json` when the recheck starts, any status; counted by `live/recheck-task.mjs` (`counts()`) | integer | 1 and up | - |
+| cap | W2, W14, header, the reader's task | `min(20, max(8, ceil(E / 2)))`, a guess: phase 9 is its first test; computed by `live/recheck-task.mjs` (`cap()`) | `ceil` | E 1 → 8; 16 → 8; 17 → 9; 19 → 10; 38 → 19; 39 → 20; 115 → 20 | `at most {cap}` |
 | asked | W14, header | stamped entries in `feedback.ndjson` (page path); 0 on the copy path | integer | 0 to cap | `asked {asked}` |
 | answered | W14, W15, W22, header | B lines without W9: answers that came while the reader read | integer | 0 to asked | `answered while it read {answered}` |
 | late | W14, W15, W22, header | answers section lines that read `answered after the reader ended` | integer | 0 to asked − answered | `answered after it ended {late}` |
 | texts changed | W14, header | answers section lines other than `no change` | integer | 0 to asked; copy path 0 to the would-ask points | `texts changed {changed}` |
 | list sizes | summary list heads | lines of A, B, C | integer | 0 and up; 0 shows W6, W7 or W8 | `Found unclear ({n}):`, `Asked ({n}):`, `Still unclear after the answers ({n}):` |
 | steps read | header | D lines, of the steps of all flows in `model.json` | integer | 0 to N; under N is shown as it is | `Steps: {d} of {N}` |
-| change details read | header | the reader's count, of the elements with a `changeDetail` | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
-| elements no step shows | header | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's arrow and no end of one, counted by the session and given in the reader's task (FR-002) | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
+| change details read | header, D | o: the reader's count; F: the boxes and arrows with status `changed`, `proposed` or `removed` and a `changeDetail` (the ones the page shows one for), counted by `live/recheck-task.mjs` and given in the reader's task | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
+| elements no step shows | header, D | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's arrow and no end of one, counted by `live/recheck-task.mjs` and given in the reader's task (FR-002) | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
 | duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
 | tool calls | cost line | completion notice | integer | missing: `tool calls not shown` | `tool calls {n}` |
 | tokens | cost line | completion notice | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
@@ -69,6 +79,10 @@ Parts 1-3 of the skills library's spec-proof template, for what the recheck make
 | tools | report section E | the reader's own list of tool names | - | missing: `not said` | `Tools: {names}.` |
 | entry text length | T3 | the server's check, `live/server.mjs` L42: `d.text.length > 4000` returns `Note is too long` | characters | 4000 is allowed, 4001 refused | - |
 | `explain` length | T5 | `references/model.md` L34: "3–6 plain sentences" | sentences | 3 to 6 | under "Claude explains" |
+| reader port | W26 | the reader listener's port, picked by the OS (port 0) | integer | 1 to 65535; never the user's port | `127.0.0.1:{port}` |
+| reader token | W26 | `recheck-` then 24 random bytes in base64url | 32 characters after the prefix | - | `token=recheck-{random}` |
+| refused type | W27 | the request's `type` when it is `challenge` or `choose`, else `unknown type` (`explain` and `note` are not refused); never the sent text | - | - | `REFUSED {type}` |
+| ids written | W28 | lines of `recheck-ids.txt` after the run | integer | 0 to cap; 0: an empty file | `({k} id(s))` |
 
 When the reader was stopped (M4, M5) it sent no report: `asked` comes from the stamps, `answered` from the stamped ids the model acknowledged before the stop, `late` from those acknowledged after it, `texts changed` from the session's answers; steps read, change details read, elements no step shows and re-reads read `not given`; A and C read W19.
 
@@ -76,14 +90,14 @@ When the reader was stopped (M4, M5) it sent no report: `asked` comes from the s
 
 Seven cases. **O** ordinary: page path, 2 questions, both answered, 1 text changed. **X** extreme: page path, the cap reached, a re-ask, 1 unanswered, 2 user entries during the run. **M1** no browser tool: copy path. **M2** the reader asks nothing (M2a: it lists points; M2b: it finds none). **M3** no answer comes: Monitor expired and the user is away; the notice shows no usage. **M4**: the user says "done" while the reader runs. **M5**: the user says "stop recheck" while the reader runs; the review stays open.
 
-### T0 The lines `SKILL.md` gains (draft; phase 6 may reword within the caps, and names the reader setup once phase 5 picks it)
+### T0 The lines `SKILL.md` gains (phase 6 may reword within the caps; phase 5 named the reader setup, the `recheck-reader` agent, ADR-007)
 
 At the end of step 3, as its item 4:
 ```
-4. Once a map, if the folder lacks `recheck-ids.txt`, end that message with "Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear." With no browser tool for `127.0.0.1`, no way to start a reader with no shell, or in the cloud (the Artifact link's message), put "It reads a read-only copy" for "It asks me on this page".
-   Only a yes in the next reply, or a later request, starts it; unclear counts as no: follow [references/recheck.md](references/recheck.md). It checks clarity; step 2's re-read checks facts and still runs.
+4. Once a map, if the folder lacks `recheck-ids.txt`, end that message with "Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear." With no browser tool, no way to start a reader with no shell (no `recheck-reader` agent listed), or in the cloud (the Artifact link's message), put "It reads a read-only copy" for "It asks me on this page".
+   Only a yes in the next reply, or a later request, starts it; unclear counts as no: follow `references/recheck.md`. It checks clarity; step 2's re-read checks facts and still runs.
 ```
-W1b is shown as built from this swap; it is never stored whole in `SKILL.md`. "A reader with no shell" stands for FR-018's reader with no shell and no file-write tool. No test for a setup that waits on subagents (FR-002 AC 5).
+W1b is shown as built from this swap; it is never stored whole in `SKILL.md`. "A reader with no shell" stands for FR-018's reader with no shell and no file-write tool: an agent type in the session's list that ends in `recheck-reader` (the plugin's `design-flow-walkthrough:recheck-reader`, or `recheck-reader` from an agents folder). "Browser tool" lost "for `127.0.0.1`" to fit the cap; a session whose only browser tool the reader's definition does not list shows W1, and the reader's W11 then runs the copy path (FR-004 AC 4). The reference became a plain path for the same reason. No test for a setup that waits on subagents (FR-002 AC 5).
 
 ### T1 The ask (step 3's message, last lines)
 
@@ -174,7 +188,7 @@ TaxService is the planned owner of tax maths. It is not yet confirmed that a sep
 
 ### T6 The reader's report (its last message), saved word for word in `recheck-report.md`
 
-A line names a place: an element's label, or a step's title when the step's own text is at fault, then `({flow}, step {n})` or `(no step)`.
+A line names a place: an element's label, or a step's title when the step's own text is at fault, then `({flow}, step {n})` or `(no step)`. Section E's `no` for the instruction files is what the readers' `omitClaudeMd: true` should give (ADR-007); phase 3's readers, started without it, all said yes (H25). A yes is recorded in phase 7 as the setup not applying.
 
 O:
 ```
@@ -208,8 +222,8 @@ D. Steps
 Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
-- Tools: browser tools only (navigate, read page, find, page text, screenshot and click); no shell; no file tools.
-- User instruction file: yes. Project instruction file: yes. Memory index: yes.
+- Tools: browser tools and tool search only (navigate, read page, find, page text, screenshot and click); no shell; no file tools.
+- User instruction file: no. Project instruction file: no. Memory index: no.
 ```
 X (2 user entries landed during the run; they are in no list):
 ```
@@ -263,8 +277,8 @@ D. Steps
 Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
-- Tools: browser tools only (navigate, read page, find, page text, screenshot and click); no shell; no file tools.
-- User instruction file: yes. Project instruction file: yes. Memory index: yes.
+- Tools: browser tools and tool search only (navigate, read page, find, page text, screenshot and click); no shell; no file tools.
+- User instruction file: no. Project instruction file: no. Memory index: no.
 ```
 M1 (copy path; its seven points are also M2a's A):
 ```
@@ -304,8 +318,10 @@ Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
 - Tools: a file-read tool only (one read of the copy); no shell.
-- User instruction file: yes. Project instruction file: yes. Memory index: yes.
+- User instruction file: no. Project instruction file: no. Memory index: no.
 ```
+M1's E is the `recheck-copy-reader` definition's. Read by Explore (an install without the definitions, ADR-008), E lists Explore's tools, a shell among them, and says no to both instruction files.
+
 M2a (page path, asked nothing): A is M1's A word for word; D as M1's, E as O's; B and C:
 ```
 B. What I asked
@@ -650,13 +666,35 @@ Not sent: this is the recheck reader's address; it sends only Explain this and A
 Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.
 ```
 
+### T11 The lines the session and the owner read (phase 5)
+
+Server start, the session's background output (cart example; tokens made up):
+```
+REVIEW_URL http://127.0.0.1:47800/?token=Zx81rTq0LmN4vB7cY2dF6gH9jK3sW5pA
+READER_URL http://127.0.0.1:53211/?token=recheck-AbCdEfGhIjKlMnOpQrStUvWxYz012345
+MODEL …/model.json
+FEEDBACK …/feedback.ndjson
+```
+A refused reader press, on the same output (O: none; a `choose` sent anyway; M5 after a page change):
+```
+REFUSED choose from the reader's address
+REFUSED unknown type from the reader's address
+```
+`recheck-ids.mjs`, at the start and at the end (X; M1 and M2b end with `(0 id(s))`):
+```
+wrote …/recheck-ids.txt (0 id(s))
+wrote …/recheck-ids.txt (10 id(s))
+```
+`recheck-task.mjs` refusals, exit 2: W29 when given the `REVIEW_URL` address; W30 when the copy sits in the map folder.
+The agent list's two entries: W31, W32. The README's copy install: W33.
+
 ## 3. Renders and length checks
 
 Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newline) on the texts of part 2, `{x}` filled in. Caps from the requirements, `references/model.md` and `live/server.mjs`.
 
 | Shape | Cap | O | X | Missing case | Pass |
 |---|---|---|---|---|---|
-| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27, a desk draft) | draft: 2 lines, 600 bytes, 150 tokens | - | - | yes, at the cap |
+| T0 `SKILL.md` lines | 6 lines, 150 tokens by bytes / 4 (H27, a desk draft) | 2 lines, 596 bytes, 149 tokens (phase 5 wording) | - | - | yes, 1 token under the cap |
 | T1 ask (W1, W1b) | 25 words, 1 line, after the URL (H27, a desk draft) | W1: 25 words | W1: 25 | M1, W1b: 24; cloud, W1b: 24; folder already rechecked: no line | yes |
 | T2 start, page (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
 | T2 start, copy (W3) | 35 words | 25 (`no browser tool here`) | 31 (`no way to start a reader with no shell here`) | 23 (`cloud session`); 28 (`this setup would wait on the reader`); 29 (`the page did not open for the reader`) | yes |
@@ -673,28 +711,40 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T8 second line (W23) | 40 words, 1 line | 5 words | 5 | every case: 5 | yes |
 | T9 ids | 1 id a line, 36 characters; lines ≤ cap | 2 | 10 (cap 10) | M1: 0 bytes; M4, M5: 1 | yes |
 | T10 refused press (W21) | 25 words, 1 line | with a note: 22 words, 118 characters | - | no note (`choose`, an empty "Use this instead"): 17 words, 93 characters | yes |
+| T11 W26 reader address line | 1 line; token 32 characters after `recheck-` (NFR-005) | 81 characters | 81 (port 65535) | - | yes |
+| T11 W27 refusal line | 1 line, 10 words; never the sent text | 6 words, 40 characters | `unknown type`: 7 words, 46 characters | - | yes |
+| T11 W28 ids script line | 1 line | 4 words | 4 words (`10 id(s)`) | 0 ids: 4 words | yes |
+| T11 W29, W30 refusals | 1 line, 15 words | W29: 9 words, 61 characters | - | W30: 8 words, 40 characters | yes |
+| T11 W31, W32 agent descriptions | 25 words, 1 line each (they load in every session where installed) | W31: 21 words, 135 characters | W32: 23 words, 140 characters | - | yes |
+| T11 W33 README line | 1 line, 25 words | 21 words, 147 characters | - | - | yes |
 
 X's T8 at 26 lines is the most a page-path summary can hold: 1 first line, W23, 3 heads, 15 items, 3 W16 lines, 3 fixed lines. The cap was 25 before W23 added its line. The copy path adds W17 and has no B items, so it stays under 26; W15 and W22 take W14's place, so M4 and M5 add none.
 
 ### Pinned tests
 
-One test for each id (W1, W1b, W2 … W25, Q1-Q4, the cap), plus the list heads, the re-read count and the ids script: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Each reads the recheck reference file (named in phase 5) or `SKILL.md`, except W21's, which reads `live/server.mjs` or its reply, and the ids script's, which runs `live/recheck-ids.mjs`; each fails when a wording changes.
+One test for each id (W1, W1b, W2 … W33, Q1-Q4, the cap), plus the list heads, the re-read count and the ids script: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). Phase 5 named the two reference files: "session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md`. W21, W26 and W27's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29, W30 and the cap's run `live/recheck-task.mjs`; W31 and W32's read the agent files, W33's the README. Each fails when a wording changes.
 
 | Wording | Test |
 |---|---|
 | W1, W1b | `SKILL.md` step 3 holds W1 word for word and the swap that makes W1b; W1 with the swap applied equals W1b; each 25 words or fewer |
-| W2, W3 (and its 5 reasons) | the reference file holds W2 and W3 word for word, and W3's 5 reasons |
-| W4 | the reference file's entry form starts with `[recheck] Reason: ` |
-| W5 | the reference file's report header and summary forms both hold W5 |
-| W6, W7, W8 | the reference file holds each empty-list wording, W7 in both forms |
-| W9, W10, W18 | the reference file holds each marker, W10 in its 4 forms |
-| W11 | the reference file holds W11 |
-| W12 | the reference file holds W12, and no other model line |
-| W13 | the reference file says a recheck answer's `revisionNote` starts with W13, and a revision that also answers a user entry starts with the user's item, then W13 |
-| W14, W15, W16, W17, W19, W20, W22, W23, W24, W25 | the reference file holds each summary and report wording |
-| W21 | a reader `challenge` and a reader `choose` each get 403 with W21 as `error`, word for word, and store nothing; the same from the user's address gets 201 |
-| Q1-Q4 | the reference file holds the four questions, in order |
-| cap | the reference file's cap formula gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 |
-| list heads | the reference file's summary form holds `Found unclear (`, `Asked (` and `Still unclear after the answers (`, in that order |
-| re-reads | the reference file's B line form ends with `Re-reads: {n}.`, and its wait bound is 10 re-reads |
+| W2, W3 (and its 5 reasons) | the session file holds W2 and W3 word for word, and W3's 5 reasons |
+| W4 | the task file's entry form starts with `[recheck] Reason: `, in both blocks |
+| W5 | the session file's report header and summary forms both hold W5 |
+| W6, W7, W8 | the task file holds each empty-list wording, W7 in both forms |
+| W9, W10, W18 | the task file holds each marker, W10 in its 4 forms |
+| W11 | the task file's page block holds W11; the session file says W11 runs the copy path once |
+| W12 | the session file holds W12, and no other model line |
+| W13 | the session file says a recheck answer's `revisionNote` starts with W13, and a revision that also answers a user entry starts with the user's item, then W13 |
+| W14, W15, W16, W17, W19, W20, W22, W23, W24, W25 | the session file holds each summary and report wording |
+| W21 | on the reader's port, a `challenge` and a `choose` each get 403 with W21 as `error`, word for word, and store nothing; the same on the user's port gets 201; the user's token on the reader's port and the reader's on the user's get 403 `Invalid session` |
+| Q1-Q4 | the task file holds the four questions, in order, in both blocks |
+| cap | `recheck-task.mjs`'s `cap()` gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115; on the cart example its task holds E 19, cap 10, F 9, U 5 |
+| list heads | the session file's summary form holds `Found unclear (`, `Asked (` and `Still unclear after the answers (`, in that order |
+| re-reads | the task file's B line form ends with `Re-reads: {n}.`, and its wait bound is 10 re-reads |
 | ids script (T9) | on a test `feedback.ndjson` (stamped `explain` and `note` entries, one `explain` with no text, a user entry on the same element, a user entry whose text starts `[recheck] `), `live/recheck-ids.mjs` writes exactly the stamped ids, one a line, in `createdAt` order, a newline at the end; with no stamped entry, an empty file (FR-012 AC 1-4) |
+| W26 | the server's second output line matches W26, its port is not the first line's, and its token is `recheck-` and 32 base64url characters |
+| W27 | a refused reader press prints W27 with the type, and the sent text appears nowhere in the output |
+| W28 | `recheck-ids.mjs` prints W28 with the count; with no `feedback.ndjson` it writes an empty file and prints `(0 id(s))` |
+| W29, W30 | `recheck-task.mjs` given the `REVIEW_URL` address exits 2 with W29; given a copy inside the map folder, 2 with W30; its page output holds the two reader addresses and no other address or path, its copy output the one copy path |
+| W31, W32 | each agent file's `description` is W31 or W32 word for word; its `tools` hold no shell, write, edit or agent tool; `model: sonnet`, `background: true`, `omitClaudeMd: true`; the marketplace entry lists both files |
+| W33 | `README.md` holds W33 under the copy install |
