@@ -6,7 +6,7 @@ created: 2026-12-11
 
 # 30-architecture
 
-The map recheck run: on yes, the session builds the reader's task with a script and starts one Sonnet reader from a shipped agent definition with no shell and no file-write tool. The page reader reads the model at its own address, then walks the page on a second port, where the server stamps its entries and refuses all but "Explain this" and "Ask / comment". Without a browser tool or the definitions, a copy reader reads the read-only copy. `graph.html` does not change.
+The map recheck run: on yes, the session builds the reader's task with a script and starts one Sonnet reader from a shipped agent definition with no shell and no file-write tool. The page reader reads the model at its own address, then walks the page on a second port in the desktop Browser pane, where the server stamps its entries and refuses all but "Explain this" and "Ask / comment". Without the Browser pane, the copy reader reads the read-only copy; with no reader definition installed, no recheck is offered. `graph.html` does not change.
 
 | File | What |
 |---|---|

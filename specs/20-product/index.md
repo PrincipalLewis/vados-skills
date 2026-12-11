@@ -6,7 +6,7 @@ created: 2026-12-11
 
 # 20-product
 
-The map recheck run: on yes at the first map's ask, one Sonnet reader with no context reads the model text, then walks the live page (or, without a browser tool or a way to start a reader with no shell, reads the read-only copy), asks through "Explain this" and "Ask / comment" with a reason, and reports what was unclear, what it asked and what is still unclear.
+The map recheck run: on yes at the first map's ask, one Sonnet reader with no context reads the model text, then walks the live page (or, without the desktop Browser pane, reads the read-only copy; with no reader definition installed, no recheck is offered), asks through "Explain this" and "Ask / comment" with a reason, and reports what was unclear, what it asked and what is still unclear.
 
 | File | What |
 |---|---|
