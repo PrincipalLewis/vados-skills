@@ -75,7 +75,7 @@ The two lines of TC-029 found in part:
 ### TC-022
 **Expected:** FR-003.4: the pop-up "covers its own box only when the window is narrower than box plus pop-up", about 612 px.
 **Actual:** in a window of 800 × 600, with the box in the middle (x 363 to 533, y 398 to 468), the example's rows form (430 × 397 px) stands at left 12, top 191 and covers 79 × 70 px of the box, 46%. On `caps` (430 × 480 px) it covers 127 × 70 px, 75%. At 800 × 900 the same box gets the pop-up under it (top 480), clear of the box.
-**Analysis:** spec drift, known since phase 6 (`../60-implementation/summary.md`). At 800 × 600 no place in the window is clear of the box: to the right the pop-up would end at 975 px, to the left it would start before 0, under the box it would end at 877 px, over it it would start before 0. The page tries right, left, under, over, then the place that needs the smaller move. The requirement's limit is too low: beside the box the pop-up needs 1,078 px of width (2 × 430 + 170 + 4 × 12) wherever the box stands, or height for under or over. The reader can still close the pop-up, drag the box or widen the window. For the owner: take it as a limit and word FR-003.4 so, or ask for another behaviour (for one, the map scrolls the box clear of the pop-up).
+**Analysis:** spec drift, known since phase 6 (`../60-implementation/summary.md`). At 800 × 600 no place in the window is clear of the box: to the right the pop-up would end at 975 px, to the left it would start before 0, under the box it would end at 877 px, over it it would start before 0. The page tries right, left, under, over, then the place that needs the smaller move. The requirement's limit is too low: beside the box the pop-up needs 1,078 px of width (2 × 430 + 170 + 4 × 12) wherever the box stands, or height for under or over. The reader can still close the pop-up, drag the box or widen the window. At the phase 7 gate (2026-12-11) the owner took it as a limit; FR-003.4 now says so.
 
 ## Skipped
 
@@ -116,4 +116,4 @@ The two lines of TC-029 found in part:
 
 ## Recommendation
 
-Release is not blocked by a defect of the build. One decision is open: TC-022, the limit of FR-003.4 in a narrow and short window. The owner decides.
+Release is not blocked by a defect of the build. The one open decision, TC-022, was taken at the phase 7 gate: a limit, now written into FR-003.4.
