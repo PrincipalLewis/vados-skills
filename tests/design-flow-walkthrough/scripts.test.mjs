@@ -126,7 +126,7 @@ test('server.mjs prints the count line at start, and the faults of a damaged mod
       const res = await fetch(new URL(`/api/state${page.search}`, page), { signal: AbortSignal.timeout(10000) });
       return { status: res.status, body: await res.json() };
     };
-    await until(s, () => s.out.split('\n')[3] === count, 'count line after the FEEDBACK line');
+    await until(s, () => s.out.split('\n')[4] === count, 'count line after the FEEDBACK line');
     assert.equal((await ask()).status, 200);
 
     fs.writeFileSync(stored(dir), bad);

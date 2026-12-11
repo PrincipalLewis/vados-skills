@@ -149,7 +149,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-010: The read-only-copy path
 **Story:** US-008
 **Source:** H32 PARTIALLY VALIDATED; H29; H17, H24.
-**Requirement:** In the cases of the "Fallback" decision above, the session writes a copy of the snapshot (`snapshot.mjs` output) outside the map folder, under its own scratch or temp folder, named for the map, and deletes it at the end; the reader reads that copy and nothing else, with `Read` only, by its shipped definition (FR-018), sends nothing, and reports. Its C list holds what it would have asked, up to the cap, marked W10. The session then answers those points in one revision of the map (an `explain` on each element, or a text fix), with the note prefix W13: published to the page, or in a cloud session rebuilt into the shared copy.
+**Requirement:** In the cases of the "Fallback" decision above, the session writes a copy of the snapshot (`snapshot.mjs` output) outside the map folder, in a fresh private folder (`mktemp -d`), and deletes it and the folder at every end of the copy path (its end, a stop, a failed start); the reader reads that copy and nothing else, with `Read` only, by its shipped definition (FR-018), sends nothing, and reports. Its C list holds what it would have asked, up to the cap, marked W10. The session then answers those points in one revision of the map (an `explain` on each element, or a text fix), with the note prefix W13: published to the page, or in a cloud session rebuilt into the shared copy.
 **Acceptance Criteria:**
 1. The report header reads `Read on the read-only copy ({reason}).` with W3's reason; B reads W7's copy form; `recheck-ids.txt` is written and empty. **Must**, **phase 7 run**
 2. On the phase 3 seeded copy, all 4 plants are named. **Must**, *exploratory*, **phase 7 run** (R5 named 4 of 4)
@@ -177,7 +177,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 2. A question that made an `explain` and a `note` gives both ids; a re-ask gives its own. **Must**, **CI**
 3. The file holds only ids and newlines, a form the count's `--exclude <ids file>` takes (ids separated by whitespace). **Must**, **CI**; the count owner runs the count once on a phase 7 test folder before the first real use (hand-over)
 4. With 0 stamped entries the script writes an empty file, and it rebuilds the file in place after an early end. **Must**, **CI**
-5. Never overwritten by a later recheck: a folder with the file gets no second recheck (FR-001 AC 2, FR-016). **Must**, **phase 7 run**
+5. Never lost to a later recheck: a folder with `recheck-report.md` gets no second recheck (FR-016), and a folder with the file gets no ask (FR-001 AC 2). A start that failed before any reader ran (W39) saved no report, so it may run again; the rebuild reads every stamp in the log, the earlier run's included. **Must**, **phase 7 run** (changed by the T-006 review)
 6. The empty file exists before the Agent call returns. **Must**, **phase 7 run**
 7. A stamped entry the server stores appends its id and a newline to `recheck-ids.txt` at once, the file created when absent; a user entry appends nothing. **Must**, **CI** (ADR-010)
 
@@ -201,7 +201,7 @@ From the phase 3 panel and later checks; "item N" below points here.
 **Requirement:** The step 2 re-read of 5 `today` cells stays as it is and runs on every map, yes or no. The ask sits in step 3. `SKILL.md` gains at most 6 lines for the recheck; one says how the two differ: the re-read checks facts against the code before the user sees the map; the recheck checks clarity for a reader of the page, after, only on yes.
 **Acceptance Criteria:**
 1. Step 2's re-read text is unchanged. **Must**, **CI**
-2. At most 6 lines added to `SKILL.md`, 150 tokens or fewer by bytes / 4 (the spec proof's draft T0: 2 lines, 600 bytes, 150 tokens, at the cap). **Must**, **CI** (H27, a desk draft)
+2. At most 6 lines added to `SKILL.md`, at most 600 bytes (150 tokens); T0 measures 595. **Must**, **CI** (H27, a desk draft)
 3. The recheck never reports, counts or replaces the re-read's "how many of the 5 were wrong". **Must**, **phase 7 run**
 
 ### FR-015: Maps the change-detail window counts
@@ -215,10 +215,10 @@ From the phase 3 panel and later checks; "item N" below points here.
 ### FR-016: A later request (P2)
 **Story:** US-014
 **Source:** H28 (phase 9).
-**Requirement:** When the user asks for a recheck later in chat, the flow runs from FR-002 on the current revision, unless the folder holds `recheck-ids.txt`.
+**Requirement:** When the user asks for a recheck later in chat, the flow runs from FR-002 on the current revision, unless the folder holds `recheck-report.md` (changed by the T-006 review: a start that failed before any reader ran leaves the ids file but no report, and may run again).
 **Acceptance Criteria:**
-1. Given no `recheck-ids.txt`, a later "run the recheck" starts it. **Must**, **phase 7 run**
-2. Given the file, the session says a recheck ran and names `recheck-report.md`. **Must**, **phase 7 run**
+1. Given no `recheck-report.md`, a later "run the recheck" starts it. **Must**, **phase 7 run**
+2. Given the report, the session says a recheck ran and names `recheck-report.md`. **Must**, **phase 7 run**
 
 ### FR-017: The shared copy (P2)
 **Story:** US-015
