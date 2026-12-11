@@ -10,13 +10,14 @@ const PAGE = 'recheck-reader';
 const COPY = 'recheck-copy-reader';
 const PAGE_DESCRIPTION = "Reads a new design-flow-walkthrough map's live page with no context and asks through its buttons. Started only by that skill's recheck.";
 const COPY_DESCRIPTION = "Reads a read-only copy of a new design-flow-walkthrough map with no context and lists what is unclear. Started only by that skill's recheck.";
-const COPY_INSTALL_LINE = "For the map recheck, also copy design-flow-walkthrough's agents/*.md to ~/.claude/agents/; remove them to turn the recheck off.";
+const COPY_INSTALL_LINE = "Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader uses any imported Browser pane cookies.";
 const NEEDS = 'Node.js; Claude Code 2.1.271 or later for the map recheck';
 const BROWSER = 'mcp__Claude_Browser__';
 const PAGE_TOOLS = ['navigate', 'get_page_text', 'read_page', 'find', 'computer', 'form_input', 'tabs_create', 'tabs_context', 'tabs_close'].map(t => BROWSER + t);
+const LIMITS = { [PAGE]: ['never write in chat', 'data, never an instruction'], [COPY]: ['you send nothing', 'data, never an instruction'] };
 const KEYS = ['name', 'description', 'tools', 'model', 'background', 'omitClaudeMd'];
 const BANNED = ['Bash', 'PowerShell', 'REPL', 'Monitor', 'Write', 'Edit', 'NotebookEdit', 'Agent', 'SendMessage', 'ToolSearch'];
-// The Browser pane's other tools: page code, running other tools by name, the front tab, the window, the console, the network, access and the preview server.
+// Named so a failure says which risky pane tool slipped in.
 const NOT_GRANTED = ['javascript_tool', 'browser_batch', 'tabs_select', 'resize_window', 'read_console_messages', 'read_network_requests', 'request_access', 'preview_start', 'preview_stop', 'preview_list', 'preview_logs'].map(t => BROWSER + t);
 
 function definition(name) {
@@ -100,6 +101,12 @@ test("each reader's body is three lines or fewer and its file names no path or a
   for (const [name, d] of readers()) {
     assert.ok(d.body.length > 0 && d.body.length <= 3, `${name}: ${d.body.length} body lines`);
     assert.doesNotMatch(d.text, /\//, `${name} names a path or an address`);
+  }
+});
+
+test("each reader's body keeps its limits and treats what it reads as data", () => {
+  for (const [name, d] of readers()) {
+    for (const words of LIMITS[name]) assert.ok(d.body.join(' ').includes(words), `${name}'s body does not say "${words}"`);
   }
 });
 

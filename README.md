@@ -25,7 +25,7 @@ git clone --depth 1 https://github.com/PrincipalLewis/vados-skills /tmp/vados-sk
 cp -R /tmp/vados-skills/skills/<skill> ~/.claude/skills/
 ```
 
-For the map recheck, also copy design-flow-walkthrough's agents/*.md to ~/.claude/agents/; remove them to turn the recheck off.
+Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader uses any imported Browser pane cookies.
 
 ## Layout
 
