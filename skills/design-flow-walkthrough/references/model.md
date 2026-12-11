@@ -13,6 +13,7 @@
 | `terms` | `[{term, meaning}]`: every domain word a newcomer would ask about, one plain sentence each. Shown as "Terms used here". |
 | `nodes`, `edges`, `flows` | Required. |
 | `choices`, `decisions` | Optional arrays. |
+| `variants` | Optional `[{id, label}]`: the design's variants, when it offers several and a row's Planned differs between them (see `plannedByVariant` under changeDetail). 2 variants; `label` 1–3 words, the name the design uses. |
 | `closed` | Optional `{doc?}`, set only when the review ends (SKILL.md step 5). The page hides the feedback box and says where the doc is; the server refuses new feedback. |
 
 ## Writing the text
@@ -52,7 +53,7 @@ What changes on a box or an arrow and why, shown in a pop-up beside it. Required
 | Part | Holds | Cap (words are separated by spaces) |
 |---|---|---|
 | `why` | the reason | 1–25 words |
-| `rows` | `[{what, today, planned}]`, one thing that differs per row | 1–4 rows; `what` 1–3 words; `today` and `planned` 1–12 words each |
+| `rows` | `[{what, today, planned}]`, one thing that differs per row; a row that differs per variant gives `plannedByVariant` instead of `planned` | 1–4 rows; `what` 1–3 words; `today`, `planned` and each `plannedByVariant` text 1–12 words |
 | `steps` (optional) | `{today: [{text, mark?}], planned: [{text, mark?}]}`, the element's inner steps | ≤ 5 steps a list, 1–8 words each; `mark` is `gone` in `today`, `new` or `changed` in `planned` |
 | `open` (optional) | `[text]`, the open lines: what the design does not say | 1–2 lines, 1–15 words each |
 
@@ -75,6 +76,16 @@ On `changed`, every row has `today` and `planned`, and `steps`, when present, ha
   },
   "open": ["The design does not say who owns the tax rules after launch."]
 }
+```
+
+**Planned per variant.** When the map lists `variants` and a row's Planned differs between them, the row gives `plannedByVariant` in place of `planned`: one text for every listed variant, keyed by its `id`, and no other key. It counts as the row's Planned. The pop-up then shows one Planned column per variant, a row that keeps `planned` spans them, and Sentences gives one Planned sentence per variant. Never both on one row, never the same text for every variant. Today, `why`, `steps` and `open` stay one each: name a variant in their text where it matters.
+
+```json
+"variants": [{"id": "per_cart", "label": "one call"}, {"id": "per_item", "label": "call per item"}]
+```
+
+```json
+{"what": "calls", "today": "nothing outside Orders", "plannedByVariant": {"per_cart": "product rows, then one tax call per cart", "per_item": "product rows, then one tax call per item"}}
 ```
 
 Writing it:
