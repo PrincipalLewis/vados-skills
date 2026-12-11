@@ -7,7 +7,7 @@ created: 2026-12-10
 # ADR-005: Tests with Node's own runner, run by a workflow on pull requests
 
 ## Context
-The repository has no tests and no workflow; the only check is the model check run by hand on the example. This change freezes wordings (the check's refusals, the page's labels) and promises a pinned test for each (`../20-product/spec-proof.md`, part 3).
+The repository has no tests and no workflow; the only check is the model check run by hand on the example. This change freezes wordings (the check's refusals, the page's labels) and promises a pinned test for each ([`spec-proof.md`](https://github.com/PrincipalLewis/vados-skills/blob/fd92c8094ec867ef74204621b48fa31d7eb5c174/specs/20-product/spec-proof.md), part 3, as released).
 
 ## Options Considered
 

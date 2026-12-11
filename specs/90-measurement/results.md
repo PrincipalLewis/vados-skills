@@ -7,7 +7,7 @@ deploy-date: 2026-12-11
 
 # Measurement Results: change detail on flagged boxes
 
-Setup, written at the release (merge commit `42c3414`, 2026-12-11T09:00Z). This file holds the whole plan, so the Day 7 and Day 30 runs need no other spec file.
+Setup, written at the release (merge commit `42c3414`, 2026-12-11T09:00Z). This file holds the whole plan, so the Day 7 and Day 30 runs need no other spec file. It stands in for the product spec's measurement plan, the hypotheses and the validation results; for what the feature is, read `../change-detail-on-flagged-boxes.md`. The initiative brief and the other run documents are kept as released at [`fd92c80`](https://github.com/PrincipalLewis/vados-skills/tree/fd92c8094ec867ef74204621b48fa31d7eb5c174/specs).
 
 ## Metrics
 
@@ -29,7 +29,7 @@ Counts are per 150 flagged elements (boxes and arrows marked `changed` or `propo
 
 The secondary counts are too small to pass or fail on. They say where to look.
 
-On any alert: read the entries it names; the owner then decides to keep, change or roll back. The rollback is in `../80-devops/deployment-record.md`, "Rollback Plan": it brings back the skill files of `710102a` through a pull request and keeps `specs/`.
+On any alert: read the entries it names; the owner then decides to keep, change or roll back. The rollback is in `../change-detail-on-flagged-boxes.md`, "Rollback": it brings back the skill files of `710102a` through a pull request and keeps `specs/`.
 
 ### Window
 
