@@ -12,3 +12,4 @@ Working files of changes to the skills in this repo, one folder per phase.
 | [50-dev-plan](50-dev-plan/index.md) | Dev tasks with order and dependencies |
 | [60-implementation](60-implementation/index.md) | Session log; implementation summary with deviations and files |
 | [70-qa](70-qa/index.md) | Test strategy; test plan and results of phase 7 |
+| [80-devops](80-devops/index.md) | Release record: what is released, rollback, checks after the merge |
