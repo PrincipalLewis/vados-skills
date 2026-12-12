@@ -8,7 +8,7 @@ source: specs/20-product/map-recheck-requirements.md
 
 # Spec proof: map recheck
 
-Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask or the line that says no recheck is offered, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps, so V = 11 views with Fit; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids, zoom levels and layout verdicts are made up: no one has looked at the cart render for this file, and phase 7 renders and looks before its runs (FR-020). Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
+Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask or the line that says no recheck is offered, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps, so V = 11 views with Fit; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids, zoom levels and layout verdicts are made up: the ux step's local check saw the clean cart's full map at Fit at 66% in an 800 × 600 window, not these cases, and phase 7 renders and looks before its runs (FR-020). Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
 
 Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-006 to ADR-010) added W26-W33 and T11: lines the session or the owner reads (the server's reader address and refusal lines, the two new scripts' lines, the two reader agents' descriptions, one README line). It reworded T0 to name the reader setup, and gave E, cap, F and U one source, `live/recheck-task.mjs`. The reference file is split in two: `references/recheck.md` (the session's procedure and forms) and `references/recheck-task.md` (the reader's task). The phase 5 review added W34-W36, reworded T0 and W33, fixed T4's heading, and added the refused count, the Agent call error and the session's answers and their time to T7 and T8. Phase 6 (T-006) added W37-W39.
 
@@ -85,6 +85,7 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 | change details read | header, D | o: the reader's count; F: the boxes and arrows with status `changed`, `proposed` or `removed` and a `changeDetail` (the ones the page shows one for), counted by `live/recheck-task.mjs` and given in the reader's task | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
 | elements no step shows | header, D | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's main arrow (`edge`) and no end of one (an `also` arrow counts), counted by `live/recheck-task.mjs` and given in the reader's task (FR-002) | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
 | views looked at | header, F | v: views with a screenshot, the reader's count; V: the steps of all flows plus Fit, given in the task (FR-002) | integer | 0 to V; 0 shows W42; a stopped reader: `not given` | `Views looked at: {v} of {V}` |
+| flow address | the reader's task, one line a flow (FR-002) | the reader's page address with `#flow={flow id}`, one per flow, filled by `live/recheck-task.mjs`; the page opens that flow at step 1 in "Only this flow" (`live/graph.html` L148, L490). Added by the ux step: the flow list did not switch by click and type | - | one per flow; no other address | `{flow title}: {pageAddress}#flow={flow id}` |
 | zoom at Fit | F, the Fit line | the page's own zoom level after "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` | `Fit (zoom {z}%)` |
 | view verdict | F, one line per view | the reader's judgement of the screenshot at that view (Q5, Q6) | - | `clear`; W45 and the problem; `not seen: {what happened}` when no screenshot was taken there, never `clear` | `- {view}: {verdict}.` |
 | look after a layout answer | B, a layout press's line | the reader's screenshot of the same view after the answer (FR-006) | - | `gone`, `still there`; no answer: the line has W9 and no look | `Looked again: {gone or still there}.` |
@@ -195,9 +196,9 @@ X (three reader entries in one revision):
 ```
 Recheck answer: explained TaxService and Orders; the Return the cart step now says old fields keep their shape.
 ```
-X, a layout answer:
+X, a layout answer (a note that moves a box ends so: an open page's full map keeps the old place until a reload, `live/graph.html` L517; added by the ux step):
 ```
-Recheck answer: moved products DB left so the whole box shows.
+Recheck answer: moved products DB left so the whole box shows; reload the page to see it.
 ```
 X, a revision that answers a user entry and a reader entry (the user's item first, then W13):
 ```
@@ -549,7 +550,7 @@ M5: as M4's (the reader was stopped the same way; the review stays open).
 
 ### T8 The summary (chat, at the end)
 
-Layout points sit in the three lists like any other, with W45 after the place; F is not in the summary.
+Layout points sit in the three lists like any other, with W45 after the place; F is not in the summary. A layout answer's "Asked" item reads `answered; layout changed`, never W25 (the ux step).
 
 O:
 ```
@@ -732,7 +733,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T2 did not run (W41) | 40 words, 1 line | - | - | M6: 27 words, 148 characters; with a 15-word `{what happened}`: 34 words | yes |
 | T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; `Agent call error: not shown.`: 16 words, 91 characters; a 20-word error line: 34 words | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters; the layout question: 16 + 11 words, 151 characters | M3: 14 + 4 words, 124 characters | yes |
-| T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 11 words | X mixed (the user's item, then W13): 14 words | yes |
+| T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 17 words | X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |
 | T6 report, A, B, C lines (B with `Re-reads: {n}.`) | 40 words a line | longest 39 | longest 40; the layout B line 33 | M2a: 23; M3: 26 | yes |
 | T6 report, D lines | 25 words a line | longest 17 | 19 | M2a: 17; M3: 17 | yes |
@@ -786,7 +787,7 @@ One test for each id (W1, W2, W4 … W45 less the removed ones, Q1-Q6, the cap),
 | W35 | the session file holds W35 and says it replaces the summary when the server is gone or restarted mid-run |
 | W39 | the session file holds W39 word for word, on the line that says a start with no reader run saves no report; the Agent call error and the saved reader's report have every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, and an error line that cannot be cut so reads `Agent call error: not shown.` |
 | Removed 2026-12-12 | `SKILL.md`, the session file and the task file hold none of W1b, W3, W17, W30-W33, W36-W38, no `recheck-copy` block, no state address and no agent type name; the skill folder has no `agents/` files |
-| cap | `recheck-task.mjs`'s `cap()` gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 (phase 5's numbers if it changes them); on the cart example its task holds E 19, cap 10, F 9, U 5, V 11 |
+| cap | `recheck-task.mjs`'s `cap()` gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 (phase 5's numbers if it changes them); on the cart example its task holds E 19, cap 10, F 9, U 5, V 11, and the two flow addresses ending `#flow=main` and `#flow=degraded` |
 | list heads | the session file's summary form holds `Found unclear (`, `Asked (` and `Still unclear after the answers (`, in that order |
 | re-reads | the task file's B line form ends with `Re-reads: {n}.`, its layout form holds `Looked again: `, and its wait bound is 10 re-reads |
 | ids script (T9) | on a test `feedback.ndjson` (stamped `explain` and `note` entries, one `explain` with no text, a user entry on the same element, a user entry whose text starts `[recheck] `), `live/recheck-ids.mjs` writes exactly the stamped ids, one a line, in `createdAt` order, a newline at the end; with no stamped entry, an empty file (FR-012 AC 1-4) |
