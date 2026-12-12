@@ -45,7 +45,7 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 | W22 | `Recheck stopped at your request; the review stays open. So far: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.` | first line of the summary when the user stops only the recheck ("stop recheck"), in place of W14 |
 | W23 | `Look first at: Still unclear.` | second line of the summary |
 | W24 | `Reader's entries ({k}), listed so user questions can be counted: {path}` | last line of the summary, after `Report: {path}.` |
-| W25 | `answered on the page; text not changed` | an "Asked" item of the summary whose answer changed no text |
+| W25 | `answered on the page; text not changed` | an "Asked" item of the summary whose answer changed no text and no layout (a layout answer reads `answered; layout changed`) |
 | Q1-Q4 | `Can I say what this does in my own words?` `Is every word explained on the page?` `Does it agree with what I read before?` `Do I know which box or arrow it concerns?` | the reader's task, at each place |
 | Q5-Q6 | `Can I read every text here in full: nothing cut off, covered, hidden or too small?` `Can I follow each arrow from box to box, with nothing on top of anything else, and see what belongs together?` | the reader's task, at each view (new 2026-12-12) |
 | W26 | `READER_URL http://127.0.0.1:{port}/?token=recheck-{random}` | second line of `live/server.mjs`'s start output; the session reads it; never in chat, the report or the summary (FR-004 AC 3) |
@@ -198,7 +198,7 @@ Recheck answer: explained TaxService and Orders; the Return the cart step now sa
 ```
 X, a layout answer (a note that moves a box ends so: an open page's full map keeps the old place until a reload, `live/graph.html` L517; added by the ux step):
 ```
-Recheck answer: moved products DB left so the whole box shows; reload the page to see it.
+Recheck answer: moved products DB left so the whole box shows; reload the page to see it on the full map.
 ```
 X, a revision that answers a user entry and a reader entry (the user's item first, then W13):
 ```
@@ -733,7 +733,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T2 did not run (W41) | 40 words, 1 line | - | - | M6: 27 words, 148 characters; with a 15-word `{what happened}`: 34 words | yes |
 | T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; `Agent call error: not shown.`: 16 words, 91 characters; a 20-word error line: 34 words | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters; the layout question: 16 + 11 words, 151 characters | M3: 14 + 4 words, 124 characters | yes |
-| T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 17 words | X mixed (the user's item, then W13): 14 words | yes |
+| T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 21 words | X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |
 | T6 report, A, B, C lines (B with `Re-reads: {n}.`) | 40 words a line | longest 39 | longest 40; the layout B line 33 | M2a: 23; M3: 26 | yes |
 | T6 report, D lines | 25 words a line | longest 17 | 19 | M2a: 17; M3: 17 | yes |
@@ -782,7 +782,7 @@ One test for each id (W1, W2, W4 … W45 less the removed ones, Q1-Q6, the cap),
 | W26 | the server's second output line matches W26, its port is not the first line's, and its token is `recheck-` and 32 base64url characters |
 | W27 | a refused reader press prints W27 with the type, and the sent text appears nowhere in the output |
 | W28 | `recheck-ids.mjs` prints W28 with the count; with no `feedback.ndjson` it writes an empty file and prints `(0 id(s))` |
-| W29 | `recheck-task.mjs` given the `REVIEW_URL` address exits 2 with W29; its output holds the reader's page address and no other address or path |
+| W29 | `recheck-task.mjs` given the `REVIEW_URL` address exits 2 with W29; its output holds the reader's page address, with its `#flow=` forms (they count as the page address), and no other address or path |
 | W34 | on the reader's port, once 60 stamped entries are stored since the start, an `explain` gets 429 with W34 as `error`, word for word, and nothing is stored or appended |
 | W35 | the session file holds W35 and says it replaces the summary when the server is gone or restarted mid-run |
 | W39 | the session file holds W39 word for word, on the line that says a start with no reader run saves no report; the Agent call error and the saved reader's report have every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, and an error line that cannot be cut so reads `Agent call error: not shown.` |

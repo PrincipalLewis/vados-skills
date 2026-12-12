@@ -53,7 +53,7 @@ The feature has two human readers, often one person: the **owner in chat** (the 
 | Start | "What will it do to my page?" | W2 in chat | reassured or wary | Low |
 | Did not run | "Did it do anything?" | W41 in chat, with what happened; nothing on the page | informed, maybe let down | Low |
 | While it works | "Did I send that? Why is this box ringed?" | rings and "waiting for Claude" on elements the reader asked about; "Recheck answer: …" in the status bar at each answer | possible confusion | Medium |
-| A layout answer | "It says the box moved; where?" | the note ends "reload the page to see it" when a box moved; the full map shows the move after a reload | possible confusion | Medium |
+| A layout answer | "It says the box moved; where?" | the note ends "reload the page to see it on the full map" when a box moved; the full map shows the move after a reload; "Only this flow" is laid out by the page and does not show it | possible confusion | Medium |
 | Own clicks | "Is my question slowed?" | the user's entries are answered first when the session is free (FR-011); W2 does not promise it | confident | Low |
 | End | "What is still unclear? What changed?" | the summary (T8) in chat; layout points in its lists | relief, or doubt | Medium |
 | After | "Is the map right now?" | W5: clarity, not facts | must not over-trust | Low |
@@ -150,6 +150,14 @@ Web searches were run for the problem types. The findings come from the search s
 - **Concept B, not taken:** the server sends each address only its own waiting entries, so the user sees answers with no question; it needs a change to `/api/state`, and the user may ask the same again.
 - **Concept C, removed 2026-12-12:** the reader read the read-only copy and reported once. There is no path without the live page.
 
+| Heuristic (first pass) | A | B |
+|---|---|---|
+| Cognitive load (user) | ~ rings the user did not cause, primed by W2 | + |
+| Learnability | + the signals of the user's own clicks | ~ answers without a question |
+| Feedback and status | + question, then answer, in place | - |
+| Flexibility | + follow-up questions (H5) | + |
+| Goal alignment | + answers land where the user reads | ~ the user may ask the same again |
+
 ### How the reader looks (rerun, 2026-12-12)
 
 #### Concept V1: one walk on the full map
@@ -207,7 +215,7 @@ Web searches were run for the problem types. The findings come from the search s
 | Id | Decision | Options | Lean, taken | Choose the other if |
 |---|---|---|---|---|
 | D1 | Reader entries on the user's page | A show as waiting / B hide | A: visible, primed by W2, no change | on the first 3 real maps the user asks about rings or "Claude handled" lines they did not cause |
-| D2 | Elements no step shows | no change: full map at Fit, boxes by click, arrows by a click at their middle / arrows in the accessibility tree (`graph.html` change) | no change. Phase 7's page runs read 0 of 5 on the seeded copy (browser calls only) and 4 of 5 on the cart copy (with 17 page-script calls); local check 2 selected both cart arrows of the five by one click each at Fit, browser only | the gate run reads fewer than the depth phase 5 sets (FR-005 AC 3), or the chosen browser cannot click at a point |
+| D2 | Elements no step shows | no change: full map at Fit, boxes by click, arrows by a click at their middle / arrows in the accessibility tree (`graph.html` change) | no change. Phase 7's page runs read 0 of 5 on the seeded copy (browser calls only) and 4 of 5 on the cart copy (with 17 page-script calls); local check 2 selected both cart arrows of the five by one plain click each at Fit (their places were found with the tool's region zoom, outside the reader's list) | the gate run reads fewer than the depth phase 5 sets (FR-005 AC 3), or the chosen browser cannot click at a point |
 | D3 | The summary's lists | all three, as T8 / "Still unclear" only | all three; layout points sit in them | the owner asks for a shorter summary at Day 7 |
 | D4 | The page says a reader is on it | no (W2 in chat, W13 on the page) / a sentence in the watching line (`graph.html` change) | no | users open the page without reading chat and ask about the rings |
 | D5 | Which reply is a yes | the user's next chat message after the ask / any later yes | next message; a later "run the recheck" is FR-016 | - |
@@ -216,8 +224,8 @@ Web searches were run for the problem types. The findings come from the search s
 | D8 | Stopping only the recheck | "stop recheck" stops the reader only, the review stays open, W22 / only "done" | the reader only; W2 names the words | - |
 | D9 | The view at the steps | V1 the full map / V2 "Only this flow" | V1; "Only this flow" is not looked at | the first 3 real maps' users name layout faults in "Only this flow" the full map lacks (a page matter, outside the recheck) |
 | D10 | Reaching the next flow | the flow's address from the task (`#flow=<id>`) / `key` presses on the allowed list (the owner's yes) / the flow list as buttons (`graph.html` change, H1-H18) | the flow's address: FR-002 and FR-004 AC 6 edited (below). Local check 2: click and type left the list on flow 1; ArrowDown and Enter did too | phase 5's browser switches the list by click and type |
-| D11 | The look after a layout answer | navigate to its own address again (the flow's), the step, "Show full map", "Expand all", "Fit", a screenshot / a screenshot without a reload | the reload: a moved box shows on an open full map only after one (local check 2, L517); FR-006 edited | a `graph.html` change makes the open full map take a moved box (D12's other option) |
-| D12 | A moved box on the user's open page | the W13 note ends "reload the page to see it" (T4) / the full map takes the model's new `x`, `y` for boxes the user did not drag (`graph.html` change, H1-H18) | the note: no page change; FR-011 and T4 edited | users miss moved boxes on the first 3 real maps |
+| D11 | The look after a layout answer | a load of its page address (no `#flow=`), then the flow's address for a flow after the first, the step, "Show full map", "Expand all", "Fit", a screenshot / a screenshot without a load | the load: a moved box shows on an open full map only after one (seen, local check 2, L517); a navigate to a `#flow=` address switches the flow without a load (seen), so it alone would show the old place; FR-006 edited | a `graph.html` change makes the open full map take a moved box (D12's other option) |
+| D12 | A moved box on the user's open page | the W13 note ends "reload the page to see it on the full map" (T4) / the full map takes the model's new `x`, `y` for boxes the user did not drag (`graph.html` change, H1-H18) | the note: no page change; FR-011 and T4 edited | users miss moved boxes on the first 3 real maps |
 | D13 | Fit too small to read | zoom in with the page's "100%" or "+" and scroll, read, back to "Fit"; one line "The map at Fit: layout: too small to read at {z}%" in A and F, not asked (no element) / ask on a group | the first: the brief's default; at Fit the map does not fit one readable view in this window, which the user meets too, and only the session can say whether to split it | - |
 | D14 | One look at a small window | a window screenshot, plus one per side-panel part the window cuts (the selected element) / one screenshot | the first: at 800 × 600 the selected element sat below the fold; FR-019 edited | phase 5's probe shows the reader's window holds the whole side panel |
 | D15 | Page text and screenshots | page text says what the words are; only a screenshot answers Q5 and Q6; a text the page text holds that the screenshot does not show whole is a finding / page text alone | the first: page text holds the whole text even where the screen cuts it (`text-overflow: ellipsis` in the header and step bar, L17, L24) and shows no place or overlap | - |
@@ -233,7 +241,7 @@ Web searches were run for the problem types. The findings come from the search s
 | 2 | - | next chat message: a yes in any words | Agent call in the background; W2 | informed |
 | 2a | W41, later | may ask again | the reader could not open the page; no report saved | informed |
 | 3 | rings and "waiting for Claude" where the reader asked | reviews; clicks; may say "stop recheck" | own entries answered first when the session is free; no chat line per reader entry | possibly curious |
-| 4 | "Updated to revision N: Recheck answer: …"; "…; reload the page to see it." when a box moved | reads on; reloads to see a moved box | `explain`, text fixes, moved boxes, W13 note | informed |
+| 4 | "Updated to revision N: Recheck answer: …"; "…; reload the page to see it on the full map." when a box moved | reads on; reloads to see a moved box | `explain`, text fixes, moved boxes, W13 note | informed |
 | 5 | T8 in chat | reads "Still unclear" | files written | knows where to look |
 
 ### The ask, or no ask
@@ -254,9 +262,9 @@ Web searches were run for the problem types. The findings come from the search s
 | Legend | " waiting for Claude" (L197) | while any entry waits | yes |
 | Panel, when the user selects that element | "Claude is writing an answer…" (L467), "Feedback on this is waiting for Claude." (L473) | the same | yes |
 | Status bar | "Updated to revision N: Recheck answer: …", then " k item(s) waiting for Claude." (L530-532); a revision that also answers the user's entry starts with the user's item, then W13 (T4) | each answer revision | yes: W13 names the source |
-| A moved box | on the full map it stays in its old place until the user reloads (L517); "Only this flow" is laid out by the page and never shows it | a layout answer that moved a box | yes, told by the note's "reload the page to see it" (D12) |
-| A shortened text | shows at once | a layout answer that shortened a text | yes |
-| Line under the user's note box | "Claude handled N item(s) in revision M." counting reader items (L515) | each answer revision | accepted cost |
+| A moved box | on the full map it stays in its old place until the user reloads (seen, L517); "Only this flow" is laid out by the page, so it does not show a moved box (read from the code, L249-251; not seen) | a layout answer that moved a box | yes, told by the note's "reload the page to see it on the full map" (D12) |
+| A shortened text | shows at the revision (read from the code: the page draws texts from each revision; not seen) | a layout answer that shortened a text | yes |
+| Line under the user's note box | "Claude handled N item(s) in revision M." counting reader items (L515) | each answer revision | accepted cost: it can read as the user's own item; their own ring stays until theirs is answered |
 | "Only this flow" layout | boxes the user dragged go back to the page's layout (L519) | each new revision | accepted cost, told in W2; the session answers all waiting reader entries in one revision where it can (FR-011 AC 6) |
 | Panel of an answered element | "Claude explains" and the answer (L466) | after the answer | yes: the value |
 | Stored view, intro bar | the reader's "Show full map", Fit and any "Got it" stay in its own origin (ADR-006) | - | no effect on the user's tab |
@@ -272,19 +280,20 @@ Rules for the reader's task (the task file; phase 5 places them, phase 6 writes 
 1. **Own tab.** Open a new tab in the background and pass its id on every call. Never bring it to the front, never act on another tab, and close it before the report. A navigate with no tab id took the front tab (local check 1).
 2. Removed 2026-12-12: "leave the view as found". ADR-006 gives the reader's address its own origin, so its stored view never reaches the user's tab.
 3. **Controls.** The note box by its placeholder "Ask a question, or say what should change". A tool may list "Show full map" by its tooltip "Hide boxes and arrows the current flow does not use". Step with "Next ▶" (it stops at a flow's last step, L438). Never press "Arrange" (it lays the full map out again, away from the session's places, L495), never drag a box, stay on "Compare". Never press an option card ("Where does the flow start?" and the like), "This is wrong" or "Use this instead".
-4. **The next flow.** Open the flow's address from the task (the reader's address ending `#flow=<id>`; D10). The page opens it at step 1 in "Only this flow" (L490), so press "Show full map", "Expand all", "Fit" again.
+4. **The next flow.** Open the flow's address from the task (the reader's address ending `#flow=<id>`; D10). The page switches to it at step 1 in "Only this flow" (L490), so press "Show full map", "Expand all", "Fit" again. "Show full map" is a switch: on the full map the button reads "Only this flow", so press it only when it reads "Show full map".
 5. **Elements no step shows** (FR-005 AC 3), after the last flow, on the full map at Fit: select each box not yet read (boxes are buttons; a group by the name in its header, never its "−"), then click the middle of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow, whose label shows at that step (L296-298). The panel then reads "Selected connection" and "A → B". Stop when U are read or every arrow was tried; report r of U. On the cart map, `product_store` and the self-loop `merge` were each selected by one click (local check 2).
 6. **Counting.** A press counts toward the cap when the line under the note box starts with "Sent." (L479). Any other line means nothing was stored.
-7. **The look.** At Fit and at each step: a screenshot of the window (the step bar, the canvas, the flow list); scroll the side panel to the selected element and take one more where the window cut it (D14); then read the words by the page's text (D15). Open the change detail ("Today → Planned ▸") after the screenshots, read it, close it with ✕: the pop-up covers the canvas.
+7. **The look.** At Fit and at each step: a screenshot of the window (the step bar, the canvas, the flow list); scroll the side panel to the selected element and take one more where the window cut it (D14); then read the words by the page's text (D15), with no double-click on every element: a click selects it and its panel shows its text. Open the change detail ("Today → Planned ▸") after the screenshots, read it, close it with ✕: the pop-up covers the canvas.
 8. **Before a verdict.** Press "Fit" before calling a box cut off at an edge: at a zoom above Fit, the edge cut is the zoom (local check 2). Zoom in with "100%" or "+" and scroll before calling a text too small (D13). A crossing is asked about only when it crosses the lit step's arrow or hides which box an arrow joins (D17). A view with no screenshot is `not seen`, never `clear`.
-9. **After a layout answer.** Open its own address again (the flow's), go to the step, "Show full map", "Expand all", "Fit", take a screenshot, and write `Looked again: gone` or `still there` (D11).
+9. **After a layout answer.** Open its page address with no `#flow=` (this loads the page again), then, in a flow after the first, the flow's address; go to the step; press "Show full map" (when the button reads so), "Expand all", "Fit"; take a screenshot, and write `Looked again: gone` or `still there` (D11).
+10. **Asking.** Select the element, click the note box, type `[recheck] Reason: `, the reason and the question, and press one button. A layout point on an element goes by "Ask / comment" only, its reason starting `layout: ` (W45), inside the cap like any press (FR-006 AC 6). A layout point with no element (the map at Fit) goes to the report only.
 
 ### The browser-only rule, as the reader meets it
 W43 and W44 are in the task word for word. What the reader wants, and how:
 
 | The reader wants to | With (allowed) | Never |
 |---|---|---|
-| open its page, a flow, or look again after an answer | navigate to an address from its task, in its own tab | another address; the state address; a file |
+| open its page, a flow, or look again after an answer | navigate to an address from its task, in its own tab: the page address loads the page, a `#flow=` form switches the flow without a load | another address; the state address; a file |
 | see the whole map | click "Show full map", "Expand all", "Fit" | "Arrange", a drag |
 | step | click "Next ▶", or a step in the flow list | a script |
 | read a text too small at Fit | click "100%" or "+", scroll the canvas, back to "Fit" | the tool's own region zoom or a key press (outside the list until phase 5 adds them) |
@@ -343,11 +352,11 @@ T8 as drafted: the counts line, then W23 "Look first at: Still unclear.", then t
 | Reader entries and answers on the user's page | none | no |
 | The next flow (D10) | the task's flow addresses, `#flow=<id>` (L148, L490) | no |
 | The look again after a layout answer (D11) | a navigate to its own address | no |
-| A moved box on the user's open page (D12) | the W13 note's "reload the page to see it" | no |
+| A moved box on the user's open page (D12) | the W13 note's "reload the page to see it on the full map" | no |
 | Arrows no step shows (D2) | "Show full map", "Fit" and a click at a point | no |
 | The real-click option (requirements, decision e) | phase 5 decides | yes if taken: hand checks H1-H18 |
 
-This design takes no `graph.html` change, so it triggers none of the hand checks H1-H18. It forbids none: the real-click option, and D2's, D4's, D10's and D12's other options, would change `graph.html`, and then the change-detail rule runs all 18.
+This design takes no `graph.html` change, so it triggers none of the hand checks H1-H18. It forbids none: the real-click option, and D2's, D4's, D10's and D12's other options, would change `graph.html`, and then the change-detail rule runs all 18. The ones a change can break are H2 and H8 (panel contents, with the panel shown and hidden), H4 and H5 (arrow pop-up place, selection), H13 (Tab order, the tight one), H14 (its "shows nothing new" must be re-baselined), H15 (`#image=1` draws nothing new) and H17 (drag, pan, zoom).
 
 ## Wording changes to the spec proof and requirements
 
@@ -355,9 +364,10 @@ From the first pass (kept): W2 without "Yours are answered first." (D6); W21; T0
 
 From this rerun, each from local check 2 (listed in the requirements, "Requirement change 2026-12-12"):
 - **FR-002**: the task also gives each flow's title and its address, the reader's address ending `#flow=<flow id>` (D10); AC 2 lets those forms through. **FR-004 AC 6**: the reader opens its page address and those forms only. **Spec proof**: a "flow address" row in part 1; the pinned task-values test holds the cart's two flow addresses.
-- **FR-006**: the look after a layout answer follows a reload of the reader's page (D11).
-- **FR-011**: a moved box shows on an open full map only after a reload, so the note says so (D12). **Spec proof T4**: the layout answer reads "Recheck answer: moved products DB left so the whole box shows; reload the page to see it." (17 words, cap 30).
+- **FR-006**: the look after a layout answer follows a load of the reader's page address, then the flow's address (D11).
+- **FR-011**: a moved box shows on an open full map only after a reload, so the note says so (D12). **Spec proof T4**: the layout answer reads "Recheck answer: moved products DB left so the whole box shows; reload the page to see it on the full map." (21 words, cap 30). **Spec proof W25**: its place reads "changed no text and no layout".
 - **FR-019** and its AC 1: the step looks are on the full map, at least one screenshot a step, with the side panel scrolled where the window cuts it (D9, D14).
+- **Spec proof**: the header's note that no one had looked at the cart render now names local check 2; the W29 pinned test counts the `#flow=` forms as the page address.
 - **Spec proof T8**: a layout answer's "Asked" item reads `answered; layout changed`, never W25.
 
 ## Design decisions
@@ -375,7 +385,7 @@ From this rerun, each from local check 2 (listed in the requirements, "Requireme
 | D9 the view at the steps | the full map | the session's own layout, where its fixes and the plants show |
 | D10 the next flow | the flow's address in the task | the flow list did not switch by click and type |
 | D11 the look again | after a reload | a moved box shows only after one |
-| D12 a moved box for the user | the note says "reload the page to see it" | no page change; the status and the screen agree after a reload |
+| D12 a moved box for the user | the note says "reload the page to see it on the full map" | no page change; the status and the screen agree after a reload |
 | D13 Fit too small | zoom in to read; one report line, not asked | the brief's default; no element to ask on |
 | D14 one look | window plus the scrolled side panel | the selected element sat below the fold at 800 × 600 |
 | D15 page text and screenshots | words from text, layout from screenshots | page text holds cut text whole |
@@ -386,7 +396,7 @@ From this rerun, each from local check 2 (listed in the requirements, "Requireme
 
 | Principle | Application |
 |---|---|
-| Visibility of system status | rings while waiting, W13 in the status bar, W2, W40, W41 and T8 in chat; "reload the page to see it" where the screen lags |
+| Visibility of system status | rings while waiting, W13 in the status bar, W2, W40, W41 and T8 in chat; "reload the page to see it on the full map" where the screen lags |
 | Match the user's words | "waiting for Claude", "Explain this", "Ask / comment", "Show full map", "Fit", "revision", as the page shows them; cut off, on top of, too small |
 | User control | opt-in ask; "stop recheck" stops the reader only; "done" stops all; the user's entries first when the session is free |
 | Error prevention | server refusal, not only task text (H24); the record check of the browser-only list (FR-003 AC 7); Fit before an edge verdict, zoom before "too small" |
@@ -431,7 +441,7 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 | pm 3 | Does the page say a reader is on it? | No; D4 | this spec |
 | pm 4 | The visual walk's order, its screenshots, the view left as found | "Show full map", "Expand all", "Fit", a look, then each step on the full map (D9); a window screenshot plus the scrolled side panel (D14); nothing to leave as found, its origin is its own (rule 2, ADR-006) | local check 2; ADR-006 |
 | pm 5 | Elements no step shows, by clicking and looking | rule 5; D2: both cart arrows of the five selected by one click each | local check 2 |
-| pm 6 | How a layout question reads to the user; the answer; W14 | the user sees only the ring, not its text; the answer is the W13 note, ending "reload the page to see it" when a box moved (D12); W14 unchanged, a layout answer reads `answered; layout changed` in "Asked" | `graph.html` L473 (the pending list carries no text); local check 2 |
+| pm 6 | How a layout question reads to the user; the answer; W14 | the user sees only the ring, not its text; the answer is the W13 note, ending "reload the page to see it on the full map" when a box moved (D12); W14 unchanged, a layout answer reads `answered; layout changed` in "Asked" | `graph.html` L473 (the pending list carries no text); local check 2 |
 | pm 7 | What the reader's page shows on a refused press | W21 in the line under the note box (T10) | this spec |
 | - | Telegram notice | Skipped: the Telegram server did not connect in this session | the session's tool list |
 
@@ -444,7 +454,7 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 4. The real-click option, and D12's other option (the open full map takes a moved box), both `graph.html` changes with H1-H18.
 5. Who closes a stopped reader's tab: it is found by its port (ADR-006).
 
-**For phase 7:** layout plants looked at in the seeded and clean renders at the recorded viewport, with the clean cart's one crossing at Fit (local check 2) noted as not a plant place; both cart arrows no step shows selected in the gate run's record; the press line-up (FR-006 AC 5); W21 at a browser load of the reader's address; the look after a layout answer made after a reload.
+**For phase 7:** layout plants looked at in the seeded and clean renders at the recorded viewport, with the clean cart's one crossing at Fit (local check 2) noted as not a plant place; both cart arrows no step shows selected in the gate run's record; the press line-up (FR-006 AC 5); W21 at a browser load of the reader's address, and a press from it stored with the stamp (FR-009 AC 3, a ship gate); the user's tab keeps its address and the reader's tab is closed; the look after a layout answer made after a load of the page address.
 
 **For phase 9:** users' questions about rings they did not cause (D1); moved boxes missed (D12); layout faults named in "Only this flow" (D9).
 
