@@ -345,7 +345,7 @@ F. Layout
 - Tax unavailable 4: clear.
 Views looked at: 11 of 11.
 ```
-M2a (asked nothing; D, E and F as O's, except D's lines below):
+M2a (asked nothing; E and F as O's; its own D):
 ```
 A. What was unclear
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary" is not explained on the page.
