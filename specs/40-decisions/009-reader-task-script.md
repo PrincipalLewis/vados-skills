@@ -30,7 +30,7 @@ The reader reads the live page only and no file (requirement change 2026-12-12; 
 1. **One block.** `references/recheck-task.md` holds one task block, `recheck-page`. The `recheck-copy` block, `--copy <copy-path>`, the copy check, W30 and `{stateAddress}` are gone.
 2. **One form.** `live/recheck-task.mjs <folder> <reader-address>` prints the filled task and nothing else. The address must be the `READER_URL` form, else exit 2 with W29. It fills 11 values: the page address, one address a flow (`{flowAddresses}`, each flow id URL-encoded), the title, the mode, the counts of flows, steps and elements, the cap, F, U and V (views: steps plus flows).
 3. **Flow titles** are free text too: each is cleaned, cut and JSON-quoted as the title. Both lose control characters (`\p{Cc}`) as well as format characters, and turn a tab into a space (phase 6 task review).
-4. **Risks:** the copy path's (a swap to a symlink between the check and the reader's read) goes with it.
+4. **Risks:** the copy path's risk (a swap to a symlink between the check and the reader's read) goes with it.
 
 ## Consequences
 - **Positive:** FR-002 AC 2 and the counts hold by construction and are CI-tested; the session's procedure never reaches the reader.
