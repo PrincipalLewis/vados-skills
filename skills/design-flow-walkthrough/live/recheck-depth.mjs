@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // Compares the reader's own D counts with the map's: full, short with the message that sends it back once, or not given.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {snapshot} from './model.mjs';
 import {counts} from './recheck-task.mjs';
 
-const ARGS = 'the arguments are not <review-folder> <report-file>';
+const ARGS = 'the arguments are not place, or <review-folder> <report-file>';
+const NO_PLACE = 'no private folder could be made';
+const PREFIX = 'recheck-depth-';
+const PLACED = /^recheck-depth-[A-Za-z0-9]{6}$/;
+const TEMP = os.tmpdir();
 const NO_MODEL = "the map's model.json cannot be read";
 const NO_REPORT = 'the report file cannot be read';
 const NO_COUNTS = 'the report has no D counts line';
@@ -39,6 +44,24 @@ function depth(args) {
   return [1, `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n${message(x, d, y, u)}`];
 }
 
-const [code, out] = depth(process.argv.slice(2));
+// Only what place made: a real folder of that name in the temp dir, holding nothing but the report, which holds the reader's address.
+function removePlace(file) {
+  const report = path.resolve(file), dir = path.dirname(report);
+  try {
+    if (path.basename(report) !== 'report.md' || path.dirname(dir) !== path.resolve(TEMP) || !PLACED.test(path.basename(dir))) return;
+    if (!fs.lstatSync(dir).isDirectory() || fs.readdirSync(dir).some(n => n !== 'report.md')) return;
+    fs.rmSync(report, {force: true});
+    fs.rmdirSync(dir);
+  } catch {}
+}
+
+function place() {
+  try { return [0, `Report file: ${path.join(fs.mkdtempSync(path.join(TEMP, PREFIX)), 'report.md')}`]; } catch { return notGiven(NO_PLACE); }
+}
+
+const args = process.argv.slice(2);
+let code, out;
+if (args.length === 1 && args[0] === 'place') [code, out] = place();
+else try { [code, out] = depth(args); } finally { if (args.length === 2 && args[1]) removePlace(args[1]); }
 process.stdout.write(`${out}\n`);
 process.exitCode = code;
