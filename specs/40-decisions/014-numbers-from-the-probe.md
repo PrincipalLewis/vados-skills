@@ -9,7 +9,7 @@ created: 2026-12-13
 Accepted 2026-12-13, probe walk 2026-12-13 (the numbers table below). Amended after the phase 5 panel, 2026-12-13: a second probe of the fixed task ("Amendment", below); rules 1-6 keep their text. Amended after the second probe, 2026-12-13 ("Amendment after probe 2", below): the table's second column, a layout cycle estimated from measured parts, the waits corrected.
 
 ## Context
-FR-020: before any gate run, phase 5 runs one measured probe walk with the new reader on the probe copy (`../70-qa/map-recheck-plants/`), and from it writes the walk depth (FR-005 AC 2, AC 3), the cap's numbers (FR-007) and NFR-001's bound; the probe moves no pass line. Phase 5 question 3 also asks whether W1's "reports in minutes" holds. FR-008 leaves the wait between re-reads to phase 5. The `computer` tool's `wait` takes at most 10 s a call. The rule is written here before the probe, so the numbers cannot be picked to fit it.
+FR-020: before any gate run, phase 5 runs one measured probe walk with the new reader on the probe copy ([`70-qa/map-recheck-plants/`](https://github.com/PrincipalLewis/vados-skills/tree/2047281af936eca778e4c61c8abfefbcac79b65a/specs/70-qa/map-recheck-plants)), and from it writes the walk depth (FR-005 AC 2, AC 3), the cap's numbers (FR-007) and NFR-001's bound; the probe moves no pass line. Phase 5 question 3 also asks whether W1's "reports in minutes" holds. FR-008 leaves the wait between re-reads to phase 5. The `computer` tool's `wait` takes at most 10 s a call. The rule is written here before the probe, so the numbers cannot be picked to fit it.
 
 ## Options Considered
 

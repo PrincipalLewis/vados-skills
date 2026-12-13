@@ -7,7 +7,7 @@ deploy-date: 2026-12-13
 
 # Measurement Results: map recheck
 
-Setup, written at the release: #82, merge commit `632a3d2`, 2026-12-13T13:48:34Z; then #84's wording and test fixes, `90464a0`, 13:54:56Z. Line references below are to `main` at `90464a0`. This file holds the whole measurement plan, so the Day 7 and Day 30 runs need no other spec file of this run (the count also reads the change detail's `results.md` and the owner's own count script). For what the feature is, read the feature page `specs/map-recheck.md` once the specs trim adds it; for its decisions, the ADRs in [`../40-decisions/`](../40-decisions/index.md) (006 and 009 to 016).
+Setup, written at the release: #82, merge commit `632a3d2`, 2026-12-13T13:48:34Z; then #84's wording and test fixes, `90464a0`, 13:54:56Z. Line references below are to `main` at `90464a0`. This file holds the whole measurement plan, so the Day 7 and Day 30 runs need no other spec file of this run (the count also reads the change detail's `results.md` and the owner's own count script). For what the feature is, read [`../map-recheck.md`](../map-recheck.md); for its decisions, the ADRs in [`../40-decisions/`](../40-decisions/index.md) (006 and 009 to 016).
 
 The feature: in `design-flow-walkthrough`, once a map's live page is up, the session asks the user whether to run a recheck. On yes, a Sonnet subagent with no context (the reader) walks the map's page in its own browser tab, as a user would, asks through the page's own buttons, and reports what was unclear, including layout. The session answers its questions on the page as it answers the user's.
 
@@ -200,7 +200,7 @@ Guardrail monitoring: at each new map
   -> The owner, can be done late: marks in each report; the count with --exclude (the ids files stay in each folder)
   -> Alert on: a reader entry in or a user entry out of the count; an unstamped entry inside the reader's run; a stored reader challenge or choose; a new map without the re-read; a reader above 60 min; more than 2 unanswered on a map; a folder check not clear or not run
   -> On an alert: see "On an alert" (stop the server first if a reader may have used the user's address)
-  -> Before Day 7: the specs trim adds the feature page `specs/map-recheck.md`; the owner's dry run of the count with --exclude on a test folder
+  -> Before Day 7: the owner's dry run of the count with --exclude on a test folder
 ```
 
 These are reminders for whoever started the run. No scheduled task was made.
