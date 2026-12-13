@@ -22,6 +22,7 @@ const W22 = 'Recheck stopped at your request; the review stays open. So far: ask
 const W23 = 'Look first at: Still unclear.';
 const W24 = "Reader's entries ({k}), listed so user questions can be counted: {path}";
 const W25 = 'answered on the page; text not changed';
+const LATE = ['no answer in time; answered after it ended; text not changed', 'no answer in time; answered after it ended; text changed'];
 const W35 = 'Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: {report}.';
 const W39 = 'Recheck not started; nothing was saved, and you can ask again. {error}';
 const W40 = 'No recheck offered: {why}.';
@@ -134,6 +135,11 @@ test('W22: the first line on "stop recheck", not on "done"', () => {
 
 test('W16 after the 5th item of a list, W20 for no question, W25 for an answer that changed no text', () => {
   for (const [w, id] of [[W16, 'W16'], [W20, 'W20'], [W25, 'W25']]) has(w, id);
+});
+
+test('{how it went}: a late answer that changed no text, or one that changed text', () => {
+  for (const w of LATE) has(w, `the {how it went} form "${w}"`);
+  assert.ok(lineWith('- `{how it went}`: ')?.includes(`${quoted(LATE[0])}, or ${quoted(LATE[1])}; a late answer takes the other endings above too`), 'the {how it went} list does not give the late forms and their other endings');
 });
 
 test('W19: A, C and F of a stopped reader', () => {
