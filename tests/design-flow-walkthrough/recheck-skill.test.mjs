@@ -213,8 +213,8 @@ test('every skill file is .mjs, .md, .html or .json, and the .html and .json fil
   assert.deepEqual(files().map(rel).filter(f => /\.(?:html|json)$/.test(f)).sort(), ['live/graph.html', 'references/example-model.json']);
 });
 
-test('agents/ holds exactly the two reader files', () => {
-  assert.deepEqual(fs.readdirSync(path.join(skill, 'agents')).sort(), ['recheck-copy-reader.md', 'recheck-reader.md']);
+test('FR-003 AC 5: the skill folder has no agents/ folder', () => {
+  assert.equal(fs.lstatSync(path.join(skill, 'agents'), { throwIfNoEntry: false }), undefined, 'the skill folder has an agents/ folder');
 });
 
 test('the repo has no package.json and no installed modules', () => {
