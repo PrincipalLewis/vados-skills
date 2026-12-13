@@ -6,7 +6,7 @@ revised: 2026-12-13 (phase 7 rerun: requirement change 2026-12-12, phase 6 rerun
 source: specs/70-qa/map-recheck-test-strategy.md
 ---
 
-# Test plan: map recheck
+# Test Plan: map recheck
 
 Phase 7's plan for the rerun. The cases, steps and pass lines are the [test strategy](map-recheck-test-strategy.md)'s, as revised for the requirement change 2026-12-12; its Coverage table is this plan's coverage matrix. This file adds what phase 6 changed, the run order, what is not run, what TC-125 writes before the gate, added checks, and the opposite. Results: [map-recheck-test-results.md](map-recheck-test-results.md).
 
@@ -56,6 +56,34 @@ Open items for phase 7 (summary, rerun part, "Open Items"):
 | A list file left in the OS temp folder | added check 3 |
 | The stamp not cross-checked | TC-122 (a file or shell call voids the run); TC-124 (c) |
 | A server restart mid-run | TC-119 run 2 restarts the server but sends no user entry after it, so its `OTHER changed feedback.ndjson` is shown by no run; an `OTHER` line there is a TC-124 finding |
+
+## Coverage Matrix
+
+The strategy's [Coverage](map-recheck-test-strategy.md#coverage) table is this plan's coverage matrix: every criterion by requirement, with its CI case, phase 7 run case and phase 9 line. Not copied here. The gate lines:
+
+| Requirement | Test Cases | Type |
+|---|---|---|
+| FR-005 AC 4 (text line) | TC-104, TC-126 | Phase 7 run, blind scorer |
+| FR-019 AC 3 (layout line) | TC-104, TC-126 | Phase 7 run, blind scorer |
+| FR-005 AC 5, FR-019 AC 4 (control) | TC-103, TC-126 | Phase 7 run, blind scorer |
+| FR-020 AC 1, AC 4, AC 7 (before the gate) | TC-125 | Phase 7 run |
+| NFR-001 (time and calls) | TC-103, TC-104 | Phase 7 run |
+
+## Test Cases
+
+Each case's requirement, preconditions, steps and expected result are the strategy's, sections 1 to 3 (TC-0NN in CI, TC-1NN in phase 7 runs), not copied here. The gate cases:
+
+### TC-125: Before the gate
+**Requirement:** FR-020 AC 1, AC 4, AC 7. **Type:** Phase 7 run. **Steps and expected:** strategy, TC-125; its step 3 is "Written before the gate" below.
+
+### TC-103: Gate run, clean cart copy (the control)
+**Requirement:** strategy, TC-103. **Type:** Phase 7 run, the shipped reader. **Preconditions:** TC-125 done; a fresh clean copy. **Expected:** strategy, TC-103.
+
+### TC-104: Gate run, seeded copy
+**Requirement:** strategy, TC-104. **Type:** Phase 7 run, the shipped reader. **Preconditions:** TC-125 done; a fresh seeded copy (P1-P4, D1, D2, L1-L3). **Expected:** strategy, TC-104.
+
+### TC-126: The blind scorer
+**Requirement:** FR-020 AC 3; FR-005 AC 4, AC 5; FR-019 AC 3, AC 4. **Type:** Sonnet scorer with no tools. **Expected:** the pass lines in "Written before the gate".
 
 ## Run order
 

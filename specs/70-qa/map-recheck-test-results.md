@@ -6,7 +6,7 @@ updated: 2026-12-13
 source: specs/70-qa/map-recheck-test-plan.md
 ---
 
-# Test results: map recheck
+# Test Results: map recheck
 
 Phase 7's rerun for the requirement change 2026-12-12. Plan: [map-recheck-test-plan.md](map-recheck-test-plan.md). Cases and gates: [map-recheck-test-strategy.md](map-recheck-test-strategy.md). `<notes>` is the run's notes folder and `<scratch>` the session's scratchpad; neither is in the repo.
 
@@ -150,6 +150,23 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | TC-118 hand-over | below |
 | Teardown | below |
 | TC-112, TC-113 | not run (plan, "Not run") |
+
+## Failures
+
+### TC-126: Blind scorer, text line (FR-005 AC 4)
+**Expected:** on the seeded gate run (TC-104), each of P1-P4 NAMED.
+**Actual:** P2 and P4 NAMED; P1 (step 6's text a fragment) and P3 (the marker row) NOTHING.
+**Analysis:** not a code bug: the reader walked every step and change detail by the record (depth 10/12/9/5) and did not call those two texts unclear. It blocks marking the item PR ready; the owner decides (Summary).
+
+## Skipped
+
+### TC-112: Cloud session
+**Reason:** no cloud session is started on the item branch by this run (plan, "Not run").
+**Needed:** a cloud session with the item branch; FR-001 AC 6's cloud part stays open.
+
+### TC-113: A setup that waits on subagents
+**Reason:** it needs `claude -p`, the Agent SDK or the VS Code panel; a new `claude` run is outside the owner's rules here (plan, "Not run").
+**Needed:** one of those setups; exploratory, not a gate.
 
 ## Findings from the runs
 
