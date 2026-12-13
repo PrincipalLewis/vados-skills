@@ -11,3 +11,4 @@ The map recheck run: the test strategy written in phase 5. No test has run yet. 
 | File | What |
 |---|---|
 | [map-recheck-test-strategy.md](map-recheck-test-strategy.md) | Recheck of a new map: CI tests, how phase 7 starts the readers, phase 7 runs with pass lines, ship gates, phase 9 criteria, project checks, coverage, questions and answers |
+| [map-recheck-plants/](map-recheck-plants/index.md) | Recheck of a new map: the gate and probe copies' plants (diffs on the cart example), the recorded viewport, what each plant needs to count as named, what the probe measures (phase 5) |
