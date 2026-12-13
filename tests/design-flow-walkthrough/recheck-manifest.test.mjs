@@ -6,8 +6,9 @@ import path from 'node:path';
 const root = path.join(import.meta.dirname, '../..');
 const MANIFEST = path.join(root, '.claude-plugin/marketplace.json');
 const SKILL = './skills/design-flow-walkthrough';
-const AGENTS = [`${SKILL}/agents/recheck-reader.md`, `${SKILL}/agents/recheck-copy-reader.md`];
-const ABSENT = ['hooks', 'mcpServers', 'commands', 'lspServers', 'outputStyles'];
+const KEYS = ['name', 'description', 'source', 'strict', 'skills', 'license', 'homepage', 'repository', 'category', 'keywords'];
+const ABSENT = ['agents', 'hooks', 'mcpServers', 'commands', 'lspServers', 'outputStyles'];
+const READERS = ['recheck-reader', 'recheck-copy-reader'];
 const SKIPPED = ['.git', 'node_modules'];
 
 const manifest = () => JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
@@ -26,54 +27,35 @@ function files(dir) {
   });
 }
 
-function frontmatterName(file) {
-  const lines = fs.readFileSync(file, 'utf8').split('\n');
-  assert.equal(lines[0], '---', `${file}: the file does not start with its frontmatter`);
-  const end = lines.indexOf('---', 1);
-  assert.ok(end > 1, `${file}: the frontmatter has no end line`);
-  const line = lines.slice(1, end).find(l => l.startsWith('name: '));
-  assert.ok(line, `${file}: the frontmatter has no name`);
-  return line.slice('name: '.length);
-}
-
 test('the marketplace file parses', () => {
   assert.doesNotThrow(manifest);
 });
 
-test('the entry lists both reader files under agents as ./ paths that exist', () => {
-  const plugin = entry();
-  assert.deepEqual(plugin.agents, AGENTS);
-  const pluginRoot = fs.realpathSync(path.resolve(root, plugin.source));
-  for (const file of plugin.agents) {
-    assert.ok(file.startsWith('./'), `${file} does not start with ./`);
-    const full = path.resolve(root, plugin.source, file);
-    assert.ok(fs.statSync(full, { throwIfNoEntry: false })?.isFile(), `${file} does not exist`);
-    // A symlink pointing out of the repo passes a string check on the unresolved path.
-    assert.ok(fs.realpathSync(full).startsWith(pluginRoot + path.sep), `${file} is outside the plugin root`);
-  }
-});
-
-test("each reader file's frontmatter name is its file stem", () => {
-  const plugin = entry();
-  for (const file of plugin.agents) {
-    const full = path.resolve(root, plugin.source, file);
-    assert.equal(frontmatterName(full), path.basename(file, '.md'), file);
-  }
-});
-
-test('the entry keeps its skills and strict false', () => {
+test('the entry lists its skill as before and no agents key', () => {
   const plugin = entry();
   assert.deepEqual(plugin.skills, [SKILL]);
-  assert.equal(plugin.strict, false);
+  assert.ok(!('agents' in plugin), 'the entry holds agents');
 });
 
-test('the entry registers nothing beyond the skill and the two agents', () => {
+test('the entry keeps strict false and its other keys as before', () => {
+  const plugin = entry();
+  assert.equal(plugin.strict, false);
+  assert.deepEqual(Object.keys(plugin), KEYS);
+});
+
+test('the entry registers nothing beyond the skill', () => {
   const plugin = entry();
   for (const key of ABSENT) assert.ok(!(key in plugin), `the entry holds ${key}`);
 });
 
 test('the repo holds no plugin.json', () => {
-  // With strict false, a plugin.json beside an entry that lists agents stops the plugin from loading.
+  // With strict false, a plugin.json that declares components conflicts with the entry and the plugin does not load.
   const found = files(root).filter(file => path.basename(file) === 'plugin.json').map(file => path.relative(root, file));
   assert.deepEqual(found, []);
+});
+
+test('the README names no agent file and no copy into an agents folder', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  for (const name of READERS) assert.ok(!readme.includes(name), `the README names ${name}`);
+  assert.doesNotMatch(readme, /\bagents\/|\/agents\b|agents folder/i, 'the README names an agents folder');
 });
