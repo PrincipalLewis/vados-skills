@@ -267,6 +267,8 @@ test('the check deletes nothing place did not make, clause by clause', t => {
 });
 
 test('place with no temp dir to make its folder in: exit 2, not given', t => {
+  // os.tmpdir() reads TMPDIR only off Windows.
+  if (process.platform === 'win32') return;
   const base = scratch(t);
   const r = spawnSync(process.execPath, [script, 'place'], { encoding: 'utf8', timeout: 30000, env: { ...process.env, TMPDIR: path.join(base, 'missing') } });
   assert.deepEqual([r.status, r.stdout, r.stderr], [2, NOT_GIVEN(NO_PLACE), ''], said(r));
@@ -288,7 +290,7 @@ test('a call that is neither place nor the check leaves a placed folder alone', 
   for (const args of [[file], [map, file, 'extra']]) {
     const r = run(...args);
     assert.deepEqual([r.status, r.stdout], [2, NOT_GIVEN(ARGS)], said(r));
-    assert.ok(fs.existsSync(file), `${args.length} argument(s) deleted the placed report`);
+    assert.ok(fs.existsSync(file) && fs.existsSync(dir), `${args.length} argument(s) deleted the placed report or its folder`);
   }
 });
 

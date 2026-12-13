@@ -20,7 +20,7 @@ Keep each value a later command needs as a literal in your context, and write it
 3. `node "<skill>/live/recheck-task.mjs" "<folder>" "<reader-address>"` prints the reader's task.
 4. Once it succeeds, `node "<skill>/live/recheck-ids.mjs" "<folder>"` rebuilds `<folder>/recheck-ids.txt` from every stamp in the log, an empty file on a new map; the server adds each reader entry's id as it stores it.
 5. `node "<skill>/live/recheck-folder.mjs" before "<folder>"` lists the map folder; its last line is `List: <path>`: keep that path. From then on count each `publish.mjs` run that succeeds, for the user's entries too.
-6. The Agent call (below). Post step 7's line as soon as it returns, before anything else.
+6. The Agent call (below). Post step 7's line as soon as the call returns with the reader started in the background, before anything else; a call that returns only with the reader's last message skips step 7 (below).
 7. Say in chat: `Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` `{cap}` is the task's "At most … presses".
 
 Then go on with the review.

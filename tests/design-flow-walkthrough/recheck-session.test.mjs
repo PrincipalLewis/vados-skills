@@ -188,8 +188,9 @@ test('W47 after the three lists and before W5, and its stopped form', () => {
   const body = summary().split('\n'), at = body.indexOf(W47);
   assert.ok(at > body.findIndex(l => l.startsWith(HEADS[2])) && at < body.indexOf(W5), `W47 at line ${at}`);
   assert.ok(section(6).includes(quoted(W47_STOPPED)), 'no stopped form of W47');
-  const after = section(9).split('```').at(-1).trimStart();
-  assert.ok(after.startsWith("- The look line: `{v}` is F's count, `{m}` the views not seen, `{k}` A's lines with `layout: ` right after the place"), 'the look line\'s {k} is not defined right under the form');
+  const s9 = section(9).split('\n'), open = s9.indexOf('```summary-page'), close = s9.indexOf('```', open + 1);
+  const after = s9.slice(close + 1).find(l => l.trim()) ?? '';
+  assert.ok(open >= 0 && close > open && after.startsWith("- The look line: `{v}` is F's count, `{m}` the views not seen, `{k}` A's lines with `layout: ` right after the place"), 'the look line\'s {k} is not defined right under the form');
 });
 
 test('W48 right after the refused count, with its three forms', () => {
@@ -248,7 +249,7 @@ test('the start: a restart on an ended address or when unsure, then the task scr
 
 test('the Agent call: general-purpose, sonnet, "Map recheck", the task word for word, run_in_background when taken, never a fork; a call that blocks goes to the end with no start line', () => {
   for (const l of ['- `subagent_type`: `"general-purpose"`.', '- `model`: `"sonnet"`.', '- `description`: `Map recheck`.', '- `prompt`: the stdout of `recheck-task.mjs`, word for word, with nothing added.', BACKGROUND, BLOCKED]) assert.ok(lines.includes(l), `no line ${l}`);
-  assert.ok(section(2).includes(`6. The Agent call (below). Post step 7's line as soon as it returns, before anything else.\n7. Say in chat: ${quoted(W2)}`), 'step 7 is not the start line, posted right after the call');
+  assert.ok(section(2).includes(`6. The Agent call (below). Post step 7's line as soon as the call returns with the reader started in the background, before anything else; a call that returns only with the reader's last message skips step 7 (below).\n7. Say in chat: ${quoted(W2)}`), 'step 7 is not the start line, posted right after the call');
   assert.equal(lines.filter(l => l.includes('`subagent_type`')).length, 1, 'more than one subagent_type line');
 });
 
