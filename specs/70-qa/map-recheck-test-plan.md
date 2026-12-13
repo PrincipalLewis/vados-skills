@@ -73,6 +73,9 @@ The strategy's [Coverage](map-recheck-test-strategy.md#coverage) table is this p
 
 Each case's requirement, preconditions, steps and expected result are the strategy's, sections 1 to 3 (TC-0NN in CI, TC-1NN in phase 7 runs), not copied here. The gate cases:
 
+### TC-001: CI tests, TC-001 to TC-021
+**Requirement:** strategy, section 1 (each case's criteria). **Type:** Unit and integration, `node --test` in CI on Node 22. **Expected:** every test green on the head under test (results, order step 1).
+
 ### TC-125: Before the gate
 **Requirement:** FR-020 AC 1, AC 4, AC 7. **Type:** Phase 7 run. **Steps and expected:** strategy, TC-125; its step 3 is "Written before the gate" below.
 

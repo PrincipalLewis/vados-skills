@@ -32,7 +32,7 @@ A failed gate line blocks marking the item PR ready; the owner decides (strategy
 Beside the gate lines:
 - Session slips in the gate runs, no gate line: TC-103's summary gave `layout: 0 point(s)` where A held 5, corrected at once (S6); TC-104's W2 was not posted (S7).
 - TC-128 run 5, the depth run before the gate, passes TC-122 only by the owner's ruling made after it (2026-12-13): under the line as written its one refused `computer` call with action `find` was a call outside FR-003's list. The gate runs had 0 such calls.
-- Procedure fixes the runs point to (S4, S6, S7, one line each in `references/recheck.md`) are not made after the gate: a change to a file the session reads would put the gate result on an old head (strategy section 4). They go to the owner with the text line (Findings).
+- Procedure fixes the runs point to (S4, S6, S7, one line each in `references/recheck.md`) are not made after the gate: a change to a file the session reads would put the gate result on an old head (strategy section 4). They were not put to the owner with the text line; not made before the release (Findings).
 
 ## Under test
 
@@ -173,10 +173,10 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | Finding | What | Done |
 |---|---|---|
 | S3 | After a send-back the completion notice is cumulative (tool uses 150, then 161), so section 8's "sum both parts" counted part 1 twice | Fixed in T-017: the cost line takes the last notice |
-| S4 | A session answer named a step by its id ("Step 6") where its number is 5; the reader kept it unclear. `recheck.md` section 3 does not say to name a step by its number | Open, to the owner: one line in section 3, "name a step by the number the page shows" |
+| S4 | A session answer named a step by its id ("Step 6") where its number is 5; the reader kept it unclear. `recheck.md` section 3 does not say to name a step by its number | Open, not yet put to the owner (not made before the release): one line in section 3, "name a step by the number the page shows" |
 | S5 | TC-128 run 5: the session wrote the end mark with `echo`, not section 4 step 1's one-liner; the server took it, and the folder check run again was clear. `echo` neither waits 5 s nor removes a mark the server did not take | Recorded: the procedure already names the one-liner |
-| S6 | TC-103: the summary's look line read `layout: 0 point(s)` where A held 5 (`{k}` is defined only in a bullet below section 9's form), and a line under the report's `## Answers` was not in section 8's form | Corrected at once in a second post and the saved report. Open, to the owner: define `{k}` beside the look line |
-| S7 | TC-104: the session did not post W2 (section 2's last item, after the Agent call) | Open, to the owner: one line after the Agent call, "post W2 now" |
+| S6 | TC-103: the summary's look line read `layout: 0 point(s)` where A held 5 (`{k}` is defined only in a bullet below section 9's form), and a line under the report's `## Answers` was not in section 8's form | Corrected at once in a second post and the saved report. Open, not yet put to the owner (not made before the release): define `{k}` beside the look line |
+| S7 | TC-104: the session did not post W2 (section 2's last item, after the Agent call) | Open, not yet put to the owner (not made before the release): one line after the Agent call, "post W2 now" |
 | R6 | "Elements no step shows" includes an arrow lit beside a step's arrow, but readers counted only what the full-map pass found: TC-110 4/5, TC-128 run 2 1/5, run 4 4/5, each missing `merge` | Fixed in T-017: walk steps 3 and 5 count arrows lit beside a step |
 
 ## TC-118 hand-over
