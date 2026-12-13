@@ -326,7 +326,7 @@ test('the depth check is step 0, before the end mark: a report not yet sent back
   const s = section(4), at = s.indexOf('\n0. ');
   assert.ok(at > s.indexOf(NO_REPORT) && at < s.indexOf('\n1. End the reader'), 'step 0 is not between the end\'s first line and step 1');
   inOrder(lineWith('0. When the last message is') ?? '', [
-    "0. When the last message is the reader's report and the reader was not sent back yet", 'a file outside the map folder', quoted(DEPTH), 'then delete the file',
+    "0. When the last message is the reader's report, the reader was not sent back yet, and none of sections 5 to 7 applies (the server's task still runs with no new start, and no stop was asked)", 'a file outside the map folder', quoted(DEPTH), 'then delete the file',
     "On exit 1, send the output's lines from the second on, word for word, with SendMessage to the reader's agent id from the Agent call's result", 'loading SendMessage with `ToolSearch` first when it is deferred',
     'Write no chat line', "keep the numbers of the output's first line for the report (section 8)", "handle the reader's entries as section 3 says",
     'its next last message is its report, and this section then goes on from step 1, without this step', 'On exit 0 or 2, go on with step 1.',
