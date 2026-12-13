@@ -63,9 +63,10 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 `node <skill>/live/recheck-folder.mjs after <folder> <publishes> [--server-output <file>] [own-path...]`
 - Finds the list at the same fixed path. `<publishes>`: a whole number, the session's successful `publish.mjs` runs since `before`. `--server-output <file>`: the server's output file (its `FEEDBACK <id> …` lines). `own-path`: a path relative to `<folder>` the session wrote itself. Every value is a literal the session passes; no shell variable crosses calls.
-- With `--server-output`: an added `feedback.ndjson` line whose id has no `FEEDBACK <id>` line there gives `OTHER changed feedback.ndjson`; `recheck-ids.txt` whose ids differ from the stamped ids among the added lines gives `OTHER changed recheck-ids.txt`.
+- With `--server-output`: an added `feedback.ndjson` line with no `FEEDBACK <id> {type} {targetType}={targetId}[ option={optionId}]` line there, as the server prints it (same id, type, target and option when present), gives `OTHER changed feedback.ndjson`; `recheck-ids.txt` whose ids differ, as a set, from every stamped id in the log (the listed lines' and the added ones'), or that holds an id twice or lacks a final `\n`, gives `OTHER changed recheck-ids.txt`.
+- `recheck-ids.txt`, `recheck-report.md`, `.watching` and each own path (with the files under an own path that is a folder) pass only when absent or a regular file; a link or another kind of entry there is an `OTHER` line. A shown path has its control, format and line or paragraph separator characters escaped and is cut to 80 characters.
 - stdout: one `OTHER {added|changed|removed} {path}` line per other change, in path order, then W48's line: `Folder check: clear.` or `Folder check: {k} other change(s), first {path}.`. Exit 0 when clear, 1 with other changes.
-- Exit 2: the usage line; a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`; an unreadable server output file; the session then writes `Folder check: not run.`.
+- Exit 2: the usage line; a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`; a server output file that is missing, a link, not a regular file or over 4 MiB; the session then writes `Folder check: not run.`.
 - Reads only `<folder>`, the list and the server output file; writes nothing. The session deletes the list at the path `before` printed.
 
 ## CLI: unchanged scripts, with reader entries

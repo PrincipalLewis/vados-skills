@@ -24,9 +24,9 @@ const exec = (args, env = {}) => spawnSync(process.execPath, [script, ...args], 
 
 const ID = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 // Keys in the order the server stores them.
-const entry = (n, { type = 'explain', targetId = 'cart_svc', sender, text } = {}) => JSON.stringify({
-  id: ID(n), createdAt: `2026-01-01T10:00:${String(n).padStart(2, '0')}.000Z`, type, targetType: 'node', targetId, flowId: 'main', stepId: 's4', version: 'a'.repeat(64), revision: 1,
-  ...(sender ? { sender } : {}), ...(text ? { text } : {}),
+const entry = (n, { type = 'explain', targetType = 'node', targetId = 'cart_svc', optionId, sender, text } = {}) => JSON.stringify({
+  id: ID(n), createdAt: `2026-01-01T10:00:${String(n).padStart(2, '0')}.000Z`, type, targetType, targetId, ...(optionId ? { optionId } : {}),
+  flowId: 'main', stepId: 's4', version: 'a'.repeat(64), revision: 1, ...(sender ? { sender } : {}), ...(text ? { text } : {}),
 });
 const printed = (n, type = 'explain', targetId = 'cart_svc') => `FEEDBACK ${ID(n)} ${type} node=${targetId}`;
 const USER = entry(1, { type: 'note', targetId: 'tax', text: 'Make this call async.' });
@@ -72,7 +72,7 @@ const OWN = ['design-notes.md', 'snapshot.html', 'flows'];
 // Only what the session and the server do during a run.
 function sessionRun(m) {
   publish(m, 2);
-  append(m, ...STAMPED, entry(4, { type: 'note', targetId: 'tax', text: 'Keep the old total.' }));
+  append(m, ...STAMPED, entry(4, { type: 'note', targetId: 'tax', text: 'Keep the old total.' }), entry(5, { type: 'choose', targetType: 'choice', targetId: 'calc_owner', optionId: 'in_cart' }));
   fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n${ID(3)}\n`);
   fs.writeFileSync(m.at('recheck-report.md'), '# Recheck of "Cart tax"\n');
   fs.writeFileSync(m.at('.watching'), '');
@@ -80,7 +80,7 @@ function sessionRun(m) {
   fs.writeFileSync(m.at('snapshot.html'), '<html></html>\n');
   fs.writeFileSync(m.at('flows/main.png'), 'another image');
   fs.writeFileSync(m.at('flows/degraded.png'), 'a new image');
-  return output(m, printed(2), printed(3, 'note', 'tax'), printed(4, 'note', 'tax'));
+  return output(m, printed(2), printed(3, 'note', 'tax'), printed(4, 'note', 'tax'), `FEEDBACK ${ID(5)} choose choice=calc_owner option=in_cart`);
 }
 
 // Every name under a folder with its link target or its bytes' hash.
@@ -107,6 +107,17 @@ test('one file added by hand: its OTHER line, then 1 other change(s), first that
   fs.writeFileSync(m.at('notes.txt'), 'written by hand\n');
   const r = m.run('after', m.dir, '2', '--server-output', out, ...OWN);
   assert.deepEqual([r.status, r.stdout], [1, 'OTHER added notes.txt\nFolder check: 1 other change(s), first notes.txt.\n'], said(r));
+});
+
+test('a stamp already in the listed log: recheck-ids.txt holding its id and the new stamp\'s is clear', t => {
+  const m = map(t);
+  append(m, STAMPED[0]);
+  fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n`);
+  listed(m);
+  append(m, STAMPED[1]);
+  fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n${ID(3)}\n`);
+  const r = m.run('after', m.dir, '0', '--server-output', output(m, printed(3, 'note', 'tax')));
+  assert.deepEqual([r.status, r.stdout], [0, CLEAR], said(r));
 });
 
 test('.watching removed, with no publish and no server output, is clear', t => {
@@ -155,9 +166,11 @@ const RULES = [
   ['an added line of a type the page never sends', null, m => { append(m, entry(5, { type: 'praise' })); return ['0']; }, ['OTHER changed feedback.ndjson']],
   ['an added line with no line end', null, m => { fs.appendFileSync(m.at('feedback.ndjson'), entry(5)); return ['0']; }, ['OTHER changed feedback.ndjson']],
   ['an added line that repeats a stored id', null, m => { append(m, USER); return ['0', '--server-output', output(m)]; }, ['OTHER changed feedback.ndjson']],
+  ['with the server output, an added line whose target differs from its FEEDBACK line', null, m => { append(m, entry(5)); return ['0', '--server-output', output(m, printed(5, 'explain', 'tax'))]; }, ['OTHER changed feedback.ndjson']],
   ['with the server output, an added line whose id no FEEDBACK line holds', null, m => { append(m, ...STAMPED); fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n${ID(3)}\n`); return ['0', '--server-output', output(m, printed(2))]; }, ['OTHER changed feedback.ndjson']],
   ['with the server output, recheck-ids.txt missing a stamped id', null, m => { append(m, ...STAMPED); fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n`); return ['0', '--server-output', output(m, printed(2), printed(3, 'note', 'tax'))]; }, ['OTHER changed recheck-ids.txt']],
   ['with the server output, recheck-ids.txt holding a user entry\'s id', null, m => { append(m, ...STAMPED); fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(1)}\n${ID(2)}\n${ID(3)}\n`); return ['0', '--server-output', output(m, printed(2), printed(3, 'note', 'tax'))]; }, ['OTHER changed recheck-ids.txt']],
+  ['with the server output, recheck-ids.txt missing a stamp the listed log held', m => { append(m, STAMPED[0]); fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n`); }, m => { append(m, STAMPED[1]); fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(3)}\n`); return ['0', '--server-output', output(m, printed(3, 'note', 'tax'))]; }, ['OTHER changed recheck-ids.txt']],
   ['with the server output, recheck-ids.txt holding an id twice', null, m => { append(m, ...STAMPED); fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n${ID(3)}\n${ID(3)}\n`); return ['0', '--server-output', output(m, printed(2), printed(3, 'note', 'tax'))]; }, ['OTHER changed recheck-ids.txt']],
   ['a file removed', null, m => { fs.rmSync(m.at('design-notes.md')); return ['0']; }, ['OTHER removed design-notes.md']],
   ['a file changed and not named', null, m => { fs.writeFileSync(m.at('design-notes.md'), 'changed\n'); return ['0', 'snapshot.html']; }, ['OTHER changed design-notes.md']],
@@ -166,6 +179,10 @@ const RULES = [
   ['a .model-*.tmp left', null, m => { fs.writeFileSync(m.at('.model-0b4c.tmp'), '{}'); return ['0']; }, ['OTHER added .model-0b4c.tmp']],
   ['a link pointed elsewhere', m => fs.symlinkSync('model.json', m.at('latest')), m => { fs.rmSync(m.at('latest')); fs.symlinkSync('feedback.ndjson', m.at('latest')); return ['0']; }, ['OTHER changed latest']],
   ['a link put in place of a file', null, m => { fs.rmSync(m.at('design-notes.md')); fs.symlinkSync('model.json', m.at('design-notes.md')); return ['0']; }, ['OTHER changed design-notes.md']],
+  ['recheck-report.md made a link', m => fs.writeFileSync(m.at('recheck-report.md'), '# Recheck\n'), m => { fs.rmSync(m.at('recheck-report.md')); fs.symlinkSync('design-notes.md', m.at('recheck-report.md')); return ['0']; }, ['OTHER changed recheck-report.md']],
+  ['.watching made a link', m => fs.writeFileSync(m.at('.watching'), ''), m => { fs.rmSync(m.at('.watching')); fs.symlinkSync('design-notes.md', m.at('.watching')); return ['0']; }, ['OTHER changed .watching']],
+  ['an own path made a link', null, m => { fs.rmSync(m.at('design-notes.md')); fs.symlinkSync('model.json', m.at('design-notes.md')); return ['0', 'design-notes.md']; }, ['OTHER changed design-notes.md']],
+  ['a link added under a folder named as an own path', null, m => { fs.symlinkSync('main.png', m.at('flows/latest.png')); return ['0', 'flows']; }, ['OTHER added flows/latest.png']],
 ];
 for (const [name, setup, change, lines] of RULES) {
   test(`${name}: an OTHER line and exit 1`, t => {
@@ -199,6 +216,15 @@ test('a line break in a file name cannot add a line to the output', t => {
   assert.equal(lines.length, 3, said(r));
   assert.match(lines[0], /^OTHER added x\S+Folder check: clear\.$/, said(r));
   assert.match(lines[1], /^Folder check: 1 other change\(s\), first x\S+Folder check: clear\.\.$/, said(r));
+});
+
+test('a shown path is cut to 80 characters, and a line or paragraph separator in it is escaped', t => {
+  const m = map(t);
+  listed(m);
+  fs.writeFileSync(m.at('a'.repeat(100)), '');
+  fs.writeFileSync(m.at('b\u2028c\u2029d'), '');
+  const r = m.run('after', m.dir, '0');
+  assert.deepEqual([r.status, r.stdout], [1, found([`OTHER added ${'a'.repeat(77)}...`, 'OTHER added b\\u2028c\\u2029d'])], said(r));
 });
 
 test('before lists every file, recursively, with its size and SHA-256, a link as its target, and the model revision, in a file only its owner reads', t => {
@@ -322,12 +348,15 @@ test('an unreadable or foreign list exits 2 with the not-run line', t => {
   }
 });
 
-test('an unreadable server output file exits 2 with the not-run line', t => {
+test('an unreadable, linked or oversized server output file exits 2 with the not-run line', t => {
   const m = map(t);
   listed(m);
-  const folder = path.join(m.base, 'a-folder');
+  const folder = path.join(m.base, 'a-folder'), link = path.join(m.base, 'linked-output.txt'), big = path.join(m.base, 'big-output.txt');
   fs.mkdirSync(folder);
-  for (const file of [path.join(m.base, 'no-such-output.txt'), folder]) {
+  fs.symlinkSync(output(m), link);
+  fs.writeFileSync(big, '');
+  fs.truncateSync(big, 4 * 1024 * 1024 + 1);
+  for (const file of [path.join(m.base, 'no-such-output.txt'), folder, link, big]) {
     const r = m.run('after', m.dir, '0', '--server-output', file);
     assert.deepEqual([r.status, r.stdout], [2, NOT_RUN], said(r));
     assert.notEqual(r.stderr, '', said(r));

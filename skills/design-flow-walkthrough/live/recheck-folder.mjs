@@ -16,14 +16,18 @@ const MUST_GO = /^(?:\.recheck-ended|\.model-[^/]*\.tmp)$/;
 const KEYS = ['id', 'createdAt', 'type', 'targetType', 'targetId', 'optionId', 'flowId', 'stepId', 'version', 'revision', 'sender', 'text'];
 const OPTIONAL = ['optionId', 'sender', 'text'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const OUTPUT_CAP = 4 * 1024 * 1024;
 const {O_RDONLY, O_NOFOLLOW = 0, O_NONBLOCK = 0} = fs.constants;
 
 const sha = (algo, data) => crypto.createHash(algo).update(data).digest('hex');
 const keys = o => Object.keys(o).join();
 const under = (f, dir) => f.startsWith(dir.endsWith(path.sep) ? dir : dir + path.sep);
 const same = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
-// A control or format character in a file name could start a line of its own in the output.
-const shown = p => p.replace(/[\p{Cc}\p{Cf}]/gu, c => `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}`);
+// A control, format or line separator character in a file name could start a line of its own in the output.
+const shown = p => {
+  const s = [...p.replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, c => `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}`)];
+  return s.length > 80 ? `${s.slice(0, 77).join('')}...` : s.join('');
+};
 
 function where(folder) {
   let real;
@@ -36,11 +40,16 @@ function where(folder) {
 }
 
 // Never through a link; O_NONBLOCK so a pipe put in a file's place cannot hang the check.
-function bytes(file) {
+function bytes(file, cap = Infinity) {
   const fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
   try {
-    if (!fs.fstatSync(fd).isFile()) throw Error(`${file} is not a file`);
-    return fs.readFileSync(fd);
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw Error(`${file} is not a file`);
+    if (st.size > cap) throw Error(`${file} is over ${cap} bytes`);
+    const b = fs.readFileSync(fd);
+    // The server may still be writing it.
+    if (b.length > cap) throw Error(`${file} is over ${cap} bytes`);
+    return b;
   } finally { fs.closeSync(fd); }
 }
 
@@ -97,6 +106,9 @@ function entry(line) {
   return ok ? e : null;
 }
 
+// Must equal the server's FEEDBACK line for the entry, character for character.
+const printedLine = e => `FEEDBACK ${e.id} ${e.type} ${e.targetType}=${e.targetId}${e.optionId ? ' option=' + e.optionId : ''}`;
+
 // The log may only grow by whole entries; stamped is null when its listed bytes are gone, so the added lines are unknown.
 function feedback(file, b, a, printed) {
   if (!a?.sha256 || (b && !b.sha256)) return {ok: false, stamped: null};
@@ -104,13 +116,15 @@ function feedback(file, b, a, printed) {
   if (all.length < size || sha('sha256', all.subarray(0, size)) !== (b ? b.sha256 : sha('sha256', ''))) return {ok: false, stamped: null};
   const added = all.subarray(size).toString('utf8');
   if (added !== '' && !added.endsWith('\n')) return {ok: false, stamped: null};
+  const kept = all.subarray(0, size).toString('utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
   // A copy of a stored line would carry an id the server printed, so every id must be new to the log.
-  const seen = new Set(all.subarray(0, size).toString('utf8').split('\n').flatMap(l => { try { return [JSON.parse(l).id]; } catch { return []; } }));
-  const stamped = new Set();
+  const seen = new Set(kept.map(f => f?.id));
+  // recheck-ids.mjs rebuilds the file from every stamp in the log, the listed ones too, by this filter.
+  const stamped = new Set(kept.filter(f => f?.sender === 'recheck' && typeof f.id === 'string' && /^\S+$/.test(f.id)).map(f => f.id));
   let ok = true;
   for (const line of added === '' ? [] : added.slice(0, -1).split('\n')) {
     const e = entry(line);
-    if (!e || seen.has(e.id) || (printed && !printed.has(e.id))) ok = false;
+    if (!e || seen.has(e.id) || (printed && !printed.has(printedLine(e)))) ok = false;
     if (!e) continue;
     seen.add(e.id);
     if (e.sender === 'recheck') stamped.add(e.id);
@@ -147,11 +161,7 @@ function after(args) {
   try { listed = JSON.parse(text); } catch { listed = null; }
   if (!isList(listed)) throw Error(NOT_LIST);
   let printed = null;
-  if (flag) {
-    // The start block's FEEDBACK line names the log's path, not an entry, so a type must follow the id.
-    const lines = new RegExp(`^FEEDBACK (\\S+) (?:${FEEDBACK_TYPES.join('|')}) `, 'gm');
-    printed = new Set([...fs.readFileSync(output, 'utf8').matchAll(lines)].map(m => m[1]));
-  }
+  if (flag) printed = new Set(bytes(output, OUTPUT_CAP).toString('utf8').split('\n'));
 
   const then = new Map(listed.files.map(f => [f.path, f])), now = new Map(walk(real).map(f => [f.path, f]));
   const at = name => path.join(real, name);
@@ -165,7 +175,8 @@ function after(args) {
     else if (p === 'model.json') ok = publishes === 0 ? same(b, a) : revisionNow(at(p), a) === listed.revision + publishes;
     else if (p === 'feedback.ndjson') ok = same(b, a) || log.ok;
     else if (p === 'recheck-ids.txt' && printed && log.stamped) ok = idsMatch(at(p), log.stamped);
-    else ok = same(b, a) || ACCEPTED.includes(p) || mine.some(o => p === o || p.startsWith(o + path.posix.sep));
+    // The session writes these names, so a link there would be written through.
+    else ok = same(b, a) || ((!a || a.sha256 !== undefined) && (ACCEPTED.includes(p) || mine.some(o => p === o || p.startsWith(o + path.posix.sep))));
     if (!ok) other.push([!b ? 'added' : !a ? 'removed' : 'changed', shown(p)]);
   }
   for (const [verb, p] of other) console.log(`OTHER ${verb} ${p}`);
