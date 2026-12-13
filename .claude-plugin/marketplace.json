@@ -13,7 +13,6 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/design-flow-walkthrough"],
-      "agents": ["./skills/design-flow-walkthrough/agents/recheck-reader.md", "./skills/design-flow-walkthrough/agents/recheck-copy-reader.md"],
       "license": "MIT",
       "homepage": "https://github.com/PrincipalLewis/vados-skills",
       "repository": "https://github.com/PrincipalLewis/vados-skills",
