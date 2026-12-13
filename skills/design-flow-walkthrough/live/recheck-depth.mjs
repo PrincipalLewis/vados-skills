@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Compares the reader's own D counts with the map's: full, short with the message that sends it back once, or not given.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {snapshot} from './model.mjs';
 import {counts} from './recheck-task.mjs';
 
-const ARGS = 'the arguments are not <review-folder> <report-file>';
+const ARGS = 'the arguments are not place, or <review-folder> <report-file>';
+const NO_PLACE = 'no private folder could be made';
+const PREFIX = 'recheck-depth-';
 const NO_MODEL = "the map's model.json cannot be read";
 const NO_REPORT = 'the report file cannot be read';
 const NO_COUNTS = 'the report has no D counts line';
@@ -39,6 +42,19 @@ function depth(args) {
   return [1, `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n${message(x, d, y, u)}`];
 }
 
-const [code, out] = depth(process.argv.slice(2));
+// Only a folder this script made: the report holds the reader's address until it is deleted.
+function removePlace(file) {
+  const dir = path.dirname(path.resolve(file));
+  if (path.basename(file) === 'report.md' && path.dirname(dir) === path.resolve(os.tmpdir()) && path.basename(dir).startsWith(PREFIX)) fs.rmSync(dir, {recursive: true, force: true});
+}
+
+function place() {
+  try { return [0, `Report file: ${path.join(fs.mkdtempSync(path.join(os.tmpdir(), PREFIX)), 'report.md')}`]; } catch { return notGiven(NO_PLACE); }
+}
+
+const args = process.argv.slice(2);
+let code, out;
+if (args.length === 1 && args[0] === 'place') [code, out] = place();
+else try { [code, out] = depth(args); } finally { if (args.length === 2 && args[1]) removePlace(args[1]); }
 process.stdout.write(`${out}\n`);
 process.exitCode = code;

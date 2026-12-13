@@ -71,12 +71,13 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 ## CLI: `live/recheck-depth.mjs` (new, ADR-016)
 
-`node <skill>/live/recheck-depth.mjs <folder> <report-file>`
+`node <skill>/live/recheck-depth.mjs place`, then `node <skill>/live/recheck-depth.mjs <folder> <report-file>`
+- `place`: makes a private folder (`recheck-depth-…`, mode 700) in the OS temp dir and prints `Report file: <path>`, `<path>` its `report.md`; exit 2 with `Depth: not given: no private folder could be made.` when it cannot.
 - Reads `<folder>/model.json` (validated as the server reads it) and counts its change details and elements no step shows with `counts()` from `recheck-task.mjs`; reads the reader's own counts from the report file: the last `Change details read: {x} of …` and `Elements no step shows, read: {y} of …`, a none form (`Change details: none on this map.`, `Elements no step shows: none.`) read as 0.
 - Exit 0, `Depth: full.`, when both counts reach the map's (a map with none of one kind is full for that kind); exit 0, `Depth: short; not sent back: the walk ended after 2 questions in a row went unanswered.`, when short and a line ends in that C mark.
 - Exit 1 when short otherwise: line 1 `Depth: short: {x} of {f} change details, {y} of {u} elements no step shows.`, line 2 W50, built from the numbers and fixed text only.
 - Exit 2, one line `Depth: not given: {why}.`: arguments other than two, a model that cannot be read, a report file that cannot be read, or no D counts line.
-- Writes nothing. The session writes the report to a file outside the map folder and deletes it after the run.
+- The session writes the report to the printed path with the Write tool (never a shell heredoc: the report is reader text). The check deletes that folder after reading it, on every exit; it deletes no other file. No shell variable or temp file crosses the session's commands.
 
 ## CLI: unchanged scripts, with reader entries
 

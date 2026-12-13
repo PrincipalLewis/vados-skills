@@ -18,7 +18,7 @@ const UNANSWERED = 'Depth: short; not sent back: the walk ended after 2 question
 const SHORT = (x, d, y, u) => `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n`;
 const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
 const NOT_GIVEN = why => `Depth: not given: ${why}.\n`;
-const ARGS = 'the arguments are not <review-folder> <report-file>';
+const ARGS = 'the arguments are not place, or <review-folder> <report-file>';
 const NO_MODEL = "the map's model.json cannot be read";
 const NO_REPORT = 'the report file cannot be read';
 const NO_COUNTS = 'the report has no D counts line';
@@ -42,7 +42,7 @@ const noUnshown = m => {
 };
 
 function scratch(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recheck-depth-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'depth-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
   return dir;
 }
@@ -188,6 +188,29 @@ test("a folder with no readable model, or a report that cannot be read: exit 2 w
     const r = run(...args);
     assert.deepEqual([r.status, r.stdout, r.stderr], [2, NOT_GIVEN(why), ''], said(r));
   }
+});
+
+test('place makes a private folder in the temp dir and prints its report path; the check reads it, then deletes that folder', t => {
+  const { map } = setup(t, report());
+  const r = run('place');
+  const m = /^Report file: (.+)\n$/.exec(r.stdout);
+  assert.ok(r.status === 0 && m && r.stderr === '', said(r));
+  const dir = path.dirname(m[1]);
+  assert.equal(path.dirname(dir), path.resolve(os.tmpdir()), said(r));
+  assert.ok(path.basename(dir).startsWith('recheck-depth-') && path.basename(m[1]) === 'report.md', said(r));
+  if (process.platform !== 'win32') assert.equal(fs.statSync(dir).mode & 0o777, 0o700, 'the folder is not private');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(m[1], report());
+  const c = run(map, m[1]);
+  assert.deepEqual([c.status, c.stdout], [0, FULL], said(c));
+  assert.ok(!fs.existsSync(dir), 'the folder place made is still there after the check');
+});
+
+test('the check deletes no report it did not place', t => {
+  const { map, file } = setup(t, report());
+  const r = run(map, file);
+  assert.equal(r.status, 0, said(r));
+  assert.ok(fs.existsSync(file), 'a report outside a placed folder was deleted');
 });
 
 test('the counts come from counts() in recheck-task.mjs, imported, not copied', () => {
