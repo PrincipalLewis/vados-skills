@@ -57,5 +57,5 @@ test('the repo holds no plugin.json', () => {
 test('the README names no agent file and no copy into an agents folder', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   for (const name of READERS) assert.ok(!readme.includes(name), `the README names ${name}`);
-  assert.doesNotMatch(readme, /agents\//, 'the README names an agents folder');
+  assert.doesNotMatch(readme, /\bagents\/|\/agents\b|agents folder/i, 'the README names an agents folder');
 });
