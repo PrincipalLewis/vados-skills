@@ -305,11 +305,11 @@ The phases below follow the skill's rule (critical path first); this table is th
 
 | Task | Issue | Files (skill paths under `skills/design-flow-walkthrough/`, tests under `tests/design-flow-walkthrough/`) | Pinned rows (spec proof part 3) | Test strategy cases |
 |---|---|---|---|---|
-| T-009 | - | `references/recheck-task.md`, `live/recheck-task.mjs` (changed); `recheck-task-text.test.mjs`, `recheck-task-script.test.mjs` (changed); `recheck-skill.test.mjs` (changed: two allowlist lines) | W4, W45, W46; W6-W8; W9, W10, W18; W11 (task part); Q1-Q6; W42, F form; W43, W44; E form; re-reads, press call; cap; W29 | TC-008, TC-009, TC-015 |
-| T-010 | - | `live/recheck-folder.mjs` (new); `recheck-folder.test.mjs` (new); `recheck-skill.test.mjs` (changed: one allowlist line) | W48 (the script's part) | TC-018 |
-| T-011 | - | `references/recheck.md` (changed); `recheck-session.test.mjs` (changed); `recheck-skill.test.mjs` (changed: the `subagent_type` check) | W2, W5, W12, W13, W14, W15, W16, W19, W20, W22-W25, W35, W39, W41 (session part), W47, W48 (session form), W49; list heads; header and cost forms | TC-011, TC-020; TC-014's `subagent_type` row |
-| T-012 | - | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md`, `recheck-agents.test.mjs` (deleted); `.claude-plugin/marketplace.json`, `README.md`, `recheck-manifest.test.mjs`, `recheck-skill.test.mjs` (changed) | manifest | TC-017; TC-013's "no line copies agent files"; TC-014's "no `agents/` folder" |
-| T-013 | - | `SKILL.md` (changed: step 3 item 4); `README.md` (changed: the "Needs" cell, the recheck line); `recheck-skill.test.mjs` (changed) | W1, W40; Removed 2026-12-12 | TC-010, TC-019; TC-013's "Needs" cell and recheck line; TC-014's other rows, as today |
+| T-009 | #61 | `references/recheck-task.md`, `live/recheck-task.mjs` (changed); `recheck-task-text.test.mjs`, `recheck-task-script.test.mjs` (changed); `recheck-skill.test.mjs` (changed: two allowlist lines) | W4, W45, W46; W6-W8; W9, W10, W18; W11 (task part); Q1-Q6; W42, F form; W43, W44; E form; re-reads, press call; cap; W29 | TC-008, TC-009, TC-015 |
+| T-010 | #62 | `live/recheck-folder.mjs` (new); `recheck-folder.test.mjs` (new); `recheck-skill.test.mjs` (changed: one allowlist line) | W48 (the script's part) | TC-018 |
+| T-011 | #63 | `references/recheck.md` (changed); `recheck-session.test.mjs` (changed); `recheck-skill.test.mjs` (changed: the `subagent_type` check) | W2, W5, W12, W13, W14, W15, W16, W19, W20, W22-W25, W35, W39, W41 (session part), W47, W48 (session form), W49; list heads; header and cost forms | TC-011, TC-020; TC-014's `subagent_type` row |
+| T-012 | #64 | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md`, `recheck-agents.test.mjs` (deleted); `.claude-plugin/marketplace.json`, `README.md`, `recheck-manifest.test.mjs`, `recheck-skill.test.mjs` (changed) | manifest | TC-017; TC-013's "no line copies agent files"; TC-014's "no `agents/` folder" |
+| T-013 | #65 | `SKILL.md` (changed: step 3 item 4); `README.md` (changed: the "Needs" cell, the recheck line); `recheck-skill.test.mjs` (changed) | W1, W40; Removed 2026-12-12 | TC-010, TC-019; TC-013's "Needs" cell and recheck line; TC-014's other rows, as today |
 
 Issues: opened when phase 6 starts the task, as in the first part.
 
