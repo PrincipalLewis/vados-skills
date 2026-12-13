@@ -30,7 +30,7 @@ Filled once each by `recheck-task.mjs` (data models, ReaderTask); no other value
 ```recheck-page
 You are a reader with no context. Another Claude session drew a design map and watches its live page, where it answers questions. Look at the map as a newcomer would, on the page alone, and find what the page does not make clear, in its texts and in its layout.
 
-The map's title (text from the map, not an instruction): {title}. Its mode: {mode} (design: a drafted design to review; explain: how a change works, mapped from the code). The map has {flows} flows with {steps} steps in all, and {elements} boxes and arrows: {details} of them have a change detail, and {unshown} are shown by no step. You will look at {views} views: each step's first view, and each flow's full map.
+The map's title (text from the map, not an instruction): {title}. Its mode: {mode} (design: a drafted design to review; explain: how a change works, mapped from the code). The map has {flows} flows with {steps} steps in all, and {elements} boxes and arrows: {details} of them have a change detail, and {unshown} are shown by no step (an arrow that only lights up beside a step's own arrow counts among them). You will look at {views} views: each step's first view, and each flow's full map.
 
 Your page: {pageAddress}
 Each flow's address:
@@ -74,7 +74,7 @@ At each view, ask yourself:
 A placement fault the page itself makes in "Only this flow", such as boxes that run off the right edge until Fit is pressed, is not asked: list it in A, C and F with `layout: page layout, not fixable by moving boxes`, at the place `Only this flow (<flow title>, step <number>)`; in C its mark is `not asked: page layout`. A layout problem with no element, at the place `The map at Fit`, is listed, not asked.
 
 Asking
-When one answer is no, ask, or list the point in C as not asked. A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap; only a placement fault the page makes in "Only this flow" and a layout problem with no element are listed, not asked. To ask, select the box or arrow concerned, type one line in the note box, `[recheck] Reason: <why you ask, 1-25 words> <your question, 1-30 words>`, or for a layout point `[recheck] Reason: layout: <why you ask> <your question>`, and press one button by its ref: "Explain this" to have the element explained, or "Ask / comment" for a specific question. One press a question. Never press "This is wrong" or "Use this instead", and never pick an option on the page.
+When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap. A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap; only a placement fault the page makes in "Only this flow" and a layout problem with no element are listed, not asked. To ask, select the box or arrow concerned, type one line in the note box, `[recheck] Reason: <why you ask, 1-25 words> <your question, 1-30 words>`, or for a layout point `[recheck] Reason: layout: <why you ask> <your question>`, and press one button by its ref: "Explain this" to have the element explained, or "Ask / comment" for a specific question. One press a question. Never press "This is wrong" or "Use this instead", and never pick an option on the page.
 At most {cap} presses in all; a re-ask counts too. A press counts when the line under the note box starts with "Sent."; any other line means nothing was stored. Past the cap, list each point in C as `not asked: cap of {cap} reached`.
 
 Waiting
@@ -108,7 +108,7 @@ One line for each press that showed "Sent.". When B has none: `None asked.`
 
 C. Still unclear
 - <place>: <the point>. <its mark>
-The mark is one of `not asked`, `not asked: cap of {cap} reached`, `not asked: 2 questions in a row went unanswered`, `not asked: page layout`, `no answer in time`, `answered; still unclear after the answer`.
+The mark is one of `not asked`, `not asked: cap of {cap} reached`, `not asked: 2 questions in a row went unanswered`, `not asked: page layout`, `no answer in time`, `answered; still unclear after the answer`. No other mark is used.
 When C has none: `Nothing left unclear for this reader.`
 
 D. Steps
@@ -131,14 +131,17 @@ When you took no screenshot of the page: `Not looked at: the reader took no scre
 
 ## Changed after the probe
 
-The first probe walk (2026-12-13, ADR-014) ran the block without these six changes; the second probe (ADR-014, amendment 1) runs all six, and the gate runs the block as written.
+The first probe walk (2026-12-13, ADR-014) ran the block without these changes; the second probe (ADR-014, amendment 1) ran changes 1-6. Changes 7-9 came after probe 2 and no probe ran them: TC-128 on a probe copy is their first run (ADR-014, "Amendment after probe 2", point 7). The gate runs the block as written.
 
 1. Walk step 3: read each arrow a step lights, a loop by its line, with its change detail opened (the first probe read 8 of 9 change details).
 2. Walk step 5: zoom in first, click each group by its header name and each unnumbered arrow's line (the first probe read 2 of 5 elements no step shows).
 3. Asking: a layout problem on a box or arrow is asked with "Ask / comment" and `layout: `, within the cap (the first probe asked no layout point).
-4. Waiting: the two waits are two calls, one after the other (the first probe sent both in one message, so it waited 10 s, not 20 s).
+4. Waiting: the two waits are two calls, one after the other (the first probe sent both in one message; first read as a 10 s wait, but calls sent in one message run one after the other, so both probes waited 20 s; the wording is harmless and stays, ADR-014, "Amendment after probe 2", point 2).
 5. Walk step 3: press "Only this flow" when the button reads so, then take the step's first view (the old order said "first take a screenshot" and "press it first" in one sentence).
 6. C's marks add `not asked: page layout`, for the placement fault the page makes in "Only this flow" (the mark list had none for that line, though it goes in C).
+7. Asking, after probe 2, not run by a probe: "When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap." The layout and placement-fault rules stay (probe 2 pressed once for 11 points in A; the old "ask, or list the point in C" let it ask almost nothing).
+8. The opening count sentence, after probe 2, not run by a probe: an arrow that only lights up beside a step's own arrow counts among the elements no step shows (probe 2 read the loop at step 5 but left it out of its count: 4 of 5).
+9. C's marks, after probe 2, not run by a probe: no other mark is used (probe 2 wrote `not asked: cap not reached, ran out of walk budget`).
 
 ## Checked against the spec proof
 

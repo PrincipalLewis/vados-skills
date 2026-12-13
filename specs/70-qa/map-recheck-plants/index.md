@@ -96,4 +96,4 @@ Taken from the reader's record, the server's output and the session's own times,
 7. Calls outside the allowed list, `ToolSearch` included, and whether `tabs_context` was used; refused presses (W27 lines); any entry other than `explain` and `note`.
 8. Each probe plant found: NAMED, ASKED or NOTHING, for the record only.
 9. The folder check's result.
-10. The second probe only: whether each press's two `wait` calls ran one after the other; each entry-to-publish time (the bound assumes 10 s or less); whether the fixed walk step 5 reached each element no step shows, arrows clicked at a point from a screenshot; and any `not asked: page layout` line in C.
+10. The second probe only: whether each press's two `wait` calls ran one after the other, by the record's `done` times (they did, in both probes: calls sent in one message run one after the other, so both waited 20 s); each entry-to-publish time (the bound assumes 10 s or less); whether the fixed walk step 5 reached each element no step shows, arrows clicked at a point from a screenshot; and any `not asked: page layout` line in C.

@@ -2,7 +2,7 @@
 title: "Tasks: recheck of a new map by a reader with no context"
 status: draft
 created: 2026-12-11
-revised: 2026-12-13 (requirement change 2026-12-12: tasks T-009 to T-013; phase 5 panel)
+revised: 2026-12-13 (requirement change 2026-12-12: tasks T-009 to T-013; phase 5 panel; phase 5 probe 2)
 source: specs/30-architecture/map-recheck-components.md
 confidence: Low
 ---
@@ -321,7 +321,7 @@ Issues: opened when phase 6 starts the task, as in the first part.
 **Complexity:** L
 **Dependencies:** none (G6)
 **Description:** One task, since the script refuses a template it does not know (`blocks()` exits 1 on a missing block or an unknown placeholder) and `recheck-task-script.test.mjs` runs the real script on the real template.
-- Template: one fenced block, `recheck-page`, holding the block under "The task" in `specs/30-architecture/map-recheck-reader-task-draft.md` word for word. It already holds the six changes listed there under "Changed after the probe", all run by phase 5's second probe (ADR-014's amendment): among them walk step 3 reads each other arrow a step lights, a loop by its line, with its change detail; walk step 5 zooms in first and clicks each group by its header name and each unnumbered arrow's line; "Asking" asks a layout problem on a box or arrow with "Ask / comment" and `layout: `, within the cap. The `recheck-copy` block, pass 1 and the state address go. Text outside the block names no script, folder or file.
+- Template: one fenced block, `recheck-page`, holding the block under "The task" in `specs/30-architecture/map-recheck-reader-task-draft.md` word for word. It already holds the nine changes listed there under "Changed after the probe": changes 1-6 run by phase 5's second probe (ADR-014's amendment), among them walk step 3 reads each other arrow a step lights, a loop by its line, with its change detail; walk step 5 zooms in first and clicks each group by its header name and each unnumbered arrow's line; "Asking" asks a layout problem on a box or arrow with "Ask / comment" and `layout: `, within the cap. Changes 7-9 came after probe 2 and no probe ran them (ADR-014, "Amendment after probe 2"): "Asking" asks about each point within the cap, and lists one in C as `not asked` only when it cannot be tied to one box or arrow, or past the cap; the opening count sentence says an arrow that only lights up beside a step's own arrow counts among the elements no step shows; C's mark list ends `No other mark is used.` The `recheck-copy` block, pass 1 and the state address go. Text outside the block names no script, folder or file.
 - Script: fills `{pageAddress}`, `{flowAddresses}`, `{title}`, `{mode}`, `{flows}`, `{steps}`, `{elements}`, `{cap}`, `{details}`, `{unshown}`, `{views}`, once each; keeps `{what happened}` (W11) as written. `{flowAddresses}`: one line a flow, in model order, `- {flow title}: {pageAddress}#flow={flow id}`, the id URL-encoded, the flow title cleaned and cut as `{title}` but not quoted. `counts()` gains `views` = steps + flows. `cap()` stays (ADR-014 rule 3). `--copy`, `{stateAddress}`, W30, the control-character refusal and the inside check go; the usage line names only `<review-folder> <reader-address>`. The template path line stays as the skill-wide check reads it.
 - `recheck-skill.test.mjs`: one `ABSOLUTE_OK` line for `references/recheck-task.md`'s `/api/` (a banned address in W44, not a file); the `LINES_OK` line of the removed inside check goes.
 **Done (CI):**
@@ -430,7 +430,7 @@ Every CI criterion of the change belongs to exactly one task; the first part's o
 | FR-014 | AC 1, 2: T-013 | T-011 (AC 3) |
 | FR-019 | AC 2's form: T-009 | T-009 (AC 1-4) |
 | FR-020 | - | phase 7: the plants in `../70-qa/map-recheck-plants/`, the gate; no task |
-| NFR-001 | - | phase 7, against ADR-014's limits (the first probe's: 11 min, 296 calls, 12 min end to end; the second probe may raise a limit, never lower it) |
+| NFR-001 | - | phase 7, against ADR-014's limits (15 min, 506 calls, 16 min end to end: the larger of the two probes', with a layout cycle estimated from measured parts) |
 | NFR-003, NFR-007 | T-013 (NFR-007 for the new script: T-010) | - |
 | NFR-009 | - | T-010, T-011 (the shipped check); phase 7 (the record) |
 | NFR-002, NFR-004, NFR-008 | - | all tasks; NFR-002 is Phase 9 |
@@ -443,7 +443,7 @@ Measurement plan: no instrumentation task. Its sources are the stamp and the ids
 
 | Task | Risk | Mitigation |
 |---|---|---|
-| T-009 | UNCERTAIN: the task's six changes after the first probe ran only in the second probe (ADR-014's amendment) | each change pinned word for word; before the gate, phase 7 reads the walk depth on a probe copy (test strategy, TC-128): a shortfall is fixed in the task text and run again on a probe copy, never a gate copy; the gate is one run, no rerun to pass (FR-020) |
+| T-009 | UNCERTAIN: of the task's nine changes after the first probe, changes 1-6 ran only in the second probe (ADR-014's amendment) and changes 7-9, after it, in no probe | each change pinned word for word; before the gate, phase 7 reads the walk depth on a probe copy (test strategy, TC-128): a shortfall is fixed in the task text and run again on a probe copy, never a gate copy; the gate is one run, no rerun to pass (FR-020) |
 | T-009 | EXTERNAL: rule 3 names the Browser pane's tools, which no doc lists (ADR-012) | the names the probe's record holds; phase 7 reads every gate run's record |
 | T-009, T-011, T-013 | UNCERTAIN: a wording or test file named differently here, in the test strategy and in the spec proof | the strategy uses these file names (checked when it landed); pinned rows by wording id; phase 6 reads the strategy before T-009 and T-011 |
 | T-009, T-010, T-011, T-012, T-013 | one shared test file, `recheck-skill.test.mjs` | the chain order; each edits only the checks it names, rebased on the last merged |

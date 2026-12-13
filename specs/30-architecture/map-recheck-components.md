@@ -91,7 +91,7 @@ Nothing is queued or cached beyond what exists: the log is the queue, Monitor th
 |---|---|---|---|
 | 1 | Which browsers count, and how the session tells before the ask | The desktop Browser pane only. The session looks for tools named `mcp__Claude_Browser__…` in its own list, loaded or deferred; none, W40; a cloud session, W40's cloud reason. Claude in Chrome left out: the user's own signed-in browser, deferred tools that need `ToolSearch`, nothing measured | ADR-012; T0 |
 | 2 | The real-click option | Not taken: it blocks only a script's `.click()`, not a direct request, and costs a page change with H1-H18; the exact change is kept in the ADR. TC-117 stays | ADR-013 |
-| 3 | The probe: its copy, walk depth, cap, NFR-001's bound, W1's "in minutes" | Probe copy with plants on other elements; the rule from probe numbers to depth, cap, bound and W1, written before the probe; the first probe (2026-12-13) gave NFR-001 11 min, 296 calls, 12 min end to end; depth 10, 12, 9, 5; cap unchanged; W1 holds. A second probe runs the fixed task: each limit is the larger of the two, the depth comes from the second (ADR-014, amendment) | ADR-014; plants |
+| 3 | The probe: its copy, walk depth, cap, NFR-001's bound, W1's "in minutes" | Probe copy with plants on other elements; the rule from probe numbers to depth, cap, bound and W1, written before the probe; two probes (2026-12-13); each limit is the larger of the two, with a layout cycle estimated from measured parts (no probe pressed a layout point): NFR-001 15 min, 506 calls, 16 min end to end; depth from the second, 10, 12, 9, 5; cap unchanged; W1 holds (ADR-014, both amendments) | ADR-014; plants |
 | 4 | Layout plants: which, where, scorer packet | Gate N = 3 (L1 arrow on an arrow and behind a box, L2 too tall at Fit, L3 a long label cut off); two candidates dropped as not plantable, one tried and dropped as not scorable. The scorer packet: the entries and the report only, plant places unlabelled and shuffled with unplanted places (FR-020 AC 3); its place list is the plants file's "Place" column plus the clean faults | plants |
 | 5 | Whether listing tabs is allowed | Allowed; W43 gains `list tabs` (59 words) | ADR-012 |
 | 6 | README "Needs" cell | `Node.js; the map recheck needs the Claude desktop app's Browser pane` | above |
@@ -145,7 +145,7 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 | FR-011, FR-013, FR-015, FR-016 | `recheck.md` (FR-013 AC 8: F7) |
 | FR-012 | `recheck-ids.mjs`; `server.mjs` |
 | FR-020 | plants (gate and probe copies, viewport, N); ADR-014 |
-| NFR-001 | ADR-014 rule 1: reader 11 min and 296 calls, 12 min end to end |
+| NFR-001 | ADR-014 rule 1 and its amendment after probe 2: reader 15 min and 506 calls, 16 min end to end |
 | NFR-003 | T0: 2 lines, 578 bytes, 144.5 tokens by bytes / 4 |
 | NFR-007 | no dependency; tests in the workflow (ADR-005) |
 | NFR-009 | the record (phase 7); the folder check |
@@ -164,7 +164,7 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 ## Risks and open items
 
 - **Listing tabs**: closed by the phase 5 panel: W43, FR-003's allowed list, its AC 7 and decision "Limits" all name it.
-- **The probe** (ADR-014, 2026-12-13): the first probe ran none of the task's changes after it (task draft, "Changed after the probe"); its reader sent its two `wait` calls together, so it waited 10 s, not 20. A second probe runs all of them on the probe copy before the gate (ADR-014, amendment).
+- **The probe** (ADR-014, 2026-12-13): the first probe ran none of the task's changes after it (task draft, "Changed after the probe"); the second ran changes 1-6 on the probe copy (ADR-014, amendment). Both waited 20 s before each re-read: the record's call times are send times, and calls sent in one message run one after the other (first read as a 10 s wait; corrected after probe 2). Changes 7-9 came after probe 2 and no probe ran them: TC-128 on a probe copy is their first run, before the gate. The layout cycle in NFR-001's limits is an estimate: no probe pressed a layout point.
 - **Probe and gate plants share the move kind** (a box moved far to make a map too big at Fit), on different boxes and axes (gate: tall; probe: wide). PL1 lies on the arrows of the gate's P2 and P3 (plants file, "Probe copy").
 - **A reused port** keeps its stored view in the pane's profile: the task checks the button text and "Got it" is closed only when shown.
 - **Draft files in the map folder**: SKILL.md does not say where drafts go; the session names any it keeps in the folder to `recheck-folder.mjs after`, or keeps them outside (a design note for phase 6's `recheck.md`).

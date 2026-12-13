@@ -21,7 +21,7 @@ created: 2026-12-10
 | [011](011-reader-general-purpose.md) | The reader is a general-purpose Sonnet subagent; its limits are its task's | accepted |
 | [012](012-browser-pane-only.md) | Only the desktop Browser pane counts; the session checks its tool names before the ask | accepted |
 | [013](013-real-click-not-taken.md) | No real-click check; `graph.html` stays unchanged | accepted |
-| [014](014-numbers-from-the-probe.md) | The rule that turns the probe walk into the walk depth, the cap and NFR-001's bound | accepted (probe walk 2026-12-13); amended after the phase 5 panel: a second probe |
+| [014](014-numbers-from-the-probe.md) | The rule that turns the probe walk into the walk depth, the cap and NFR-001's bound | accepted (probe walk 2026-12-13); amended after the phase 5 panel: a second probe; amended after probe 2: 15 min, 506 calls, 16 min |
 | [015](015-folder-check-script.md) | The folder check is a script the session runs before and after the reader | accepted |
 
 The requirement ids ADR-001 to ADR-005 cite (FR-001 and others) are listed in `../change-detail-on-flagged-boxes.md`, "Decisions"; ADR-006 to ADR-015 cite the map recheck's, in `../20-product/map-recheck-requirements.md`.

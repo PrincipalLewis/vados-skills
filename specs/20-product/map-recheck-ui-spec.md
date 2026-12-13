@@ -246,7 +246,7 @@ A code block would show T8 in a fixed-width font whose long lines may not wrap (
 T1 has the same risk: 'Saying "done"…' and W1 may run together; the question stays the message's last sentence. T0 is 578 bytes of 600 (144.5 tokens), too tight for an extra instruction. No change; phase 7 notes how T1 renders.
 
 ### The forms against the probe's report (phase 5 probe walk, ADR-014)
-The first probe's reader ran the task draft before its six changes (task draft, "Changed after the probe"; the second probe runs them all). Its report is a run file, not in the repo (its numbers are in ADR-014). Counted per line with `wc -w`, the leading `- ` included, as part 3 counts:
+The first probe's reader ran the task draft before its six changes (task draft, "Changed after the probe"; the second probe ran them all, and three more came after it). Its report is a run file, not in the repo (its numbers are in ADR-014). Counted per line with `wc -w`, the leading `- ` included, as part 3 counts:
 
 | Check | Result | For |
 |---|---|---|
