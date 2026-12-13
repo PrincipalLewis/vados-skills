@@ -1,0 +1,200 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const skill = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough');
+const script = path.join(skill, 'live', 'recheck-depth.mjs');
+const example = path.join(skill, 'references/example-model.json');
+
+const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 30000 });
+// One line, so a failure can be read from the workflow's log.
+const said = r => `actual ${JSON.stringify({ status: r.status, stdout: r.stdout, stderr: r.stderr })}`;
+
+const FULL = 'Depth: full.\n';
+const UNANSWERED = 'Depth: short; not sent back: the walk ended after 2 questions in a row went unanswered.\n';
+const SHORT = (x, d, y, u) => `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n`;
+const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab and send your whole report again, in the same form, counting both parts.\n`;
+const NOT_GIVEN = why => `Depth: not given: ${why}.\n`;
+const ARGS = 'the arguments are not <review-folder> <report-file>';
+const NO_MODEL = "the map's model.json cannot be read";
+const NO_REPORT = 'the report file cannot be read';
+const NO_COUNTS = 'the report has no D counts line';
+const MARK = 'not asked: 2 questions in a row went unanswered';
+
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+// The example's 9 change details gone; its 5 elements no step shows stay.
+const noDetails = m => {
+  const strip = ({ changeDetail, ...rest }) => rest;
+  return { ...m, nodes: m.nodes.map(strip), edges: m.edges.map(strip) };
+};
+// The example's 5 elements no step shows gone; 8 change details stay.
+const noUnshown = m => {
+  const gone = ['orders', 'catalog', 'product_svc', 'product_store', 'merge'];
+  return {
+    ...m,
+    nodes: m.nodes.filter(n => !gone.includes(n.id)).map(({ parent, ...n }) => (parent && !gone.includes(parent) ? { ...n, parent } : n)),
+    edges: m.edges.filter(e => !gone.includes(e.id)),
+    flows: m.flows.map(f => ({ ...f, steps: f.steps.map(s => (s.also ? { ...s, also: s.also.filter(x => !gone.includes(x)) } : s)) })),
+  };
+};
+
+function scratch(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recheck-depth-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  return dir;
+}
+
+// A map folder from the example, and the report written beside it, outside the folder.
+function setup(t, text, change = m => m) {
+  const dir = scratch(t), map = path.join(dir, 'map'), file = path.join(dir, 'report.txt');
+  fs.mkdirSync(map);
+  fs.writeFileSync(path.join(map, 'model.json'), JSON.stringify(change(read(example))));
+  if (text !== undefined) fs.writeFileSync(file, text);
+  return { map, file };
+}
+
+// Made up, in the task's report form.
+const report = ({ counts = ['Change details read: 9 of 9. Elements no step shows, read: 5 of 5.'], c = ['- tax (Tax unavailable, step 2): which rate the fallback uses. not asked'] } = {}) => [
+  'A. What was unclear',
+  '- tax (Tax unavailable, step 2): which rate the fallback uses.',
+  '',
+  'B. What I asked',
+  'None asked.',
+  '',
+  'C. Still unclear',
+  ...c,
+  '',
+  'D. Steps',
+  '- Open the cart 1, Open the cart: clear. The app opens the cart.',
+  '- Tax unavailable 2, Load the cart: mostly clear. The load is named but not shown.',
+  ...counts,
+  '',
+  'E. Setup',
+  '- Tools used: mcp__Claude_Browser__computer 40 (screenshot 20, left_click 20).',
+  '',
+  'F. Layout',
+  '- Open the cart 1: clear.',
+  'Views looked at: 12 of 12.',
+].join('\n');
+
+test('full: both counts at the map\'s exits 0 with one line', t => {
+  const { map, file } = setup(t, report()), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout, r.stderr], [0, FULL, ''], said(r));
+});
+
+test('full: a count over the map\'s is full too, and the 2-in-a-row mark changes nothing when full', t => {
+  const { map, file } = setup(t, report({ counts: ['Change details read: 11 of 9. Elements no step shows, read: 5 of 5.'], c: [`- merge (no step): what it merges. ${MARK}`] }));
+  const r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
+});
+
+test('short: exit 1, the counts line, then the message word for word', t => {
+  const { map, file } = setup(t, report({ counts: ['Change details read: 5 of 9. Elements no step shows, read: 1 of 5.'] })), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout, r.stderr], [1, SHORT(5, 9, 1, 5) + MESSAGE(5, 9, 1, 5), ''], said(r));
+  assert.equal(r.stdout.split('\n').length, 3, said(r));
+});
+
+test('short on one kind alone is short', t => {
+  for (const [counts, want] of [
+    ['Change details read: 9 of 9. Elements no step shows, read: 4 of 5.', [9, 9, 4, 5]],
+    ['Change details read: 8 of 9. Elements no step shows, read: 5 of 5.', [8, 9, 5, 5]],
+  ]) {
+    const { map, file } = setup(t, report({ counts: [counts] })), r = run(map, file);
+    assert.deepEqual([r.status, r.stdout], [1, SHORT(...want) + MESSAGE(...want)], said(r));
+  }
+});
+
+test("the targets come from the map's model.json, not from the report's of N", t => {
+  const { map, file } = setup(t, report({ counts: ['Change details read: 3 of 3. Elements no step shows, read: 2 of 2.'] })), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [1, SHORT(3, 9, 2, 5) + MESSAGE(3, 9, 2, 5)], said(r));
+});
+
+test('the two counts on two lines, and Windows line ends, read the same', t => {
+  const text = report({ counts: ['Change details read: 3 of 9.', 'Elements no step shows, read: 1 of 5.'] }).replaceAll('\n', '\r\n');
+  const { map, file } = setup(t, text), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [1, SHORT(3, 9, 1, 5) + MESSAGE(3, 9, 1, 5)], said(r));
+});
+
+test('short with a C line ending in the 2-in-a-row mark: exit 0, not sent back', t => {
+  for (const end of ['', '.', ' ']) {
+    const c = ['- tax (Tax unavailable, step 2): which rate the fallback uses. no answer in time', `- merge (no step): what it merges. ${MARK}${end}`];
+    const { map, file } = setup(t, report({ counts: ['Change details read: 1 of 9. Elements no step shows, read: 1 of 5.'], c })), r = run(map, file);
+    assert.deepEqual([r.status, r.stdout], [0, UNANSWERED], said(r));
+  }
+});
+
+test('the mark inside a line, not at its end, does not stop the send-back', t => {
+  const c = [`- merge (no step): I read that "${MARK}" is a mark, then asked.`];
+  const { map, file } = setup(t, report({ counts: ['Change details read: 1 of 9. Elements no step shows, read: 1 of 5.'], c })), r = run(map, file);
+  assert.equal(r.status, 1, said(r));
+});
+
+test('none forms: a map with no change details is full on that kind', t => {
+  const { map, file } = setup(t, report({ counts: ['Change details: none on this map. Elements no step shows, read: 5 of 5.'] }), noDetails), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
+  const zero = setup(t, report({ counts: ['Change details read: 0 of 0. Elements no step shows, read: 5 of 5.'] }), noDetails), z = run(zero.map, zero.file);
+  assert.deepEqual([z.status, z.stdout], [0, FULL], said(z));
+});
+
+test('none forms: a map with no element no step shows is full on that kind; short on the other gives 0 of 0', t => {
+  const full = setup(t, report({ counts: ['Change details read: 8 of 8.', 'Elements no step shows: none.'] }), noUnshown), f = run(full.map, full.file);
+  assert.deepEqual([f.status, f.stdout], [0, FULL], said(f));
+  const short = setup(t, report({ counts: ['Change details read: 2 of 8. Elements no step shows: none.'] }), noUnshown), s = run(short.map, short.file);
+  assert.deepEqual([s.status, s.stdout], [1, SHORT(2, 8, 0, 0) + MESSAGE(2, 8, 0, 0)], said(s));
+});
+
+test('none forms: both none on a map with neither is full', t => {
+  const { map, file } = setup(t, report({ counts: ['Change details: none on this map. Elements no step shows: none.'] }), m => noDetails(noUnshown(m))), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
+});
+
+test('a none form on a map that has that kind counts as 0 read', t => {
+  const { map, file } = setup(t, report({ counts: ['Change details: none on this map. Elements no step shows: none.'] })), r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [1, SHORT(0, 9, 0, 5) + MESSAGE(0, 9, 0, 5)], said(r));
+});
+
+test('missing D counts: exit 2, one line, also for the stopped form and for one half alone', t => {
+  for (const counts of [[], ['Change details read: not given. Elements no step shows, read: not given.'], ['Change details read: 9 of 9.'], ['Elements no step shows, read: 5 of 5.'], ['Change details read: all of 9. Elements no step shows, read: 5 of 5.']]) {
+    const { map, file } = setup(t, report({ counts })), r = run(map, file);
+    assert.deepEqual([r.status, r.stdout, r.stderr], [2, NOT_GIVEN(NO_COUNTS), ''], said(r));
+  }
+  const empty = setup(t, ''), e = run(empty.map, empty.file);
+  assert.deepEqual([e.status, e.stdout], [2, NOT_GIVEN(NO_COUNTS)], said(e));
+  const line = setup(t, 'Could not open the page: an error page.'), l = run(line.map, line.file);
+  assert.deepEqual([l.status, l.stdout], [2, NOT_GIVEN(NO_COUNTS)], said(l));
+});
+
+test('bad arguments: exit 2 with one line, and nothing from the report reaches the output', t => {
+  const { map, file } = setup(t, report());
+  for (const args of [[], [map], [map, file, 'more'], ['', file], [map, '']]) {
+    const r = run(...args);
+    assert.deepEqual([r.status, r.stdout, r.stderr], [2, NOT_GIVEN(ARGS), ''], said(r));
+  }
+});
+
+test("a folder with no readable model, or a report that cannot be read: exit 2 with one line", t => {
+  const { map, file } = setup(t, report());
+  const bad = setup(t, report(), m => ({ ...m, nodes: [] }));
+  for (const [args, why] of [
+    [[path.join(map, 'no-such-folder'), file], NO_MODEL],
+    [[file, file], NO_MODEL],
+    [[bad.map, bad.file], NO_MODEL],
+    [[map, path.join(map, 'no-such-report.txt')], NO_REPORT],
+    [[map, map], NO_REPORT],
+  ]) {
+    const r = run(...args);
+    assert.deepEqual([r.status, r.stdout, r.stderr], [2, NOT_GIVEN(why), ''], said(r));
+  }
+});
+
+test('the counts come from counts() in recheck-task.mjs, imported, not copied', () => {
+  const code = fs.readFileSync(script, 'utf8');
+  const imports = [...code.matchAll(/^import\s[^;]*?from\s+'([^']+)'/gm)].map(m => m[1]);
+  assert.ok(imports.includes('./recheck-task.mjs'), 'recheck-depth.mjs does not import recheck-task.mjs');
+  for (const name of imports) assert.ok(name.startsWith('node:') || ['./model.mjs', './recheck-task.mjs'].includes(name), `imports ${name}`);
+  assert.match(code, /\bcounts\(/, 'recheck-depth.mjs does not call counts()');
+  assert.doesNotMatch(code, /changeDetail|unshownIds|\.steps\b/, 'recheck-depth.mjs counts the map itself');
+});

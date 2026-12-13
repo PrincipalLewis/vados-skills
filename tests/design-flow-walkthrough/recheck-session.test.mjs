@@ -62,6 +62,10 @@ const NOT_SHOWN = 'Agent call error: not shown.';
 const UTC = 'date -u +%Y-%m-%dT%H:%M:%SZ';
 const AFTER = 'node "<skill>/live/recheck-folder.mjs" after "<folder>" <publishes> --server-output "<server-output>" "<own-path>"…';
 const DELETE = 'rm -f "<list>"';
+const DEPTH = 'node "<skill>/live/recheck-depth.mjs" "<folder>" "<file>"';
+const W51 = 'Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.';
+const W52 = 'Not sent back: {why}.';
+const W52_WHY = ['the send failed', 'this session has no SendMessage'];
 
 function block(name) {
   const found = [...text.matchAll(new RegExp(`^\`\`\`${name}\\n([\\s\\S]*?)\\n\`\`\`$`, 'gm'))];
@@ -316,6 +320,31 @@ test('a reader end with no report, an error or a notice alone, goes to the end, 
   const at = section(4).indexOf(NO_REPORT);
   assert.ok(at >= 0 && at < section(4).indexOf('1. End the reader'), 'no such line before the end steps');
   assert.ok(section(6).includes('3. Save the report with `not given`') && section(6).includes("Its heads read `Found unclear (not given):`"), 'section 6 has no stopped form');
+});
+
+test('the depth check is step 0, before the end mark: a report not yet sent back is checked; on exit 1 lines 2 on go word for word by SendMessage, with no chat line', () => {
+  const s = section(4), at = s.indexOf('\n0. ');
+  assert.ok(at > s.indexOf(NO_REPORT) && at < s.indexOf('\n1. End the reader'), 'step 0 is not between the end\'s first line and step 1');
+  inOrder(lineWith('0. When the last message is') ?? '', [
+    "0. When the last message is the reader's report and the reader was not sent back yet", 'a file outside the map folder', quoted(DEPTH), 'then delete the file',
+    "On exit 1, send the output's lines from the second on, word for word, with SendMessage to the reader's agent id from the Agent call's result", 'loading SendMessage with `ToolSearch` first when it is deferred',
+    'Write no chat line', "keep the numbers of the output's first line for the report (section 8)", "handle the reader's entries as section 3 says",
+    'its next last message is its report, and this section then goes on from step 1, without this step', 'On exit 0 or 2, go on with step 1.',
+    'When the send fails or SendMessage is not there, keep why for the report (section 8) and go on with step 1.',
+  ], 'step 0');
+  assert.equal(text.split('recheck-depth.mjs').length, 2, 'the depth check is named more than once');
+});
+
+test("W51, W52: after the Steps line, W51 with the first report's numbers, or W52 with why a short reader was not sent back", () => {
+  const line = lineWith(quoted(W51));
+  assert.ok(section(8).includes(line ?? '\0'), 'W51 is not in section 8');
+  inOrder(line, ['After a send-back (section 4, step 0)', quoted(W51), 'follows the `Steps:` line', "its four numbers those of the check's first line", "the rest of the report is the second report's", 'the send failed or SendMessage was not there', quoted(W52), ...W52_WHY.map(quoted)], "W51's line");
+});
+
+test("after a send-back the cost line sums both parts, and a stop in the second part is section 6's", () => {
+  const cost = lineWith('- After a send-back, `{duration}`, `{calls}` and `{tokens}`');
+  assert.ok(cost?.includes("each sum both parts' completion notices") && section(8).includes(cost), `the cost rule: ${cost}`);
+  assert.ok(section(6).includes('while the reader runs, its second part after a send-back too (section 4, step 0):'), 'section 6 does not cover the second part');
 });
 
 function endCommand() {

@@ -52,6 +52,7 @@ Reader entries arrive as any feedback (step 4): `feedback.mjs pending` prints th
 
 When the reader's last message arrives (its report, and the completion notice); when it is the line that the page did not open, follow section 5 instead. Any other end of the reader with no report, an error or a completion notice alone, comes here too: in step 8 save the report in the stopped form (section 6, step 3), and give the summary section 6's heads and look line:
 
+0. When the last message is the reader's report and the reader was not sent back yet, check its depth first: write the report, word for word, to a file outside the map folder, run `node "<skill>/live/recheck-depth.mjs" "<folder>" "<file>"`, then delete the file (`rm -f "<file>"`). On exit 1, send the output's lines from the second on, word for word, with SendMessage to the reader's agent id from the Agent call's result, loading SendMessage with `ToolSearch` first when it is deferred. Write no chat line, keep the numbers of the output's first line for the report (section 8), and wait: handle the reader's entries as section 3 says; its next last message is its report, and this section then goes on from step 1, without this step. On exit 0 or 2, go on with step 1. When the send fails or SendMessage is not there, keep why for the report (section 8) and go on with step 1.
 1. End the reader's address, once: skip this when the server is gone (section 7) or the address is already ended, since the server takes only the first mark. This writes the end mark, which the server takes within 200 ms, and waits for it to go, at most 5 s:
    ```bash
    node -e 'const fs = require("fs"), f = process.argv[1], until = Date.now() + 5000;
@@ -81,7 +82,7 @@ The server now refuses that reader's address until it starts again, so a later r
 
 ## 6. Stopped early
 
-When the user says "done", or "stop recheck" (or asks to stop only the recheck), while the reader runs:
+When the user says "done", or "stop recheck" (or asks to stop only the recheck), while the reader runs, its second part after a send-back too (section 4, step 0):
 1. Stop the reader with TaskStop.
 2. Section 4, steps 1 to 7.
 3. Save the report with `not given` for what only the reader could count: its counts line reads `Steps: not given. Change details read: not given. Elements no step shows, read: not given. Views looked at: not given.` A, C and F read `Not given: the reader was stopped before its report.` B holds one line per stamped entry: `- {place}, {button} (call not given). Reason: {reason}. Answer: published; not read by the reader. Re-reads: not given.`
@@ -125,6 +126,7 @@ This checks clarity, not facts: a clear text can still be wrong.
 - `{the reader's report, word for word}`: before saving it, replace every `http://127.0.0.1:…` address and every `token=` value in it with `<address>`, and any text that looks like file content with `<file content left out>`; the rest stays word for word.
 - `Folder check: {result}.`: the last line of section 4, step 4: `clear`, `{k} other change(s), first {path}`, or `not run` when it exited 2.
 - `{title}` and `{mode}` from `model.json`; `{cap}`, `{N}` (steps), `{F}` (change details), `{U}` (elements no step shows) and `{V}` (views) from the task; `{d}`, `{o}` and `{r}` from the reader's section D, `{v}` from its section F. A count of 0: `Change details: none on this map`, `Elements no step shows: none`.
+- After a send-back (section 4, step 0), the line `Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.` follows the `Steps:` line, its four numbers those of the check's first line; the rest of the report is the second report's. When the counts were short but the send failed or SendMessage was not there, the line `Not sent back: {why}.` follows it instead, `{why}` being `the send failed` or `this session has no SendMessage`.
 - `{asked}`: the lines of the rebuilt `recheck-ids.txt`. `{answered}`: B lines without `no answer in time` or `not answered`. `{late}`: answer lines that read `answered after the reader ended`. `{changed}`: answer lines that say a text changed, not `no change`, `layout changed` or `not answered`.
 - A stopped reader: `{asked}` from the stamps, `{answered}` from the stamped ids acknowledged before the stop, `{late}` from those after it, `{changed}` from your answers.
 - An answer line: `no change; explained on the page`, `{field} changed to "{new text}"`, `layout changed: {what moved}`, `answered after the reader ended, not checked by it; no change` (or what changed), or `not answered; the server stopped before the answer` (section 7). With no question: `None: no question was asked.`
@@ -132,6 +134,7 @@ This checks clarity, not facts: a clear text can still be wrong.
 The cost line:
 - `{duration}`: the completion notice's duration; under 120 s in whole seconds (`123 s`), else in minutes with 1 decimal (`7.8 min`); missing: `not shown`.
 - `tool calls {calls}`: missing: `tool calls not shown`. `tokens {tokens}`: from 1,000 in thousands, half up (`82k`); under 1,000 exact; missing: `tokens not shown`.
+- After a send-back, `{duration}`, `{calls}` and `{tokens}` each sum both parts' completion notices; one part's figure missing: that figure's missing form.
 - `Session: {n} answer(s), {t}.`: `{n}` is the revisions whose `revisionNote` holds `Recheck answer: `; `{t}` is, summed over them, each one's noted publish time less the `createdAt` of the oldest stamped entry it answers, in the `{duration}` form. No answer: `0 s`; a time not noted: `time not shown`.
 - No dollar figure; the form's `Reader called with model` line is the only line about the model.
 
