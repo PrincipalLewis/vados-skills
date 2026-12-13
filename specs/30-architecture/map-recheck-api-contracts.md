@@ -9,7 +9,7 @@ confidence: Low
 
 # API contracts
 
-Entities: [`map-recheck-data-models.md`](map-recheck-data-models.md). Wordings: [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md). Local only, no versioning, no pagination (one user, one reader). No rate limit; the reader's listener stores at most 60 entries per server start (ADR-010). `<skill>` is the skill folder, `<folder>` the map folder. Revised 2026-12-13: `recheck-task.mjs` loses `--copy`; `recheck-folder.mjs` is new; the Agent call starts the general-purpose type; the reader no longer reads `/api/state`.
+Entities: [`map-recheck-data-models.md`](map-recheck-data-models.md). Wordings: [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md). Local only, no versioning, no pagination (one user, one reader). No rate limit; the reader's listener stores at most 60 entries per server start (ADR-010). `<skill>` is the skill folder, `<folder>` the map folder. Revised 2026-12-13: `recheck-task.mjs` loses `--copy`; `recheck-folder.mjs` is new; `recheck-depth.mjs` is new (ADR-016); the Agent call starts the general-purpose type; the reader no longer reads `/api/state`.
 
 ## HTTP: `live/server.mjs`, two listeners (unchanged)
 
@@ -69,6 +69,15 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 - Exit 2: the usage line; a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`; a server output file that is missing, a link, not a regular file or over 4 MiB; the session then writes `Folder check: not run.`.
 - Reads only `<folder>`, the list and the server output file; writes nothing. The session deletes the list at the path `before` printed.
 
+## CLI: `live/recheck-depth.mjs` (new, ADR-016)
+
+`node <skill>/live/recheck-depth.mjs <folder> <report-file>`
+- Reads `<folder>/model.json` (validated as the server reads it) and counts its change details and elements no step shows with `counts()` from `recheck-task.mjs`; reads the reader's own counts from the report file: the last `Change details read: {x} of …` and `Elements no step shows, read: {y} of …`, a none form (`Change details: none on this map.`, `Elements no step shows: none.`) read as 0.
+- Exit 0, `Depth: full.`, when both counts reach the map's (a map with none of one kind is full for that kind); exit 0, `Depth: short; not sent back: the walk ended after 2 questions in a row went unanswered.`, when short and a line ends in that C mark.
+- Exit 1 when short otherwise: line 1 `Depth: short: {x} of {f} change details, {y} of {u} elements no step shows.`, line 2 W50, built from the numbers and fixed text only.
+- Exit 2, one line `Depth: not given: {why}.`: arguments other than two, a model that cannot be read, a report file that cannot be read, or no D counts line.
+- Writes nothing. The session writes the report to a file outside the map folder and deletes it after the run.
+
 ## CLI: unchanged scripts, with reader entries
 
 | Script | With a stamped entry |
@@ -80,7 +89,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 ## Agent call (the session to Claude Code)
 
-Made once per recheck. Never a fork.
+Made once per recheck. Never a fork. A send-back (ADR-016) is a SendMessage to the same reader, not a second call.
 - `subagent_type`: `"general-purpose"`.
 - `model`: `"sonnet"`.
 - `description`: `Map recheck`.
