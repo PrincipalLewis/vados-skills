@@ -17,7 +17,7 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (page layout, not asked) and W47 (the summary's look line) are new; W1, W2, W14, W40, W41, W43 and W44 are reworded; the step looks are first views in "Only this flow" and the full map is looked at once per flow, so V = 12 on the cart; each B line names its press's call; T8's cap is 27 lines.
 
 
-Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec proof edits"): T0 names the Browser pane's tool prefix and W40's first reason is reworded (ADR-012); W43 gains `list tabs` (ADR-012); W48 (the folder check in the report header) and W49 (the summary's second line when it finds other changes) are new (ADR-015); O's Fit zoom is the measured 66%.
+Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec proof edits"): T0 names the Browser pane's tool prefix and W40's first reason is reworded (ADR-012); W43 gains `list tabs` (ADR-012); W48 (the folder check in the report header) and W49 (the summary's second line when it finds other changes) are new (ADR-015); O's Fit zoom is the measured 66%. The phase 5 panel (2026-12-13) adds W10's form `: page layout`, the C mark of a W46 line (X's report and summary).
 
 ## Frozen wordings
 
@@ -35,7 +35,7 @@ Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec
 | W7 | `None asked.` (its copy form removed 2026-12-12) | empty B |
 | W8 | `Nothing left unclear for this reader.` | empty C |
 | W9 | `no answer in time` | B and C marker, after the 10th re-read |
-| W10 | `not asked`, optionally `: cap of {cap} reached` or `: 2 questions in a row went unanswered` (its copy form `would ask` removed 2026-12-12) | C marker |
+| W10 | `not asked`, optionally `: cap of {cap} reached`, `: 2 questions in a row went unanswered` or `: page layout` (its copy form `would ask` removed 2026-12-12; `: page layout`, for a W46 line, added by the phase 5 panel 2026-12-13) | C marker |
 | W11 | `Could not open the page: {what happened}.` | reader's last message when the page does not open, or no screenshot of it can be taken, after 3 tries |
 | W12 | `Reader called with model: sonnet; the run does not show which model ran.` | report header, summary |
 | W13 | `Recheck answer: ` | start of the `revisionNote` of a revision that answers the recheck |
@@ -322,7 +322,7 @@ B. What I asked
 C. Still unclear
 - read product rows (Open the cart, step 3): direct read or ProductService.Get. answered; still unclear after the answer
 - CalculateTax(products) (Tax unavailable, step 3): the deadline value. no answer in time
-- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked
+- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked: page layout
 - load (no step): what ProductService loads. not asked: cap of 10 reached
 - cart with tax (Open the cart, step 6): the arrow's label repeats the box's. not asked: cap of 10 reached
 - Catalog (no step): what it owns besides products. not asked: cap of 10 reached
@@ -618,7 +618,7 @@ Asked (10):
 Still unclear after the answers (9):
 - read product rows (Open the cart, step 3): direct read or ProductService.Get. answered; still unclear after the answer
 - CalculateTax(products) (Tax unavailable, step 3): the deadline value. no answer in time
-- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked
+- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked: page layout
 - load (no step): what ProductService loads. not asked: cap of 10 reached
 - cart with tax (Open the cart, step 6): the arrow's label repeats the box's. not asked: cap of 10 reached
 … and 4 more in recheck-report.md
@@ -764,7 +764,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters; the layout question: 16 + 11 words, 151 characters | M3: 14 + 4 words, 124 characters | yes |
 | T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 28 words | X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |
-| T6 report, A, B, C lines (B with `({call})` and `Re-reads: {n}.`) | 40 words a line | longest 40 | longest 40; the layout B line 34; the page layout A line 27, C line 18 | M2a: 23; M3: 27; M4's B, written by the session (T7): 32 | yes |
+| T6 report, A, B, C lines (B with `({call})` and `Re-reads: {n}.`) | 40 words a line | longest 40 | longest 40; the layout B line 34; the page layout A line 27, C line 20 (it was 18) | M2a: 23; M3: 27; M4's B, written by the session (T7): 32 | yes |
 | T6 report, D lines | 25 words a line | longest 17 | 19 | M2a: 17; M3: 17 | yes |
 | T6 report, E tools line | 40 words a line | 25 words | 29 words | M3: `not said`, 5 words | yes |
 | T6 report, F lines | 25 words a line; one line per view and `Views looked at: {v} of {V}` | 12 view lines and the count line, 5-9 words | longest 25 (the first flow's Fit line); the page layout line 23 | M3: `not seen`, 11 words; no view: W42, 11 words | yes |
@@ -801,7 +801,7 @@ One test for each id (W1, W2, W4 … W49 less the removed ones, Q1-Q6, the cap),
 | W4, W45, W46 | the task file's entry form starts with `[recheck] Reason: `, and its layout form with `[recheck] Reason: layout: `; its A, B and C forms say a layout line has `layout: ` after the place; its A, C and F forms hold W46 for a placement fault the page makes in "Only this flow", with the place `Only this flow (`, and say it is not asked |
 | W5 | the session file's report header and summary forms both hold W5 |
 | W6, W7, W8 | the task file holds each empty-list wording |
-| W9, W10, W18 | the task file holds each marker, W10 in its 3 forms |
+| W9, W10, W18 | the task file holds each marker, W10 in its 4 forms |
 | W11, W41 | the task file holds W11; the session file holds W41 and says it follows W11, the reader's address is ended, no report is saved and no other reader starts |
 | W12 | the session file holds W12, and no other model line |
 | W13 | the session file says a recheck answer's `revisionNote` starts with W13, and a revision that also answers a user entry starts with the user's item, then W13 |

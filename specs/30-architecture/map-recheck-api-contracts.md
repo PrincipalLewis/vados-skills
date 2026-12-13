@@ -30,10 +30,10 @@ The listener is picked by the socket a request came in on. Checks on every reque
 Auth: the listener's token; `Origin`, when sent, equals `http://{Host}` else 403 `Invalid origin`. Request (JSON, at most 16384 bytes): `type`, `targetType`, `targetId`, `flowId`, `stepId`, `version`; `text` (at most 4000 characters); `optionId` (ignored on the reader's listener). A `sender` key is ignored.
 Response 201 `{id}`: stored as FeedbackEntry; on the reader's listener with `sender: "recheck"`, its id appended to `recheck-ids.txt` (`O_NOFOLLOW`; a failed append goes to stderr, the entry stays stored); prints `FEEDBACK …`.
 Errors, in check order: 413 `Feedback too long`; 400 `Invalid JSON`; reader listener only, a type other than `explain` or `note` (a `null` body included): 403 `{error: W21}`, nothing stored, one W27 line; reader listener only, 60 stamped entries stored since this start: 429 `{error: W34}`, nothing stored or printed; 409 `This review is closed.`; the model check's 400 and 409, unchanged; 500 `Local review server error`. 404 `Not found` for any other path.
-A press made by a page script or a request sent straight to this endpoint with the reader's token is stored and stamped like a click (ADR-013).
+A press made by a page script or a request sent straight to this endpoint with the reader's token is stored and stamped like a click (ADR-013). Reader-typed text is stored as typed in `feedback.ndjson` (mode 0600, in the map folder); if it holds the reader's address, that token is dead after the end mark: a low risk, named here.
 
 ### End mark: `<folder>/.recheck-ended` (unchanged)
-The session writes it empty to end the recheck; the server takes and deletes it within 200 ms, and from then on every reader request gets 403 `Invalid session`. A mark present at start is removed, not obeyed. The session waits for it to be gone with a time limit, then deletes it itself on time-out.
+The session writes it empty to end the recheck; the server takes and deletes it within 200 ms, and from then on every reader request gets 403 `Invalid session`, for the rest of that server start (`ended` stays true): a recheck after an ended one starts with a server restart (components, F2 and F5). A mark present at start is removed, not obeyed. The session waits for it to be gone with a time limit, then deletes it itself on time-out.
 
 The page shows any `error` in the line under the note box and adds ` Your note is still here.` when the note held text (`graph.html` L480).
 
@@ -57,15 +57,16 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 ## CLI: `live/recheck-folder.mjs` (new, ADR-015)
 
-`node <skill>/live/recheck-folder.mjs before <folder> <list>`
-- Writes FolderList to `<list>`; stdout `listed {n} file(s)`; exit 0.
-- Exit 2: the usage line `Usage: node recheck-folder.mjs before <review-folder> <list> | after <review-folder> <list> <publishes> [own-path...]`; `{folder} is not a folder`; `The list must be outside the map folder.` (after `realpath` of both).
+`node <skill>/live/recheck-folder.mjs before <folder>`
+- Writes FolderList to its fixed path: `recheck-folder-<first 12 hex of the SHA-1 of the folder's real path>.json` in the OS temp folder; stdout `listed {n} file(s)`, then `List: <path>`; exit 0.
+- Exit 2: the usage line `Usage: node recheck-folder.mjs before <review-folder> | after <review-folder> <publishes> [--server-output <file>] [own-path...]`; `{folder} is not a folder`; `The list must be outside the map folder.` (after `realpath` of both).
 
-`node <skill>/live/recheck-folder.mjs after <folder> <list> <publishes> [own-path...]`
-- `<publishes>`: a whole number, the session's successful `publish.mjs` runs since `before`. `own-path`: a path relative to `<folder>` the session wrote itself.
+`node <skill>/live/recheck-folder.mjs after <folder> <publishes> [--server-output <file>] [own-path...]`
+- Finds the list at the same fixed path. `<publishes>`: a whole number, the session's successful `publish.mjs` runs since `before`. `--server-output <file>`: the server's output file (its `FEEDBACK <id> …` lines). `own-path`: a path relative to `<folder>` the session wrote itself. Every value is a literal the session passes; no shell variable crosses calls.
+- With `--server-output`: an added `feedback.ndjson` line whose id has no `FEEDBACK <id>` line there gives `OTHER changed feedback.ndjson`; `recheck-ids.txt` whose ids differ from the stamped ids among the added lines gives `OTHER changed recheck-ids.txt`.
 - stdout: one `OTHER {added|changed|removed} {path}` line per other change, in path order, then W48's line: `Folder check: clear.` or `Folder check: {k} other change(s), first {path}.`. Exit 0 when clear, 1 with other changes.
-- Exit 2: the usage line; an unreadable or foreign list (`The list is not a folder list.`); the session then writes `Folder check: not run.`.
-- Reads only `<folder>` and `<list>`; writes nothing.
+- Exit 2: the usage line; a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`; an unreadable server output file; the session then writes `Folder check: not run.`.
+- Reads only `<folder>`, the list and the server output file; writes nothing. The session deletes the list at the path `before` printed.
 
 ## CLI: unchanged scripts, with reader entries
 

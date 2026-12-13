@@ -57,7 +57,7 @@ Using the page
 The walk
 1. Open your page and take a screenshot. If a bar under the header offers "Got it", click it, then take a new screenshot.
 2. Take the flows in the order above. For each flow after the first, navigate to your page address, then to that flow's address, then take a screenshot; the flow then opens at its first step in "Only this flow" at 100%.
-3. At each step, in order (step 1, then "Next ▶"): first take a screenshot in "Only this flow"; if the button left of "Expand all" reads "Only this flow", press it first. That screenshot is the step's first view: no other action at that step comes before it ("Got it" only, at the very first step). Then read the step's title and text and the selected box or arrow in the side panel, with its change detail opened. A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Then click each box the step's arrows join and read it the same way. Ask questions 1-4 of each place and 5-6 of the view.
+3. At each step, in order (step 1, then "Next ▶"): if the button left of "Expand all" reads "Only this flow", press it. Then take a screenshot: the step's first view; no other action at that step comes before it ("Got it" only, at the very first step). Then read the step's title and text and the selected box or arrow in the side panel, with its change detail opened. A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Then click each box the step's arrows join and read it the same way. Ask questions 1-4 of each place and 5-6 of the view.
 4. After the flow's last step: press "Show full map", then "Expand all", then "Fit", and take a screenshot: the flow's full map. Note the zoom the page shows. If the canvas's bottom is cut by your screenshot, scroll the page down and take another. Ask questions 5-6 of the whole map.
 5. After the last flow's full map, read the {unshown} elements no step shows, on the full map. First press "100%" (or "+" until box names are easy to read), then scroll the canvas over the whole map. Click each group by the name in its header (never its "−"), each box not yet read, and the line of each arrow with no step number on it. The side panel names each one; open its change detail when it has one. Keep count; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.
 6. Close your tab, then send your report.
@@ -71,14 +71,14 @@ At each view, ask yourself:
 5. Can I read every text here in full: nothing cut off, covered, hidden or too small?
 6. Can I follow each arrow from box to box, with nothing on top of anything else, and see what belongs together?
 
-A placement fault the page itself makes in "Only this flow", such as boxes that run off the right edge until Fit is pressed, is not asked: list it in A, C and F with `layout: page layout, not fixable by moving boxes`, at the place `Only this flow (<flow title>, step <number>)`. A layout problem with no element, at the place `The map at Fit`, is listed, not asked.
+A placement fault the page itself makes in "Only this flow", such as boxes that run off the right edge until Fit is pressed, is not asked: list it in A, C and F with `layout: page layout, not fixable by moving boxes`, at the place `Only this flow (<flow title>, step <number>)`; in C its mark is `not asked: page layout`. A layout problem with no element, at the place `The map at Fit`, is listed, not asked.
 
 Asking
 When one answer is no, ask, or list the point in C as not asked. A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap; only a placement fault the page makes in "Only this flow" and a layout problem with no element are listed, not asked. To ask, select the box or arrow concerned, type one line in the note box, `[recheck] Reason: <why you ask, 1-25 words> <your question, 1-30 words>`, or for a layout point `[recheck] Reason: layout: <why you ask> <your question>`, and press one button by its ref: "Explain this" to have the element explained, or "Ask / comment" for a specific question. One press a question. Never press "This is wrong" or "Use this instead", and never pick an option on the page.
 At most {cap} presses in all; a re-ask counts too. A press counts when the line under the note box starts with "Sent."; any other line means nothing was stored. Past the cap, list each point in C as `not asked: cap of {cap} reached`.
 
 Waiting
-After each press, re-read that element's panel at most 10 times: a re-read is one screenshot of the side panel, or the page's text. Before each re-read, call wait twice, 10 seconds each. The answer has come when the panel shows "Claude explains" with text and "waiting for Claude" is gone. Write the count of re-reads in that press's B line. After a layout question is answered, navigate to your page address, then to the flow's address, go back to the view you asked about, take a screenshot, and write `Looked again: gone.` or `Looked again: still there.` after the answer. After 10 re-reads with no answer, mark the question `no answer in time` and go on. After 2 questions in a row with no answer, stop asking and end the walk; mark each point left `not asked: 2 questions in a row went unanswered`. Read each answer: if it does not settle your question, ask again, or list it in C as `answered; still unclear after the answer`.
+After each press, re-read that element's panel at most 10 times: a re-read is one screenshot of the side panel, or the page's text. Before each re-read, call wait for 10 seconds; when it returns, call wait for 10 seconds again: two calls, one after the other. The answer has come when the panel shows "Claude explains" with text and "waiting for Claude" is gone. Write the count of re-reads in that press's B line. After a layout question is answered, navigate to your page address, then to the flow's address, go back to the view you asked about, take a screenshot, and write `Looked again: gone.` or `Looked again: still there.` after the answer. After 10 re-reads with no answer, mark the question `no answer in time` and go on. After 2 questions in a row with no answer, stop asking and end the walk; mark each point left `not asked: 2 questions in a row went unanswered`. Read each answer: if it does not settle your question, ask again, or list it in C as `answered; still unclear after the answer`.
 
 What the page shows, and what you do
 | The page shows | You |
@@ -108,7 +108,7 @@ One line for each press that showed "Sent.". When B has none: `None asked.`
 
 C. Still unclear
 - <place>: <the point>. <its mark>
-The mark is one of `not asked`, `not asked: cap of {cap} reached`, `not asked: 2 questions in a row went unanswered`, `no answer in time`, `answered; still unclear after the answer`.
+The mark is one of `not asked`, `not asked: cap of {cap} reached`, `not asked: 2 questions in a row went unanswered`, `not asked: page layout`, `no answer in time`, `answered; still unclear after the answer`.
 When C has none: `Nothing left unclear for this reader.`
 
 D. Steps
@@ -131,18 +131,21 @@ When you took no screenshot of the page: `Not looked at: the reader took no scre
 
 ## Changed after the probe
 
-The probe walk (2026-12-13, ADR-014) ran the block without these three changes; the gate runs them as written.
+The first probe walk (2026-12-13, ADR-014) ran the block without these six changes; the second probe (ADR-014, amendment 1) runs all six, and the gate runs the block as written.
 
-1. Walk step 3: read each arrow a step lights, a loop by its line, with its change detail opened (the probe read 8 of 9 change details).
-2. Walk step 5: zoom in first, click each group by its header name and each unnumbered arrow's line (the probe read 2 of 5 elements no step shows).
-3. Asking: a layout problem on a box or arrow is asked with "Ask / comment" and `layout: `, within the cap (the probe asked no layout point).
+1. Walk step 3: read each arrow a step lights, a loop by its line, with its change detail opened (the first probe read 8 of 9 change details).
+2. Walk step 5: zoom in first, click each group by its header name and each unnumbered arrow's line (the first probe read 2 of 5 elements no step shows).
+3. Asking: a layout problem on a box or arrow is asked with "Ask / comment" and `layout: `, within the cap (the first probe asked no layout point).
+4. Waiting: the two waits are two calls, one after the other (the first probe sent both in one message, so it waited 10 s, not 20 s).
+5. Walk step 3: press "Only this flow" when the button reads so, then take the step's first view (the old order said "first take a screenshot" and "press it first" in one sentence).
+6. C's marks add `not asked: page layout`, for the placement fault the page makes in "Only this flow" (the mark list had none for that line, though it goes in C).
 
 ## Checked against the spec proof
 
 | Pinned test (spec proof part 3) | Holds in the block |
 |---|---|
 | W4, W45, W46: the entry form, its layout form, layout after the place, W46 in A, C, F with `Only this flow (` | yes |
-| W6-W11, W18: empty A, B, C, the markers, the page not opening | yes, word for word |
+| W6-W11, W18: empty A, B, C, the markers (W10 in its 4 forms), the page not opening | yes, word for word |
 | W42, F form: `F. Layout`, `{flow} {n}`, `{flow} at Fit (zoom {z}%)`, `clear`, `not seen: `, `Views looked at: `, W42 | yes |
 | W43, W44 word for word | yes (W43 as reworded by ADR-012, rule 1) |
 | Q1-Q6 in order, Q1-Q4 at each place, Q5-Q6 at each view | yes |

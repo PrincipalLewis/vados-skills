@@ -27,10 +27,10 @@ Relationships: `id` is listed in `model.json` `acknowledgedFeedback` once a revi
 
 ## Entity: FolderList (new)
 
-A file outside the map folder, made by the session with `mktemp`; written by `recheck-folder.mjs before`, read by `recheck-folder.mjs after`, deleted by the session (ADR-015).
+A file outside the map folder at a fixed path derived from the folder's real path: `recheck-folder-<first 12 hex of the SHA-1 of that path>.json` in the OS temp folder. Written by `recheck-folder.mjs before` (which prints `List: <path>`), found and read by `recheck-folder.mjs after`, deleted by the session at the printed path (ADR-015).
 - Content: JSON, `{revision, files: [{path, size, sha256}] }`: `revision` is `model.json`'s `revision` at listing time; `path` relative to `<folder>`, `/` separated, every file under it, recursively; a symlink as `{path, link: <its target>}`, never followed.
-- Constraints: the list's own path must resolve outside `<folder>` (both sides by `realpath`), else exit 2.
-- The `after` rules: `model.json` may change only when publishes > 0 and its `revision` is the listed one plus publishes; `feedback.ndjson`'s listed bytes must be a prefix of the new, each added line a valid entry; `recheck-ids.txt`, `recheck-report.md` and `.watching` may be added, changed or removed; each path the session names as its own may change; `.recheck-ended` and `.model-*.tmp` must be absent. Every other difference is an `OTHER` line.
+- Constraints: the list's own path must resolve outside `<folder>` (both sides by `realpath`), else exit 2. `after` with the list missing or unreadable: exit 2, `Folder check: not run.`.
+- The `after` rules: `model.json` may change only when publishes > 0 and its `revision` is the listed one plus publishes; `feedback.ndjson`'s listed bytes must be a prefix of the new, each added line a valid entry; `recheck-ids.txt`, `recheck-report.md` and `.watching` may be added, changed or removed; each path the session names as its own may change; `.recheck-ended` and `.model-*.tmp` must be absent. With the server's output file given, each added `feedback.ndjson` line's id must have a `FEEDBACK <id>` line there, and `recheck-ids.txt` must hold exactly the stamped ids among the added lines. Every other difference is an `OTHER` line.
 - Lifecycle: made just before the Agent call; deleted after `after`, or on a failed start.
 
 ## Entity: RecheckReport (changed)
