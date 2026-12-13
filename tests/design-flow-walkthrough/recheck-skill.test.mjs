@@ -30,12 +30,12 @@ const ABSOLUTE_OK = [
   ['live/server.mjs', '/'], ['live/server.mjs', '/api/state'], ['live/server.mjs', '/api/feedback'],
   // The clone folder, the cloud's shared folder and a link's path on the code host.
   ['SKILL.md', '/tmp/<repo>'], ['SKILL.md', '/mnt/project-files/'], ['references/model.md', '/blob/<sha>/path#L10-L20'],
+  // An address the reader's task bans, not a file.
+  ['references/recheck-task.md', '/api/'],
 ];
 const LINES_OK = [
   // The browser's throwaway profile.
   ['live/flow-images.mjs', "const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dfw-chrome-'));"],
-  // The inside check compares with '..'; it builds no path.
-  ['live/recheck-task.mjs', "if (!(rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel))) throw refuse(2, INSIDE);"],
 ];
 const listed = (list, f, t) => list.some(([r, x]) => r === rel(f) && x === t);
 
