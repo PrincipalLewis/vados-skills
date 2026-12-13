@@ -4,9 +4,11 @@ status: draft
 created: 2026-12-11
 ---
 
-# 70-qa
+# QA: map recheck
 
 The map recheck run: the test strategy written in phase 5, revised for the requirement change 2026-12-12. The first build's phase 7 runs were against the old requirements; none closes a criterion now. CI tests check the server's two listeners, the three scripts and every frozen wording; phase 7 runs the cases with no reader, then the other reader cases and a depth check on the probe copy, then one gate run of the shipped reader on each gate copy, scored blind. Phase 7's test plan and results are here; the first build's runs stay in them, marked against the old requirements.
+
+## Documents
 
 | File | What |
 |---|---|

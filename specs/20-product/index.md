@@ -4,9 +4,11 @@ status: draft
 created: 2026-12-11
 ---
 
-# 20-product
+# Product Spec: map recheck
 
 The map recheck run: on yes at the first map's ask, one general-purpose reader on Sonnet with no context walks the live page as a user does, in a browser tab it opened and through the browser only: it looks at each step as the page first shows it and at the full map at Fit once per flow (text as laid out and the graph), reads no file, asks through "Explain this" and "Ask / comment" with a reason, and reports what was unclear, what it asked and what is still unclear. With no browser that opens the page, no recheck is offered and step 3's message says why; when the page does not open, the session says the recheck did not run (requirement change 2026-12-12).
+
+## Documents
 
 | File | What |
 |---|---|

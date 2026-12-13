@@ -5,9 +5,11 @@ created: 2026-12-11
 revised: 2026-12-13
 ---
 
-# 50-dev-plan
+# Dev Plan: map recheck
 
 The map recheck run. First pass: eight task PRs into `feature/map-recheck`, done. Requirement change 2026-12-12: five more. The reader's task with its script comes first, the new folder check script beside it (merged after it: one shared test file); then the session's procedure for one general-purpose reader on the live page; then the agent files and their manifest entry go; the new ask in `SKILL.md` comes last, so reverting it is the rollback. `graph.html` and `server.mjs` do not change.
+
+## Documents
 
 | File | What |
 |---|---|

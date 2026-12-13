@@ -373,19 +373,19 @@ These need the owner's real maps, code behind the texts, or weeks of data. The c
 - **Prediction:** yes on 3 or more of 5. **Invalidates if:** 1 or fewer of 5; then the ask is noise and the recheck could run only on request. Record the mode (`design` or `explain`) of each map, which answers phase 1's question on `explain` maps.
 - **Reason deferred:** real use.
 
-### Backlog
+## Backlog (Not Selected)
 
-#### H26: The server refuses "This is wrong" and option picks from marked entries
+### H26: The server refuses "This is wrong" and option picks from marked entries
 > "We believe a server check that refuses `challenge` and `choose` entries carrying the reader's mark enforces the limits the task text only asks for."
 - **Prediction:** 0 marked `challenge` or `choose` entries stored, in phase 7's tests and on the first 5 rechecked maps. **Invalidates if:** 1 or more.
 - **Reason deferred:** needs code; needed only if H24 fails in phase 3. Its token form is part of H31's desk test.
 
-#### H20: A reader that does not wait for answers is faster
+### H20: A reader that does not wait for answers is faster
 > "We believe a reader that asks, moves on, and reads every answer at the end finishes in two-thirds or less of a waiting reader's time with the same planted defects found."
 - **Prediction:** end-to-end time two-thirds or less of the mean of R1 and R2, with as many planted defects found as the worse of them. **Invalidates if:** above that time, or 1 or more fewer defects found.
 - **Reason deferred:** another run passes the 3-hour budget; revisit if H19's median wait is above 3 min.
 
-#### H14: The recheck's answers reach the shared copy
+### H14: The recheck's answers reach the shared copy
 > "We believe every `explain` the recheck leaves shows in the read-only copy."
 - **Prediction:** 3 of 3 answered elements, picked at random, show "Claude explains" in the copy's side panel. **Invalidates if:** 1 or more do not.
 - **Reason deferred:** true by construction: the snapshot embeds the model and hides only the feedback box and the alternatives' buttons (`graph.html` L15); a phase 7 hand check, not a trial.

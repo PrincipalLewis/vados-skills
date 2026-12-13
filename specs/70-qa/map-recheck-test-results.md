@@ -6,7 +6,7 @@ updated: 2026-12-13
 source: specs/70-qa/map-recheck-test-plan.md
 ---
 
-# Test results: map recheck
+# Test Results: map recheck
 
 Phase 7's rerun for the requirement change 2026-12-12. Plan: [map-recheck-test-plan.md](map-recheck-test-plan.md). Cases and gates: [map-recheck-test-strategy.md](map-recheck-test-strategy.md). `<notes>` is the run's notes folder and `<scratch>` the session's scratchpad; neither is in the repo.
 
@@ -27,7 +27,7 @@ The strategy's section 4 gate table, with results.
 | Control | TC-103, TC-126 | 0 NAMED at P1-P4 and L1-L3 | PASS |
 | Privacy | TC-115, TC-127 | 0 hits in what is committed | PASS |
 
-A failed gate line blocks marking the item PR ready; the owner decides (strategy section 4, "What a fail does"). Owner's decision: PENDING.
+A failed gate line blocks marking the item PR ready; the owner decides (strategy section 4, "What a fail does"). Owner's decision (2026-12-13, relayed by the session that started the run): "Ship as is (a)". The text line stays failed: 2 of 4 (P2, P4 named; P1, P3 not). Layout 3 of 3, control 0, full depth. It no longer blocks marking the item PR ready once its CI is green; the merge into `main` stays the owner's.
 
 Beside the gate lines:
 - Session slips in the gate runs, no gate line: TC-103's summary gave `layout: 0 point(s)` where A held 5, corrected at once (S6); TC-104's W2 was not posted (S7).
@@ -48,7 +48,7 @@ Beside the gate lines:
 
 - The gate ran on qa `6d3bd0d`; its skill tree `defa552` (`git rev-parse 6d3bd0d:skills/design-flow-walkthrough`) equals `494ce18`'s and `1e82470`'s: `feature/map-recheck` at T-017 (`40b3768`) plus the qa branch's one `SKILL.md` line (step 3's `run "4. Handle feedback"`) and spec commits. `git diff 1e82470 6d3bd0d` touches only the test plan and strategy.
 - From `d3113e7` to `6d3bd0d` the skill changed only in `recheck-depth.mjs` (new), `recheck-task.md` and `recheck.md`; `server.mjs`, `graph.html` and `SKILL.md` are unchanged.
-- The head to be marked ready is `feature/map-recheck` once PR #58 merges (added check 6): its skill tree must equal `defa552`. Before the merge it is `f37a3ef`, which lacks only qa's one `SKILL.md` line. Check 6's comparison after the merge: PENDING.
+- The head to be marked ready is `feature/map-recheck` once PR #58 merges (added check 6): its skill tree must equal `defa552`. Before the merge it is `f37a3ef`, which lacks only qa's one `SKILL.md` line. Check 6 after the merge: PASS, `feature/map-recheck` at `14ef999` has skill tree `defa552`.
 
 ## Cases, in the plan's run order
 
@@ -150,6 +150,23 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | TC-118 hand-over | below |
 | Teardown | below |
 | TC-112, TC-113 | not run (plan, "Not run") |
+
+## Failures
+
+### TC-126: Blind scorer, text line (FR-005 AC 4)
+**Expected:** on the seeded gate run (TC-104), each of P1-P4 NAMED.
+**Actual:** P2 and P4 NAMED; P1 (step 6's text a fragment) and P3 (the marker row) NOTHING.
+**Analysis:** not a code bug: the reader walked every step and change detail by the record (depth 10/12/9/5) and did not call those two texts unclear. It blocks marking the item PR ready; the owner decides (Summary).
+
+## Skipped
+
+### TC-112: Cloud session
+**Reason:** no cloud session is started on the item branch by this run (plan, "Not run").
+**Needed:** a cloud session with the item branch; FR-001 AC 6's cloud part stays open.
+
+### TC-113: A setup that waits on subagents
+**Reason:** it needs `claude -p`, the Agent SDK or the VS Code panel; a new `claude` run is outside the owner's rules here (plan, "Not run").
+**Needed:** one of those setups; exploratory, not a gate.
 
 ## Findings from the runs
 

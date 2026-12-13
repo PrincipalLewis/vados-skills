@@ -21,10 +21,10 @@ The feature has two human readers, often one person: the **owner in chat** (the 
 
 ## Problem
 
-### Core problem
+### Core Problem
 **Problem:** The map user gets a map that nobody but its author has read or looked at, and finds the unclear texts, and the texts or arrows they cannot read on screen, only while reviewing it. A reader who would ask about them works on the same page at the same time, so its questions and answers must not get in the user's way.
 
-### Jobs to be done
+### Jobs to be Done
 1. **Primary:** When the skill hands me a new map, I want a newcomer to read it and look at it as I would, and ask where it is unclear or hard to read, so I can review a map whose problems are already answered, fixed or listed.
 2. When the reader works on my page, I want to tell its questions and answers from my own, so I am not misled about what I sent or what changed.
 3. When it ends, or cannot run, I want to know in a few lines what is still unclear, what changed, or why nothing ran, so I know where to look first or what to do.
@@ -35,10 +35,10 @@ The feature has two human readers, often one person: the **owner in chat** (the 
 - Words they use: map, flow, step, box, arrow, "Show full map", "Fit", zoom, "Explain this", "Ask / comment", "waiting for Claude", revision, done; for layout: cut off, on top of, too small, crossing.
 - Expected relations: a question shows on the element it is about; an answer replaces "waiting"; a revision note says what changed; a moved box shows where the note says; their own clicks are theirs.
 
-### Project goal
+### Project Goal
 **Efficiency:** fewer questions the user must ask at the first review, and fewer unclear, wrong or unreadable texts reaching the design doc (requirements, Measurement Plan: texts changed after a reader item primary; wrong-fact finds, H9, H6 and layout changes secondary). The UX must cost the user nothing on "no" and little attention on "yes".
 
-## User journey
+## User Journey
 
 ### Before
 - **Context:** the session has drawn the map, run the step 2 re-read of 5 `today` cells, and started the server.
@@ -234,9 +234,12 @@ Web searches were run for the problem types. The findings come from the search s
 | D16 | The window size in F's Fit lines | no: the zoom only, phase 7 records the viewport / yes: `{flow} at Fit (zoom {z}%, window {w} × {h})` (an F form change) | no | phase 5's probe shows the Fit verdict changes with the window on the same map |
 | D17 | Which crossings to ask about | one that crosses the lit step's arrow or hides which box an arrow joins (Q6), others in F only / every crossing | the first: crossings on the path followed are the ones that hurt (the 1997 user study); the clean cart has one crossing at Fit (local check 2) | the gate's clean control names a crossing as a layout plant |
 
-## Interaction design
+## Interaction Design
 
-### Core flow
+### Core Concept
+Concept A for the entries; for the look, V2 at each step plus the full map at Fit once per flow (D9; see "Recommendation" under Evaluation).
+
+### Core Flow
 | Step | User sees | User does | System responds | User's state |
 |---|---|---|---|---|
 | 1 | step 3's message, last line W1 (or W40, and no ask) | opens the map; replies, or not | nothing until a chat reply | reading |
@@ -246,18 +249,20 @@ Web searches were run for the problem types. The findings come from the search s
 | 4 | "Updated to revision N: Recheck answer: …"; "…; reload the page to see it on the full map; "Only this flow" does not show it." when a box moved | reads on; reloads to see a moved box | `explain`, text fixes, moved boxes, W13 note | informed |
 | 5 | T8 in chat | reads "Still unclear" | files written | knows where to look |
 
-### The ask, or no ask
+### Key Interactions
+
+#### The ask, or no ask
 - **W1** in a local session with a browser tool that opens, screenshots and drives the map's 127.0.0.1 page in a tab of its own (decision "Reach"; which browsers count is phase 5's): the last line of step 3's message, after "Saying "done" in chat ends the review." (T1). The address comes first, so the user can open the map at once (US-001; H27, a desk draft; W1: 25 words). W1 keeps the owner's phrase "a Sonnet subagent with no context" and says it checks the layout (2026-12-13).
 - **W40** with no such browser tool: in W1's place, "No recheck offered: this session has no browser tool that can open the map's page." In a cloud session, last in the message that carries the Artifact link, with "a cloud session has no live page". It is a statement, not a question: nothing to answer, and a yes or a later request gets W40 again and starts nothing (FR-001 AC 6, FR-016 AC 3). The user learns the recheck exists and why it cannot run here, instead of silence.
 - **The user's next chat message decides.** A yes in any words starts the recheck. A no, a message about something else, or an unclear reply is a no, and the ask is not repeated in this session (FR-001 AC 3). A no leaves no file, so a later session may ask again. Page clicks decide nothing. This rule sits in `SKILL.md` (T0).
 - Neither line when the folder has `recheck-ids.txt` or the address was already sent this session (FR-001 AC 2).
 
-### The start line, and when it did not run
+#### The start line, and when it did not run
 - **W2**, sent right after the Agent call returns, before the reader's first entry (FR-002 AC 1). It tells the user that the reader opens its own tab, what they will see on the page ("waiting for Claude"), the cap, that answers move boxes they dragged in "Only this flow" back (L519), and how to stop the recheck alone (D8). It does not say their entries go first (D6).
 - **W41** when the page did not open for the reader after 3 tries, or no screenshot of it could be taken: the reader ends with W11, the session ends the reader's address, saves no report and posts "Recheck did not run: the reader could not open the page ({what happened}). No report was saved. Check that the map's address opens, then ask again." (T2 M6). The user's page shows nothing from it. It comes after W2, a few minutes later at most; the user may ask again, since no report was saved (FR-012 AC 5, FR-016).
 - **W39** when the start failed before any reader ran (unchanged).
 
-### The user's page while the reader works (no page change)
+#### The user's page while the reader works (no page change)
 | Where | What | When | Accepted |
 |---|---|---|---|
 | The element on the map | a pink ring on a box (L48, L268), a halo on an arrow (L291); a layout question rings its element like any other, and its text is not shown on the user's page | from the reader's press to the answer, when drawn in the user's view | yes: W2 says so |
@@ -273,10 +278,10 @@ Web searches were run for the problem types. The findings come from the search s
 
 Rings always clear: every reader entry is answered, also after the reader has ended (FR-011). No ring stays on the user's page.
 
-### The chat while the reader works
+#### The chat while the reader works
 No line per reader entry (FR-011 AC 2). The user's own messages and clicks are answered as before, and first when the session is free. "stop recheck" stops the reader only (FR-013 AC 7). The user's chat message wakes the session, which answers the user, then the reader.
 
-### The reader on the page
+#### The reader on the page
 Rules for the reader's task (the task file; phase 5 places them, phase 6 writes them). Each comes from a local check or the code.
 
 1. **Own tab.** Open a new tab in the background and pass its id on every call. Never bring it to the front, never act on another tab, and close it before the report. A navigate with no tab id took the front tab (local check 1).
@@ -290,7 +295,7 @@ Rules for the reader's task (the task file; phase 5 places them, phase 6 writes 
 9. **After a layout answer.** Open its page address with no `#flow=` (this loads the page again), then, in a flow after the first, the flow's address; go to the step; return to the view it saw the problem in ("Only this flow", or "Show full map", "Expand all", "Fit"; press the switch only when it names the view wanted); take a screenshot, and write `Looked again: gone` or `still there` (D11).
 10. **Asking.** Select the element, click the note box, type `[recheck] Reason: `, the reason and the question, and press one button, clicked by a ref from `find` or `read_page` where it can, so the record names it; the B line names the call (the ref, or the point clicked). A layout point on an element (on the full map, or a text fault in "Only this flow") goes by "Ask / comment" only, its reason starting `layout: ` (W45), inside the cap like any press (FR-006 AC 6). A layout point with no element (the map at Fit), or a page layout point (rule 8), goes to the report only.
 
-### The browser-only rule, as the reader meets it
+#### The browser-only rule, as the reader meets it
 W43 and W44 are in the task word for word. The `computer` actions were listed after the panel, on the owner's answer (2026-12-13): allowed `screenshot`, `zoom` (a closer screenshot of one area), `left_click`, `double_click`, `hover`, `type`, `key`, `scroll`, `wait`; not allowed `left_click_drag`, `right_click`. What the reader wants, and how:
 
 | The reader wants to | With (allowed) | Never |
@@ -310,7 +315,7 @@ W43 and W44 are in the task word for word. The `computer` actions were listed af
 
 A batch of calls counts only if every call in it is on the left column's list. Report section E lists each tool used with a count, the `computer` tool by action (FR-003 AC 8). Phase 7 checks the text of every `type` and `key` action in the record (FR-003 AC 7). Without the real-click option (phase 5) this is detection after the run, not a block.
 
-### What the page shows, and what the reader does
+#### What the page shows, and what the reader does
 | The page shows | The reader |
 |---|---|
 | "Sent. Claude is watching and will answer here." or "Sent. Claude is not watching right now: …" | counts the press; re-reads the panel, at most 10 times, and writes the count in B (FR-008) |
@@ -324,13 +329,13 @@ A batch of calls counts only if every call in it is on the left column's list. R
 | "Claude is not watching right now: …" (watching line) | waits as FR-008 says; writes nowhere else |
 | no page after 3 tries, or no screenshot | closes its tab; its last message is W11 |
 
-### A refused press
+#### A refused press
 The server answers a reader `challenge` or `choose` with 403 and W21. The page shows it in the line under the note box, through the existing error path (L480), and adds " Your note is still here." when the note held text (T10). W21 has two readers: the reader, and a person who lands on the reader's address, whom it tells whose address this is.
 
-### The end
+#### The end
 T8 as drafted: the counts line, then W23 "Look first at: Still unclear.", then the three lists under "Found unclear", "Asked" and "Still unclear after the answers", at most 5 items each, then W47 (the views looked at, those not seen, and the layout points found; added 2026-12-13, so the owner sees what was looked at), W5, the cost line and the two paths, at most 27 lines. Layout points sit in the lists with W45 ("layout: ") after the place, and W46 for a page layout point; a layout answer's "Asked" item reads `answered; layout changed`, never W25 (spec proof, T8). The counts line keeps "texts changed": layout changes are counted in the report's answers section, not in W14 (pm question 6). Section F, one line per view, is in `recheck-report.md` only. W6 for an empty A keeps a silent reader from reading as "clear" (risk HIGH).
 
-### Edge cases
+#### Edge cases
 - No reply, or no: nothing (FR-001 AC 3; NFR-004).
 - No browser tool that opens the page, or a cloud session: W40, no ask; a yes later gets W40 again.
 - The page does not open: W41 after W2; nothing on the user's page; no report; the user may ask again.
@@ -342,7 +347,7 @@ T8 as drafted: the counts line, then W23 "Look first at: Still unclear.", then t
 - A map too big for the window at Fit: one "The map at Fit" line in A, C and F; the reader zooms in region by region (D13).
 - A placement fault the page makes in "Only this flow" (boxes that run off the right edge until Fit is pressed): W46 in A, C and F, so in the summary; not asked (rule 8).
 
-### Information hierarchy
+### Information Hierarchy
 - **Chat:** first the counts line (W14, W15 or W22), or W40, W41, W39 or W35 alone; then W23, which points to "Still unclear after the answers"; then the lists; then W47; then W5; then cost and paths.
 - **User's page:** first the map and the user's own feedback; then the status bar's W13 notes; then the rings and "waiting" lines of reader entries.
 - **Reader's page:** at each step, first the canvas with the lit arrow (the look), then the step's title and text, then the selected element's panel and the line under the note box.
@@ -379,7 +384,7 @@ From the rerun panel (2026-12-13; requirements, "Review changes", rerun R1-R11):
 - **The `computer` actions** listed on the owner's answer: FR-003, FR-008, W43, W44, the browser-only table above, D2, D10, D13.
 - **Chat lines:** W1 adds the layout check; W2 says the reader opens its own tab and "Answers move boxes you dragged back."; W40 reads `No recheck offered: {why}.`; W41 ends `Check that the map's address opens, then ask again.`; W14 drops "(live page)"; W47 after the summary's lists; T8 holds a layout item in X's "Asked".
 
-## Design decisions
+## Design Decisions
 
 | Decision | Choice | Rationale |
 |---|---|---|
@@ -401,7 +406,7 @@ From the rerun panel (2026-12-13; requirements, "Review changes", rerun R1-R11):
 | D16 window size in F | not added | the zoom is enough until the probe shows otherwise |
 | D17 crossings | those on the lit arrow or hiding an end | the ones that hurt following a path |
 
-## UX principles applied
+## UX Principles Applied
 
 | Principle | Application |
 |---|---|
@@ -413,7 +418,7 @@ From the rerun panel (2026-12-13; requirements, "Review changes", rerun R1-R11):
 | Recognition over recall | the reader finds controls by visible names, placeholder and tooltip; flows by the addresses in its task |
 | Minimal design | no `graph.html` change; one line to ask or decline, one to start or say it did not run, one summary |
 
-## Anti-patterns avoided
+## Anti-Patterns Avoided
 
 | Anti-pattern | How |
 |---|---|
@@ -454,7 +459,7 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 | pm 7 | What the reader's page shows on a refused press | W21 in the line under the note box (T10) | this spec |
 | - | Telegram notice | Skipped: the Telegram server did not connect in this session | the session's tool list |
 
-## Open questions
+## Open Questions
 
 **For phase 5:**
 1. Which browsers count (an ADR from 011), and whether each switches the flow list by click and type (D10's switch condition) and clicks an arrow at a point (D2's).
@@ -470,7 +475,7 @@ Answered in phase 5 (`../30-architecture/map-recheck-components.md`, "The phase 
 
 **For phase 9:** users' questions about rings they did not cause (D1); moved boxes missed (D12); page layout points (W46) on real maps (D9).
 
-## Next steps
+## Next Steps
 
 - Phase 5 `/architect`: the task file's rules 1-10 and the browser-only table, the task's flow addresses (`live/recheck-task.mjs`), the W13 note for a moved box, the browsers ADR, the probe walk, the open questions above.
 - The ui step of phase 5: nothing to draw on the page; it may confirm D2, D4, D10 and D12 stay with no change.
