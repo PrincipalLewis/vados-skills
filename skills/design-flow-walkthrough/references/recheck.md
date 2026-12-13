@@ -134,7 +134,7 @@ This checks clarity, not facts: a clear text can still be wrong.
 The cost line:
 - `{duration}`: the completion notice's duration; under 120 s in whole seconds (`123 s`), else in minutes with 1 decimal (`7.8 min`); missing: `not shown`.
 - `tool calls {calls}`: missing: `tool calls not shown`. `tokens {tokens}`: from 1,000 in thousands, half up (`82k`); under 1,000 exact; missing: `tokens not shown`.
-- After a send-back, `{duration}`, `{calls}` and `{tokens}` each sum both parts' completion notices; one part's figure missing: that figure's missing form.
+- After a send-back, `{duration}`, `{calls}` and `{tokens}` are the last completion notice's: it already covers both parts, so never add the first notice to it. A figure it lacks: that figure's missing form.
 - `Session: {n} answer(s), {t}.`: `{n}` is the revisions whose `revisionNote` holds `Recheck answer: `; `{t}` is, summed over them, each one's noted publish time less the `createdAt` of the oldest stamped entry it answers, in the `{duration}` form. No answer: `0 s`; a time not noted: `time not shown`.
 - No dollar figure; the form's `Reader called with model` line is the only line about the model.
 
