@@ -37,6 +37,8 @@ const CHANGES = [
   'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap.',
   "and {unshown} are shown by no step (an arrow that only lights up beside a step's own arrow counts among them).",
   'No other mark is used.',
+  'left_click_drag, right_click or scroll_to;',
+  'Pass that tab id on every call, each call inside a batch too.',
   'The side panel may need a scroll to show the selected element, the note box or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.',
   'Then click each box at either end of each arrow the step lights, and read it the same way, its change detail opened.',
 ];
@@ -135,10 +137,11 @@ test('W43, W44 word for word, as rules 1 and 2; rule 3 names the tools as the bl
   assert.deepEqual(all.slice(rules + 1, rules + 4), [`1. ${W43}`, `2. ${W44}`, TOOLS]);
 });
 
-test('rule 2 bans scroll_to, and rule 1 does not allow it', () => {
+test('rule 2 bans scroll_to, and rule 1 does not allow it; rule 4 puts the tab id on each call inside a batch', () => {
   const all = lines(), rules = all.indexOf('Rules');
   assert.ok(all[rules + 2].startsWith('2. Never use: ') && all[rules + 2].includes('left_click_drag, right_click or scroll_to;'), all[rules + 2]);
   assert.ok(!all[rules + 1].includes('scroll_to'), 'rule 1 allows scroll_to');
+  assert.ok(all[rules + 4].startsWith('4. Your own tab. ') && all[rules + 4].includes('Pass that tab id on every call, each call inside a batch too.'), all[rules + 4]);
 });
 
 test('the E form: each tool used, with its count', () => {
