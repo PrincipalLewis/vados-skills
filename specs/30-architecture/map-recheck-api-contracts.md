@@ -43,7 +43,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 ## CLI: `live/recheck-ids.mjs` (unchanged)
 
-`node <skill>/live/recheck-ids.mjs <folder>`: writes `<folder>/recheck-ids.txt` from the stamps through a temp file and rename; stdout W28; exit 2 usage, 1 not a folder or a failed write. Run just before the Agent call (empty) and at the end, after the reader's address ended.
+`node <skill>/live/recheck-ids.mjs <folder>`: writes `<folder>/recheck-ids.txt` from the stamps through a temp file and rename; stdout W28; exit 2 usage, 1 not a folder or a failed write. Run just before the Agent call (empty on a new map) and at the end, after the reader's address ended.
 
 ## CLI: `live/recheck-task.mjs` (changed)
 

@@ -21,9 +21,9 @@ Relationships: `id` is listed in `model.json` `acknowledgedFeedback` once a revi
 
 ## Entity: IdsFile (unchanged)
 
-`<folder>/recheck-ids.txt`. Writers: `server.mjs` appends one id a line as it stores each stamped entry (creating the file when absent); `recheck-ids.mjs` writes it empty just before the Agent call and rebuilds it from the stamps at the end (ADR-010). Read by the session (to skip the ask, FR-001 AC 2) and the change-detail count (`--exclude <ids file>`).
+`<folder>/recheck-ids.txt`. Writers: `server.mjs` appends one id a line as it stores each stamped entry (creating the file when absent); `recheck-ids.mjs` rebuilds it from every stamp in the log just before the Agent call (empty on a new map) and again at the end (ADR-010). Read by the session (to skip the ask, FR-001 AC 2) and the change-detail count (`--exclude <ids file>`).
 - Content: the `id` of each stamped entry, `createdAt` order, no duplicates, one a line, `\n` after each; 0 bytes when none.
-- Lifecycle: empty before the Agent call, appended during the run, rebuilt at the end; never deleted. A later request (FR-016) goes by `recheck-report.md`.
+- Lifecycle: rebuilt before the Agent call (empty on a new map), appended during the run, rebuilt at the end; never deleted. A later request (FR-016) goes by `recheck-report.md`.
 
 ## Entity: FolderList (new)
 
