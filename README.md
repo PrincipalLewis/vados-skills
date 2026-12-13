@@ -8,9 +8,9 @@ Skills for [Claude Code](https://claude.com/claude-code). Each one is a folder w
 |---|---|---|
 | [design-flow-walkthrough](skills/design-flow-walkthrough) | Designs a feature, or explains existing PRs, as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc. | Node.js; the map recheck needs the Claude desktop app's Browser pane |
 
-Map recheck: the reader is a subagent with your session's tools (shell, files, web, MCP servers); nothing limits it but the map page's own limits and the map folder check after the run.
+Map recheck: the reader is a subagent that holds all of your session's tools (shell, files, web, MCP servers, anything that sends); it is told to use only the Browser pane, and nothing blocks the rest. It can read your review token and post as you. After the run, a check reports changes in the map folder only; it does not undo them and sees nothing elsewhere.
 
-Map recheck: the map folder's recheck files may quote your own instruction files and memory; keep them out of commits.
+Map recheck: the map folder's recheck files (recheck-report.md, feedback.ndjson) may quote your own instruction files, memory and review addresses; keep them out of commits and shares.
 
 ## Install only one skill
 

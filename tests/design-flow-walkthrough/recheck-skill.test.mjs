@@ -26,8 +26,8 @@ const GONE = [
   'recheck-copy', '--copy', '{stateAddress}', '/api/state', 'recheck-reader',
 ];
 const NEEDS = "Node.js; the map recheck needs the Claude desktop app's Browser pane";
-const QUOTES = "the map folder's recheck files may quote your own instruction files and memory; keep them out of commits";
-const REACH = "the reader is a subagent with your session's tools (shell, files, web, MCP servers); nothing limits it but the map page's own limits and the map folder check after the run";
+const QUOTES = "Map recheck: the map folder's recheck files (recheck-report.md, feedback.ndjson) may quote your own instruction files, memory and review addresses; keep them out of commits and shares.";
+const REACH = "Map recheck: the reader is a subagent that holds all of your session's tools (shell, files, web, MCP servers, anything that sends); it is told to use only the Browser pane, and nothing blocks the rest. It can read your review token and post as you. After the run, a check reports changes in the map folder only; it does not undo them and sees nothing elsewhere.";
 const REREAD = "Write the change details in one pass after the rest of the model, and run `date` before the first and after the last. Then, before the first revision goes to the user, have a reader who did not write the `today` cells (a subagent) read 5 of them, spread over the `changed` elements (all of them when fewer), against the code at each element's `source` (in `explain` mode, the code before the PRs). Correct each wrong cell. When that revision goes to the user, say in chat how many of the 5 were wrong, and how long writing the change details took: minutes, and for how many elements.";
 const W4 = '[recheck] Reason: ';
 const Q = ['Can I say what this does in my own words?', 'Is every word explained on the page?', 'Does it agree with what I read before?', 'Do I know which box or arrow it concerns?'];
