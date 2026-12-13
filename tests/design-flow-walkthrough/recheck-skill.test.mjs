@@ -36,6 +36,8 @@ const ABSOLUTE_OK = [
 const LINES_OK = [
   // The browser's throwaway profile.
   ['live/flow-images.mjs', "const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dfw-chrome-'));"],
+  // The folder check's list, kept outside the map folder.
+  ['live/recheck-folder.mjs', 'const TEMP = os.tmpdir();'],
 ];
 const listed = (list, f, t) => list.some(([r, x]) => r === rel(f) && x === t);
 
