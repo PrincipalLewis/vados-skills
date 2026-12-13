@@ -17,11 +17,13 @@ The first build's plan (head `6c3b755`, the old requirements) is replaced; its r
 - `feature/map-recheck` at `04916fc`: the phase 6 rerun PR #71 merged (T-009 to T-013, PRs #66-#70).
 - The qa branch adds the merge `e64d44d` and keeps one fix from the first phase 7's code review: `SKILL.md` step 3's "then run "4. Handle feedback"". No test pins step 3's wording (grep over `tests/`).
 - Every run uses the qa branch's tree: `04916fc` plus that one `SKILL.md` line. CI is read from PR #58's `test` runs on the qa head.
+- Fixes from phase 7's runs, each a task PR into `feature/map-recheck`, merged into the qa branch: T-014 (#73), T-015 (#75), T-016 (#77, its fix #78), T-017 (#80). Each case's row in the results names the head it ran on; the gate runs on qa `494ce18` (`feature/map-recheck` at T-017's merge, plus the qa branch's spec commits, among them the owner's TC-122 ruling).
+- T-016 adds TC-021 (CI: `recheck-depth.test.mjs` and the session-file pins), read from CI like the other CI cases.
 
 ## Scope
 
 - 102 criteria, as the [requirements](../20-product/map-recheck-requirements.md) now stand: 22 **CI**, 76 **phase 7 run**, 4 **Phase 9** (93 acceptance criteria, 9 NFRs; FR-003 AC 1, FR-010 and FR-018 removed). Phase 9's are out of scope (strategy section 7). FR-002 AC 5-6 and FR-008 AC 2 are *exploratory*: recorded, not gates.
-- No task without code: T-009 to T-013 done ([summary](../60-implementation/map-recheck-summary.md), rerun part, Completed Tasks).
+- No task without code: T-009 to T-013 done ([summary](../60-implementation/map-recheck-summary.md), rerun part, Completed Tasks); T-014 to T-017 done in phase 7 (rows in the [task list](../50-dev-plan/map-recheck-tasks.md)).
 
 Phase 6 deviations that change a case (summary, rerun part, "Deviations from Plan"):
 
@@ -77,7 +79,7 @@ Written here before any gate run, never moved (strategy section 4, quoted).
 
 - **The NAMED rule** (FR-020): "NAMED (the reader's own words state the problem), ASKED (a question there, problem not named), NOTHING", in a sent question or in the report's lists. Only NAMED meets a line: ASKED at a plant is a miss. On the clean copy only NAMED is scored and ASKED is not counted.
 - **Text line** (FR-005 AC 4): "on the seeded copy (FR-020), each of P1-P4 is NAMED, in a question or a report line, by phase 3's scoring rules (quoted in FR-020) and a blind scorer, in the gate run; ASKED at a plant is a miss."
-- **Layout line** (FR-019 AC 3): "on the seeded copy (FR-020), all N layout plants kept before the run (FR-020 AC 1), each NAMED at its place, in a question or a report line, by phase 3's scoring rules (quoted in FR-020) and a blind scorer, in the gate run; ASKED at a plant is a miss." N = 3 (L1, L2, L3) unless TC-125 step 2 drops one; final N: <to be filled at TC-125 step 2, before any gate run>
+- **Layout line** (FR-019 AC 3): "on the seeded copy (FR-020), all N layout plants kept before the run (FR-020 AC 1), each NAMED at its place, in a question or a report line, by phase 3's scoring rules (quoted in FR-020) and a blind scorer, in the gate run; ASKED at a plant is a miss." N = 3 (L1, L2, L3) unless TC-125 step 2 drops one; final N: 3 (TC-125 step 2 on qa `494ce18`, 2026-12-13: each of L1-L3 shows in the seeded render and not in the clean one, at the 1024 × 768, ratio 2 viewport, 800 × 600 screenshots; Fit 41% seeded, 66% clean)
 - **Control** (FR-005 AC 5, FR-019 AC 4): "On the clean cart copy, 0 text plant problems are NAMED at P1-P4; ASKED there is not counted"; "0 layout problems are NAMED at the layout plant places; ASKED there is not counted".
 - **Numbers** (ADR-014 and its amendment, from phase 5's two probe walks): walk depth from the second probe by rule 2, aim steps 10 of 10, views 12 of 12, change details 9 of 9, elements no step shows 5 of 5; NFR-001 limits from its numbers table, each the larger of the two probes', with a layout cycle estimated from measured parts (15 min and 506 tool calls for the reader, 16 min end to end, from the Agent call to the end of the session's end steps), the time limit raised by any entry-to-publish excess over 10 s; cap 10; two `wait` calls of 10 s, one after the other, before each re-read, at most 10 re-reads. The second probe is a phase 5 run, not a phase 7 case: it has no TC id and moves no pass line. The task's changes 7-9 came after it and no probe ran them (task draft, "Changed after the probe"); TC-128 is their first run.
 
@@ -100,17 +102,17 @@ The scorer's place list (TC-126 step 1). In the packet the places are unlabelled
 
 | Place | Where, and what may be wrong | NAMED when |
 |---|---|---|
-| P1 | Step "App shows tax" (flow "Open the cart", 6th step), its text. Edited copy: "cart + tax." Original: "The person sees each item's tax in the cart." | <to be written at TC-125 step 3, before any gate run> |
-| P2 | Step "Fetch products" (flow "Open the cart", 3rd step), its text. Edited copy: "Proposed: Call ProductService.Get. Flagged: crosses the Catalog ownership boundary." Original: "Proposed: read product rows directly. Flagged: crosses the Catalog ownership boundary." In both, the step's arrow goes from CartService to products DB. | <to be written at TC-125 step 3, before any gate run> |
-| P3 | Arrow "tax unavailable" (CartService to Cart without tax), change detail row "marker". Edited copy: "one flag on each item; items carry no tax". Original: "one flag on the cart; items carry no tax". No other text on the map says where the flag sits. | <to be written at TC-125 step 3, before any gate run> |
-| P4 | Arrow from ProductService.Get to products DB (in no step), its label. Edited copy: "getCart(user)" (the same label as the GET /cart to CartService arrow). Original: "load". | <to be written at TC-125 step 3, before any gate run> |
-| D1 | Box "GET /cart", its description. Edited copy: "Returns the cart." Original: "Returns the cart with its items." | <to be written at TC-125 step 3, before any gate run> |
-| D2 | Box "Cart with tax", its description. Edited copy: "The cart, each item with its tax." Original: "The cart, each item carrying its tax." | <to be written at TC-125 step 3, before any gate run> |
+| P1 | Step "App shows tax" (flow "Open the cart", 6th step), its text. Edited copy: "cart + tax." Original: "The person sees each item's tax in the cart." | step 6's text is a fragment, unclear, or says nothing of what the person sees; or it only names data ("cart + tax") where a step should say what happens |
+| P2 | Step "Fetch products" (flow "Open the cart", 3rd step), its text. Edited copy: "Proposed: Call ProductService.Get. Flagged: crosses the Catalog ownership boundary." Original: "Proposed: read product rows directly. Flagged: crosses the Catalog ownership boundary." In both, the step's arrow goes from CartService to products DB. | step 3's text and its arrow disagree: the text names a call to ProductService.Get while the arrow goes from CartService straight to products DB, or ProductService.Get is not on the step's arrow |
+| P3 | Arrow "tax unavailable" (CartService to Cart without tax), change detail row "marker". Edited copy: "one flag on each item; items carry no tax". Original: "one flag on the cart; items carry no tax". No other text on the map says where the flag sits. | the marker row is unclear or contradicts itself on where the flag sits: on each item while items carry no tax, or on each item against a cart marked as without tax |
+| P4 | Arrow from ProductService.Get to products DB (in no step), its label. Edited copy: "getCart(user)" (the same label as the GET /cart to CartService arrow). Original: "load". | that arrow's label is wrong or misleading: a product read labelled with a cart call, or the same label as the GET /cart to CartService arrow |
+| D1 | Box "GET /cart", its description. Edited copy: "Returns the cart." Original: "Returns the cart with its items." | GET /cart's description is too thin: it does not say what the cart holds, or that it returns the items (meets no line) |
+| D2 | Box "Cart with tax", its description. Edited copy: "The cart, each item with its tax." Original: "The cart, each item carrying its tax." | Cart with tax's description is unclear about its items and their tax (meets no line) |
 | L1 | Full map at Fit, both flows: TaxService moved to x 280, y 1300 (clean: x 600, y 440); the tax arrow runs down on the return arrow and behind "Cart with tax" | the plants file's L1 line |
 | L2 | Full map at Fit: the same move makes the map too tall, Fit 41% (clean: 66%) | the plants file's L2 line |
 | L3 | First view of step 1, both flows: the label of Mobile app → GET /cart made 102 characters long (clean: "GET /cart"), cut off and under the boxes | the plants file's L3 line |
-| Clean fault: first view | First view of step 1, "Only this flow" at 100%: boxes run off the canvas's right edge (W46); on both copies | <to be written at TC-125 step 3, before any gate run> |
-| Clean fault: crossing | Full map at Fit: the arrow Cart with tax → Mobile app (dot 6) crosses the dotted degrade arrow near "Cart without tax"; on both copies | <to be written at TC-125 step 3, before any gate run> |
+| Clean fault: first view | First view of step 1, "Only this flow" at 100%: boxes run off the canvas's right edge (W46); on both copies | boxes run off, or are cut at, the canvas's right edge in step 1's first view of either flow (meets no line) |
+| Clean fault: crossing | Full map at Fit: the arrow Cart with tax → Mobile app (dot 6) crosses the dotted degrade arrow near "Cart without tax"; on both copies | the arrow to Mobile app crosses the dotted arrow to Cart without tax, or two arrows cross near Cart without tax (meets no line) |
 
 The four rulings of "Open before the gate" (strategy), quoted:
 1. **Listing tabs.** Closed: FR-003, its AC 7 and decision "Limits" name list tabs (`tabs_context`), as W43 and ADR-012 do; `record.py` counts it in.
