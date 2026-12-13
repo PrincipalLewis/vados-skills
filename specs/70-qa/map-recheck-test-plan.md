@@ -17,7 +17,7 @@ The first build's plan (head `6c3b755`, the old requirements) is replaced; its r
 - `feature/map-recheck` at `04916fc`: the phase 6 rerun PR #71 merged (T-009 to T-013, PRs #66-#70).
 - The qa branch adds the merge `e64d44d` and keeps one fix from the first phase 7's code review: `SKILL.md` step 3's "then run "4. Handle feedback"". No test pins step 3's wording (grep over `tests/`).
 - Every run uses the qa branch's tree: `04916fc` plus that one `SKILL.md` line. CI is read from PR #58's `test` runs on the qa head.
-- Fixes from phase 7's runs, each a task PR into `feature/map-recheck`, merged into the qa branch: T-014 (#73), T-015 (#75), T-016 (#77, its fix #78), T-017 (#80). Each case's row in the results names the head it ran on; the gate runs on qa `494ce18` (`feature/map-recheck` at T-017's merge, plus the qa branch's spec commits, among them the owner's TC-122 ruling).
+- Fixes from phase 7's runs, each a task PR into `feature/map-recheck`, merged into the qa branch: T-014 (#73), T-015 (#75), T-016 (#77, its fix #78), T-017 (#80). Each case's row in the results names the head it ran on; the gate ran on qa `6d3bd0d`, whose skill tree equals `494ce18`'s (`feature/map-recheck` at T-017's merge, plus the qa branch's one `SKILL.md` line and spec commits, among them the owner's TC-122 ruling and TC-125 step 3).
 - T-016 adds TC-021 (CI: `recheck-depth.test.mjs` and the session-file pins), read from CI like the other CI cases.
 
 ## Scope

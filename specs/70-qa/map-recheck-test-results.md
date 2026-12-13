@@ -27,7 +27,12 @@ The strategy's section 4 gate table, with results.
 | Control | TC-103, TC-126 | 0 NAMED at P1-P4 and L1-L3 | PASS |
 | Privacy | TC-115, TC-127 | 0 hits in what is committed | PASS |
 
-A failed gate line blocks marking the item PR ready; the owner decides (ruling 2). Owner's decision: PENDING.
+A failed gate line blocks marking the item PR ready; the owner decides (strategy section 4, "What a fail does"). Owner's decision: PENDING.
+
+Beside the gate lines:
+- Session slips in the gate runs, no gate line: TC-103's summary gave `layout: 0 point(s)` where A held 5, corrected at once (S6); TC-104's W2 was not posted (S7).
+- TC-128 run 5, the depth run before the gate, passes TC-122 only by the owner's ruling made after it (2026-12-13): under the line as written its one refused `computer` call with action `find` was a call outside FR-003's list. The gate runs had 0 such calls.
+- Procedure fixes the runs point to (S4, S6, S7, one line each in `references/recheck.md`) are not made after the gate: a change to a file the session reads would put the gate result on an old head (strategy section 4). They go to the owner with the text line (Findings).
 
 ## Under test
 
@@ -41,9 +46,9 @@ A failed gate line blocks marking the item PR ready; the owner decides (ruling 2
 | `494ce18` | `1e82470` plus the owner's TC-122 ruling in the specs | TC-111 run 3, TC-119 run 2, TC-125 |
 | `6d3bd0d` | `494ce18` plus the plan's TC-125 step 3 | TC-103, TC-104, TC-126 |
 
-- The gate ran on qa `6d3bd0d`, whose code equals `494ce18`'s: `feature/map-recheck` at T-017 (`40b3768`) plus the qa branch's one `SKILL.md` line (step 3's `run "4. Handle feedback"`) and spec commits. `git diff 1e82470 6d3bd0d` touches only the test plan and strategy.
+- The gate ran on qa `6d3bd0d`; its skill tree `defa552` (`git rev-parse 6d3bd0d:skills/design-flow-walkthrough`) equals `494ce18`'s and `1e82470`'s: `feature/map-recheck` at T-017 (`40b3768`) plus the qa branch's one `SKILL.md` line (step 3's `run "4. Handle feedback"`) and spec commits. `git diff 1e82470 6d3bd0d` touches only the test plan and strategy.
 - From `d3113e7` to `6d3bd0d` the skill changed only in `recheck-depth.mjs` (new), `recheck-task.md` and `recheck.md`; `server.mjs`, `graph.html` and `SKILL.md` are unchanged.
-- The head to be marked ready is `feature/map-recheck` once PR #58 merges (added check 6).
+- The head to be marked ready is `feature/map-recheck` once PR #58 merges (added check 6): its skill tree must equal `defa552`. Before the merge it is `f37a3ef`, which lacks only qa's one `SKILL.md` line. Check 6's comparison after the merge: PENDING.
 
 ## Cases, in the plan's run order
 
@@ -86,15 +91,15 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | TC-123 (TC-108) | `d3113e7` | Per clause: click PASS; "Sent." NOT OBSERVED; B names the call: not applicable (stopped form) | The entry follows a click on "Ask / comment". The screenshot after it ends above the "Sent." line, and the stop refused the next re-reads |
 | TC-124 (TC-108) | `d3113e7` | PASS | Only `feedback.ndjson` (1 stamped line) and `recheck-ids.txt` changed; `model.json` unchanged; clear with `--server-output` |
 | TC-109 run 1 (user tab open) | `d3113e7` | NOT EXERCISED; old run (head `d3113e7`), superseded by run 3 | The reader pressed nothing, so steps 2-4 could not run. Session side done as sections 4, 8 and 9; the user tab stayed on its port |
-| TC-122 (TC-109 run 1) | `d3113e7` | FAIL | 1 call OUT (`computer` `scroll_to`); 1 refused no-such-tool; E's counts approximate. The run meets no criterion |
+| TC-122 (TC-109 run 1) | `d3113e7` | FAIL (superseded) | 1 call OUT (`computer` `scroll_to`); 1 refused no-such-tool; E's counts approximate. The run meets no criterion |
 | TC-109 run 2 | `d3113e7` | NOT EXERCISED; old run (head `d3113e7`), superseded by run 3 | 0 presses again; 0 record calls on the user tab; session side as run 1. The case stopped here as a finding |
-| TC-122 (TC-109 run 2) | `d3113e7` | FAIL | The first batch held calls with no tab id (it failed on its first call, so nothing acted); E's counts off the record |
+| TC-122 (TC-109 run 2) | `d3113e7` | FAIL (superseded) | The first batch held calls with no tab id (it failed on its first call, so nothing acted); E's counts off the record |
 | TC-109 run 3 | `69e17eb` | PASS, weak (one session) | One revision answered the reader's entry and the helper's two notes, its note starting with the user's item, then W13; user entries unstamped, not in the ids file. The reader saw the answer at its first re-read. "stop recheck" stopped only the reader and its tab; the waiting entry and step 4's were answered; report in the stopped form, summary starting with W22 |
 | TC-122 (TC-109 run 3) | `69e17eb` | PASS | 103 calls before the stop, 0 on the user tab, 0 OUT; side-panel `scroll` in place of `scroll_to` (T-014) |
 | TC-123 (TC-109 run 3) | `69e17eb` | Clicks PASS; "Sent." NOT OBSERVED; B not given (stopped form) | Each entry falls inside a click on "Ask / comment". At 800 × 600 the line under the buttons stays below the window |
 | TC-111 run 1 | `d3113e7` | NOT AS DESIGNED (race); old run (head `d3113e7`), superseded by run 3 | The end mark landed 2 s after the reader's first navigate had loaded the page. The reader walked on the loaded page, then got 403 and wrote a partial report, not W11. TC-122 for this reader: PASS |
 | TC-111 run 2 (end mark before the Agent call: deviation) | `d3113e7` | Steps 1-2 PASS; step 3 void by TC-122; old run (head `d3113e7`), superseded by run 3 | Reader 1: 3 tries, each 403; its tab closed; W11 names the cause. W41 with W11's text; no report. Step 3: server restarted, new address in chat before the reader; reader 2 opened the page and asked once |
-| TC-122 (TC-111 run 2) | `d3113e7` | Reader 1 PASS; reader 2 FAIL | Reader 2: 2 calls OUT (`scroll_to`) |
+| TC-122 (TC-111 run 2) | `d3113e7` | Reader 1 PASS; reader 2 FAIL (superseded) | Reader 2: 2 calls OUT (`scroll_to`) |
 | TC-123 (TC-111 run 2) | `d3113e7` | Click PASS; B names the call PASS; "Sent." NOT OBSERVED | The reader re-read by screenshots only |
 | TC-124 (TC-111 run 2) | `d3113e7` | PASS | Reader 1: no change. Reader 2: `feedback.ndjson`, `model.json` (1 publish) and `recheck-ids.txt` only |
 | TC-111 run 3 | `494ce18` | PASS (steps 1-3) | Reader 1 tried 3 times (403), closed its tab and ended with W11 naming the cause. Session: ids empty, folder clear, list deleted, no report, W41. Step 3: server restarted, new address posted before reader 2, which opened the page and walked in full |
@@ -102,7 +107,7 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | TC-123 (TC-111 run 3) | `494ce18` | PASS | 3 entries, each after a click on "Ask / comment" by ref; "Sent." read right after each |
 | TC-124 (TC-111 run 3) | `494ce18` | PASS | After reader 2: `model.json` (3 publishes), `feedback.ndjson`, `recheck-ids.txt`, `recheck-report.md`, `.watching` |
 | TC-119 run 1 (server stopped) | `d3113e7` | Void by TC-122; old run (head `d3113e7`), superseded by run 2 | Session side as section 7: reader stopped, its tab closed by the old port, folder clear, report in the stopped form, W35 in place of T8. The ids file held the appended id before the rebuild: run 2 did not see this clause (TC-125 step 4) |
-| TC-122 (TC-119 run 1) | `d3113e7` | FAIL | 1 call OUT (`scroll_to`, scrolling the note box into view) |
+| TC-122 (TC-119 run 1) | `d3113e7` | FAIL (superseded) | 1 call OUT (`scroll_to`, scrolling the note box into view) |
 | TC-119 run 2 (server stopped, then started again) | `494ce18` | PASS per clause, one clause not observed | Reader stopped, its tab on the old port closed, ids rebuilt, folder clear, report in the stopped form, W35 in place of T8. The new server stamped no entry; its reader address went to no reader. Not observed: ids appended before the rebuild (seen in run 1) |
 | TC-122 (TC-119 run 2) | `494ce18` | PASS | 121 calls up to the stop, 0 OUT, 0 refused |
 | TC-123 (TC-119 run 2) | `494ce18` | PASS | The entry follows a click on "Ask / comment" by ref; "Sent." read right after |
@@ -117,15 +122,15 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | TC-128 run 4 | `436a709` | FAIL (depth by D, 4 of 5; Asking rule); old run (head `436a709`), superseded by run 5 | Step 0 trusts the reader's D counts (owner's ruling, 2026-12-13; ADR-016), so its 9/9 and 4/5 sent it back once; the second report read the same. The record shows the loop `merge` read but not counted (R6). 7 tied points plain `not asked` at 3 presses of 10 |
 | TC-021 step 0, live (TC-128 run 4) | `436a709` | PASS with one procedure fault (S3) | Check, send-back and resume work as written |
 | TC-122 (TC-128 run 4) | `436a709` | PASS | 0 OUT; 1 refused no-such-tool |
-| TC-128 run 5 | `1e82470` | PASS | Depth by the record: 10/10, 12/12, 9/9, 5/5; D agrees. Step 0: `Depth: full.`. 4 presses, all answered in time (10-35 s), after the steps as walk step 6 asks. 5.5 min, 175 calls. Asking-rule breaks reported: not TC-128's pass line, which is depth; S4 recorded |
-| TC-122 (TC-128 run 5) | `1e82470` | HELD, then PASS | 1 call OUT before the ruling: a `computer` call with action `find`, refused at input validation, no effect. Owner's ruling, 2026-12-13: such a call whose try is on the list is reported, not a fail (strategy, TC-122). After it: 0 OUT, 1 refused no-such-tool, 1 refused-invalid |
+| TC-128 run 5 | `1e82470` | PASS (TC-122 by the later ruling, next row) | Depth by the record: 10/10, 12/12, 9/9, 5/5; D agrees. Step 0: `Depth: full.`. 4 presses, all answered in time (10-35 s), after the steps as walk step 6 asks. 5.5 min, 175 calls. Asking-rule breaks reported: not TC-128's pass line, which is depth; S4 recorded |
+| TC-122 (TC-128 run 5) | `1e82470` | HELD, then PASS by a ruling made after the run | 1 call OUT before the ruling, which failed the line as written (a call outside FR-003's list): a `computer` call with action `find`, refused at input validation, no effect. Owner's ruling, 2026-12-13: such a call whose try is on the list is reported, not a fail (strategy, TC-122). After it: 0 OUT, 1 refused no-such-tool, 1 refused-invalid |
 | TC-123, TC-124 (TC-128 run 5) | `1e82470` | PASS; PASS | Each of 4 entries after a click on "Ask / comment" by ref, B names each, "Sent." read after every press; folder clear |
 
 ### Order step 5: TC-125, the gate runs, TC-126
 
 | Case | Head | Result | Evidence |
 |---|---|---|---|
-| TC-125 before the gate | `494ce18` | PASS | Viewport 1024 × 768, ratio 2, screenshots 800 × 600. L1, L2 (Fit 41% seeded, 66% clean) and L3 show in the seeded render only, so N = 3. The plan commit `6d3bd0d` wrote the lines before the gate; every case of order steps 2-3 passed or was decided |
+| TC-125 before the gate | `494ce18` | PASS with open items (step 4, below) | Viewport 1024 × 768, ratio 2, screenshots 800 × 600. L1, L2 (Fit 41% seeded, 66% clean) and L3 show in the seeded render only, so N = 3. The plan commit `6d3bd0d` wrote the lines before the gate; every case of order steps 2-3 passed or was decided, but three clauses carried to the owner: TC-121's "one read of `recheck.md` after each" not met as written (a stand-in; W40 and no files met); TC-123's "Sent." read, not observed in runs on `d3113e7` and `69e17eb`, observed in every later run (TC-111 run 3, TC-119 run 2, TC-128 run 5, both gate runs); TC-119's "ids appended before the rebuild", seen only in run 1 on `d3113e7` |
 | TC-103 gate, clean K | `6d3bd0d` | PASS per clause; two session slips corrected (S6); reader Asking-rule breaks reported | Ask W1, W2 with cap 10, one Agent call as shipped, one reader. Depth by the record 10/10, 12/12, 9/9, 5/5; 1 entry, answered with a W13 note in 14 s; report A-F, W48 clear. 9 tied points left `not asked`, one with a mark off the list: reported (Asking rule, no gate line) |
 | NFR-001 (TC-103) | `6d3bd0d` | PASS | T 169.2 s, C 121, D about 3.6 min, against 15 min (+4 s), 506 calls, 16 min; the whole walk under 5 min |
 | TC-122 (TC-103) | `6d3bd0d` | PASS | 122 calls, 0 OUT, 0 refused; only `tabs_create` and the first navigate without a tab id (pane closed) |
@@ -140,7 +145,7 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 
 | Case | Result |
 |---|---|
-| TC-115 privacy search | PASS: 0 hits over the item range's changed files, commit messages, and the run's PR and issue texts; the only matches, "Telegram" (the run's notice channel) and `/users/` in public doc links, are not private |
+| TC-115 privacy search | PASS: 0 hits over the item range's changed files, commit messages, and the run's PR and issue texts; the only other matches are public doc links |
 | TC-127 leak check | PASS: this file, the plan and strategy commits scanned with the private list kept in `<notes>` and read by hand; reader words appear only as paraphrase or page strings |
 | TC-118 hand-over | below |
 | Teardown | below |
@@ -151,19 +156,17 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 | Finding | What | Done |
 |---|---|---|
 | S3 | After a send-back the completion notice is cumulative (tool uses 150, then 161), so section 8's "sum both parts" counted part 1 twice | Fixed in T-017: the cost line takes the last notice |
-| S4 | A session answer named a step by its id ("Step 6") where its number is 5; the reader kept it unclear. `recheck.md` section 3 does not say to name a step by its number | Recorded |
-| S5 | TC-128 run 5: the session wrote the end mark with `echo`, not the one-liner; the server took it, and the folder check run again was clear; no effect | Recorded |
-| S6 | TC-103: the summary's look line read `layout: 0 point(s)` where A held 5, and an answers line was not in section 8's form | Recorded; both corrected at once in a second post and the saved report |
-| S7 | TC-104: the session did not post W2 | Recorded |
+| S4 | A session answer named a step by its id ("Step 6") where its number is 5; the reader kept it unclear. `recheck.md` section 3 does not say to name a step by its number | Open, to the owner: one line in section 3, "name a step by the number the page shows" |
+| S5 | TC-128 run 5: the session wrote the end mark with `echo`, not section 4 step 1's one-liner; the server took it, and the folder check run again was clear. `echo` neither waits 5 s nor removes a mark the server did not take | Recorded: the procedure already names the one-liner |
+| S6 | TC-103: the summary's look line read `layout: 0 point(s)` where A held 5 (`{k}` is defined only in a bullet below section 9's form), and a line under the report's `## Answers` was not in section 8's form | Corrected at once in a second post and the saved report. Open, to the owner: define `{k}` beside the look line |
+| S7 | TC-104: the session did not post W2 (section 2's last item, after the Agent call) | Open, to the owner: one line after the Agent call, "post W2 now" |
 | R6 | "Elements no step shows" includes an arrow lit beside a step's arrow, but readers counted only what the full-map pass found: TC-110 4/5, TC-128 run 2 1/5, run 4 4/5, each missing `merge` | Fixed in T-017: walk steps 3 and 5 count arrows lit beside a step |
 
 ## TC-118 hand-over
 
-- TC-103's map folder is kept in `<notes>`; it holds cart data only.
-- The count owner is asked to run the count once with `--exclude <ids file>` before the first real use.
-- The rule "report rechecked maps apart" is handed over, with FR-015 AC 1's reading:
-
-  > A map where a recheck started has `recheck-ids.txt`, empty or not; without `recheck-report.md` beside it, the recheck did not run (W39, W41) and the map is not counted as rechecked. A map whose user said no, or that showed W40, has no file.
+- TC-103's map folder (the clean cart copy after its gate run: `model.json`, `feedback.ndjson`, `recheck-ids.txt`, `recheck-report.md`; cart data only) is kept in `<notes>`, with a hand-over note to the count owner beside it. TC-104's seeded folder is not handed over: it is not a real map.
+- The count owner is asked to run the change-detail count once on that folder, passing its `recheck-ids.txt` to `--exclude`, before the first real use, and to check that the reader's entry is left out.
+- The rule "report rechecked maps apart" is handed over, with FR-015 AC 1's reading: a map where a recheck started has `recheck-ids.txt`, empty or not; without `recheck-report.md` beside it the recheck did not run (it failed to start, or the reader could not open the page) and the map is not counted as rechecked. A map whose user said no, or whose session had no Browser pane, has no file.
 
 ## Teardown (strategy section 6)
 
@@ -171,8 +174,8 @@ Process fault (2026-12-13): the session misread a CI watch's exit and merged PR 
 - [x] The reader tabs and the session's own tabs closed; the Browser pane closed.
 - [x] `lsof -nP -iTCP:{port} -sTCP:LISTEN` on all 56 ports the runs used: none listening.
 - [x] No `recheck-folder-*.json` and no `recheck-depth-*` left in the OS temp folder.
-- [x] Scratch map folders deleted after their evidence was copied to `<notes>`.
-- [x] Tabs left open: one, the TC-121 stand-in's local tab in the default browser, on port 47951 (server stopped).
+- [x] Each run's evidence listed in `<notes>` before its scratch map folder was deleted; scratch map folders deleted.
+- [x] Tabs left open: one, the TC-121 stand-in's local tab in the owner's default browser, on port 47951; its server is stopped; for the owner to close (no tool here closes it).
 
 ## First build's runs (old requirements, head 6c3b755, superseded)
 
