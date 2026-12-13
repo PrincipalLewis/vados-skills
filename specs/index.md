@@ -12,7 +12,8 @@ What is kept of the changes to the skills in this repo: one page per feature, it
 | [40-decisions](40-decisions/index.md) | Architecture decision records |
 | [50-dev-plan](50-dev-plan/index.md) | The map recheck run: the task plan for phase 6 |
 | [60-implementation](60-implementation/index.md) | The map recheck run: the implementation summary and the session log |
-| [70-qa](70-qa/index.md) | The map recheck run: the test strategy |
+| [70-qa](70-qa/index.md) | The map recheck run: the test strategy, plan and results |
+| [80-devops](80-devops/index.md) | The map recheck run: the deployment record, before the release |
 | [90-measurement](90-measurement/index.md) | The measurement plan and results of the change detail, Day 7 (2026-12-18) and Day 30 (2027-01-10) |
 
 A new run in this repo numbers its ADRs from 016. Until 2027-01-10, `90-measurement/results.md` belongs to the change detail.

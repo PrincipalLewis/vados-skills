@@ -48,7 +48,7 @@ Beside the gate lines:
 
 - The gate ran on qa `6d3bd0d`; its skill tree `defa552` (`git rev-parse 6d3bd0d:skills/design-flow-walkthrough`) equals `494ce18`'s and `1e82470`'s: `feature/map-recheck` at T-017 (`40b3768`) plus the qa branch's one `SKILL.md` line (step 3's `run "4. Handle feedback"`) and spec commits. `git diff 1e82470 6d3bd0d` touches only the test plan and strategy.
 - From `d3113e7` to `6d3bd0d` the skill changed only in `recheck-depth.mjs` (new), `recheck-task.md` and `recheck.md`; `server.mjs`, `graph.html` and `SKILL.md` are unchanged.
-- The head to be marked ready is `feature/map-recheck` once PR #58 merges (added check 6): its skill tree must equal `defa552`. Before the merge it is `f37a3ef`, which lacks only qa's one `SKILL.md` line. Check 6's comparison after the merge: PENDING.
+- The head to be marked ready is `feature/map-recheck` once PR #58 merges (added check 6): its skill tree must equal `defa552`. Before the merge it is `f37a3ef`, which lacks only qa's one `SKILL.md` line. Check 6 after the merge: PASS, `feature/map-recheck` at `14ef999` has skill tree `defa552`.
 
 ## Cases, in the plan's run order
 
