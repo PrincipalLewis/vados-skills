@@ -57,7 +57,7 @@ Using the page
 The walk
 1. Open your page and take a screenshot. If a bar under the header offers "Got it", click it, then take a new screenshot.
 2. Take the flows in the order above. For each flow after the first, navigate to your page address, then to that flow's address, then take a screenshot; the flow then opens at its first step in "Only this flow" at 100%.
-3. At each step, in order (step 1, then "Next ▶"): first take a screenshot in "Only this flow"; if the button left of "Expand all" reads "Only this flow", press it first. That screenshot is the step's first view: no other action at that step comes before it ("Got it" only, at the very first step). Then read the step's title and text, the selected box or arrow in the side panel, and its change detail, opened. Ask questions 1-4 of each place and 5-6 of the view.
+3. At each step, in order (step 1, then "Next ▶"): first take a screenshot in "Only this flow"; if the button left of "Expand all" reads "Only this flow", press it first. That screenshot is the step's first view: no other action at that step comes before it ("Got it" only, at the very first step). Then read the step's title and text, the selected box or arrow in the side panel, and its change detail, opened; then click each box the step's arrow joins and read it the same way. Ask questions 1-4 of each place and 5-6 of the view.
 4. After the flow's last step: press "Show full map", then "Expand all", then "Fit", and take a screenshot: the flow's full map. Note the zoom the page shows. If the canvas's bottom is cut by your screenshot, scroll the page down and take another. Ask questions 5-6 of the whole map.
 5. After the last flow's full map, read the {unshown} elements no step shows, on the full map: click each box not yet read (a group by the name in its header, never its "−"), then the line of each arrow not yet read: one with no step number on it, or one lit beside a step's own arrow. Open each one's change detail when it has one. Stop when all are read or every element was tried.
 6. Close your tab, then send your report.
@@ -96,7 +96,7 @@ If your page does not open after 3 tries (no browser tool, an error page, "Inval
 `Could not open the page: {what happened}.`
 
 Your report
-Your last message is your report, in the form below and nothing else. A place is a box's or arrow's label, or a step's title when the step's own text is at fault, then (<flow title>, step <number>) or (no step); or Terms used here; or The map at Fit, for a layout problem with no element; or Only this flow (<flow title>, step <number>), for a placement fault the page makes there. A line about layout has `layout: ` right after its place. Keep each A, B and C line to 40 words at most, and each D, E and F line to 25.
+Your last message is your report, in the form below and nothing else. A place is a box's or arrow's label, or a step's title when the step's own text is at fault, then (<flow title>, step <number>) or (no step); or Terms used here; or The map at Fit, for a layout problem with no element; or Only this flow (<flow title>, step <number>), for a placement fault the page makes there. A line about layout has `layout: ` right after its place. Keep each A, B, C and E line to 40 words at most, and each D and F line to 25.
 
 A. What was unclear
 - <place>: <what is unclear>.

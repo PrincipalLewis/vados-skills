@@ -40,4 +40,4 @@ Option A.
 ## Consequences
 - **Positive:** one browser, measured; the session's check is a name test it can make before the ask; the reader cannot open the user's own Chrome.
 - **Negative:** no recheck outside the desktop app; the pane's profile keeps each address's stored view, so a reader on a reused port may start on the full map or without the intro bar (the task says what to check).
-- **Risks:** the pane's tool names are not documented; a rename turns every ask into W40 until the skill is updated. The pane is shared with the user's tabs: a reader that breaks rule 1 can press in the user's tab (ADR-011, "What nothing catches").
+- **Risks:** the session counts the pane's tools even when they are deferred, but W43 gives the reader no way to load a deferred tool, and one `ToolSearch` call voids a gate run (FR-003 AC 7); the shakedown saw them loaded at once, and the probe records any `ToolSearch` call. The pane's tool names are not documented; a rename turns every ask into W40 until the skill is updated. The pane is shared with the user's tabs: a reader that breaks rule 1 can press in the user's tab (ADR-011, "What nothing catches").

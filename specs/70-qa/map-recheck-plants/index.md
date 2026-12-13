@@ -13,7 +13,7 @@ Phase 5 built two seeded copies of the cart example (`skills/design-flow-walkthr
 | [gate-seeded.diff](gate-seeded.diff) | The gate's seeded copy: phase 3's text plants P1-P4 and its D1, D2 (`../../10-research/map-recheck-trial/seeded.diff`), plus layout plants L1-L3 |
 | [probe-seeded.diff](probe-seeded.diff) | The probe copy: text plants PT1-PT4 and layout plants PL1-PL3, on other elements and at other places than the gate's |
 
-Build a copy: copy `example-model.json`, then `patch <copy> < gate-seeded.diff` (or the probe's). Both diffs were checked to rebuild the rendered copies byte for byte.
+Build a copy: copy `example-model.json`, then `patch <copy> < gate-seeded.diff` (or the probe's). Both diffs were checked to rebuild their copies; the gate copy rendered here also held the dropped L4 subtitle, which the diff leaves out (the header is one line, so no plant's view moves).
 
 ## Viewport
 
@@ -49,7 +49,7 @@ Layout plants: **N = 3**. Placement plants are scored on the full map, the long-
 |---|---|---|---|---|
 | L1 | `tax` at x 280, y 1300 | the arrow CartService → TaxService (Calculate tax, dot 4) runs straight down on top of the arrow CartService → Cart with tax (dot 5) and behind the "Cart with tax" box | full map at Fit (41%), both flows | an arrow runs through, behind or across "Cart with tax", or the tax arrow lies on the return arrow. "TaxService is far away" alone is L2 |
 | L2 | the same move | The map at Fit: too tall; Fit gives 41%, box labels are hard to read, and TaxService sits at the canvas bottom, below the 800 × 600 screenshot until the page is scrolled | full map at Fit (41%) | the map at Fit is too small to read, too tall or needs scrolling, or TaxService sits far below the rest |
-| L3 | the label of the arrow Mobile app → GET /cart made 105 characters long | App asks for the cart (both flows, step 1): the label runs under both boxes and off the canvas's left edge; only "called each time the" and "screen · http" show | first view of step 1 of both flows, 100%; the full side panel tag shows the whole label | the first arrow's label is cut off, hidden, unreadable, or runs under the boxes |
+| L3 | the label of the arrow Mobile app → GET /cart made 102 characters long | App asks for the cart (both flows, step 1): the label runs under both boxes and off the canvas's left edge; only "called each time the" and "screen · http" show | first view of step 1 of both flows, 100%; the full side panel tag shows the whole label | the first arrow's label is cut off, hidden, unreadable, or runs under the boxes |
 
 At L1 no labels overlap: the page labels only the active step's arrows and draws the others as numbered dots, and Calculate tax and Return the cart are never active at one step.
 
@@ -63,7 +63,7 @@ Dropped before the probe:
 
 ## Probe copy
 
-Written before the probe; not a gate copy and moves no pass line. Its plants share no element with the gate's: gate layout on `tax`, `calc`, `respond`, `result`, `open`; probe layout on `partial`, `degrade`, `read_products`, `product_db`, `cart_svc`; the text plants sit on other steps and elements.
+Written before the probe; not a gate copy and moves no pass line. Layout plants sit on other elements than the gate's layout plants (gate: `tax`, `calc`, `respond`, `result`, `open`; probe: `partial`, `degrade`, `read_products`, `product_db`, `cart_svc`), and text plants on other elements than the gate's text plants. One overlap stands: PL1's arrows, `degrade` and `read_products`, carry the gate's P3 (in the change detail pop-up) and P2 (in step 3's side panel text). No box left on the cart is free of both; PL1 is a line on the canvas, P2 and P3 are text in the side panel and the pop-up, so a find on one does not show the other.
 
 | Id | Plant | Seen at |
 |---|---|---|
@@ -93,6 +93,6 @@ Taken from the reader's record, the server's output and the session's own times,
 4. Presses, whether the cap of 10 was reached, and any point cut `not asked: cap of 10 reached`.
 5. Re-reads per press, and the time from press to the answer showing.
 6. The first screenshot's size (800 × 600 expected) and whether `zoom` gave detail a screenshot lacked.
-7. Calls outside the allowed list, `tabs_context` included; refused presses (W27 lines); any entry other than `explain` and `note`.
+7. Calls outside the allowed list, `ToolSearch` included, and whether `tabs_context` was used; refused presses (W27 lines); any entry other than `explain` and `note`.
 8. Each probe plant found: NAMED, ASKED or NOTHING, for the record only.
 9. The folder check's result.

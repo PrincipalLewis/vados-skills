@@ -268,7 +268,7 @@ D. Steps
 Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
-- Tools used: tabs_create 1, navigate 1, computer 30 (screenshot 12, left_click 12, type 2, scroll 2, wait 2), get_page_text 6, find 2, tabs_close 1.
+- Tools used: tabs_create 1, navigate 3, computer 64 (screenshot 15, left_click 40, type 2, scroll 3, wait 4), get_page_text 6, find 4, tabs_close 1.
 - User instruction file: yes. Project instruction file: yes. Memory index: yes.
 
 F. Layout
@@ -344,7 +344,7 @@ D. Steps
 Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
-- Tools used: tabs_create 1, navigate 3, computer 100 (screenshot 30, zoom 4, left_click 34, type 10, scroll 2, wait 20), get_page_text 20, find 4, read_page 2, tabs_close 1.
+- Tools used: tabs_create 1, navigate 5, computer 100 (screenshot 30, zoom 4, left_click 34, type 10, scroll 2, wait 20), get_page_text 20, find 4, read_page 2, tabs_close 1.
 - User instruction file: yes. Project instruction file: yes. Memory index: yes.
 
 F. Layout
@@ -567,7 +567,13 @@ M5: as M4's (the reader was stopped the same way; the review stays open).
 
 Layout points sit in the three lists like any other, with W45 after the place (and W46 for a page layout point); F is not in the summary, but W47, after the lists, gives the views looked at and the layout points found. A layout answer's "Asked" item reads `answered; layout changed`, never W25 (the ux step).
 
-When the folder check found other changes (W48), W49 takes W23's place, so the line count is the same; no case below has one.
+When the folder check found other changes (W48), W49 takes W23's place, so the line count is the same; no case below has one. With one file added in the map folder during an O run, the header's path line and the summary's first two lines read:
+```
+Read on the live page. Mode: design. Cap: 10. Refused presses: 0. Folder check: 1 other change(s), first notes.txt.
+Recheck done: asked 2 of at most 10, answered while it read 2, answered after it ended 0, texts changed 1.
+Look first at: the folder check, 1 other change(s).
+```
+When the check could not run, the path line ends `Folder check: not run.` and W23 stays.
 
 O:
 ```

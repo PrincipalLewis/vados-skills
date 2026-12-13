@@ -1,13 +1,6 @@
 --- a/references/example-model.json
 +++ b/references/example-model.json
-@@ -1,13 +1,13 @@
- {
-   "title": "Cart tax",
--  "subtitle": "Illustrative example: every service, rule and endpoint here is made up to show the format.",
-+  "subtitle": "Illustrative example: every service, rule and endpoint here is made up to show the format. Tax rules, currencies and rounding are left out on purpose; a later change adds them.",
-   "revision": 1,
-   "revisionNote": "Initial proposal.",
-   "acknowledgedFeedback": [],
+@@ -7,7 +7,7 @@
    "nodes": [
      {"id": "app", "label": "Mobile app", "level": "actor", "status": "existing", "description": "Opens the cart.", "x": 30, "y": 230},
      {"id": "orders", "label": "Orders", "level": "domain", "status": "existing", "description": "Owns carts.", "x": 260, "y": 230},

@@ -149,8 +149,9 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 
 ## Risks and open items
 
+- **Listing tabs**: W43 now allows it, but FR-003's allowed list does not name it, so FR-003 AC 7 as written would void a run that lists tabs. The requirements need the same word before the gate.
 - **The probe** (ADR-014): numbers blank until it runs; the gate does not run before.
-- **Probe and gate plants share the move kind** (a box moved far to make a map too big at Fit), on different boxes and axes (gate: tall; probe: wide).
+- **Probe and gate plants share the move kind** (a box moved far to make a map too big at Fit), on different boxes and axes (gate: tall; probe: wide). PL1 lies on the arrows of the gate's P2 and P3 (plants file, "Probe copy").
 - **A reused port** keeps its stored view in the pane's profile: the task checks the button text and "Got it" is closed only when shown.
 - **Draft files in the map folder**: SKILL.md does not say where drafts go; the session names any it keeps in the folder to `recheck-folder.mjs after`, or keeps them outside (a design note for phase 6's `recheck.md`).
 - **The X render** (spec proof T6, T7, T8) uses a box cut off at the right edge as a fixable fault; at this viewport that is not plantable and, in "Only this flow", it is the page's own (W46). Left as an example; noted for the ui and qa phases.
@@ -172,7 +173,8 @@ No switch is added: with no Browser pane the ask is W40 and nothing runs; a no, 
 2. W43 gains `list tabs;` (59 words, was 57); part 3's length row.
 3. W48 (new): `Folder check: {result}.` at the end of the report's path line; part 1 row; the T7 renders' path lines; length and pinned-test rows.
 4. W49 (new): `Look first at: the folder check, {k} other change(s).` in place of W23 when the folder check finds other changes; length and pinned-test rows.
-5. T6 note: the tool names in E are the Browser pane's (ADR-012). O's Fit zoom 92% became the measured 66%.
+5. T6 note: the tool names in E are the Browser pane's (ADR-012). O's Fit zoom 92% became the measured 66%. O's section E counts follow the new walk (3 navigates, two waits a re-read); X's navigates 3 became 5 (the reload before its layout look).
+7. T8: a short render of W48's other form and W49 as the summary's second line.
 6. The intro of the spec proof names phase 5's rerun.
 
 ## Questions and answers
