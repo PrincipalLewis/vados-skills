@@ -21,16 +21,16 @@ Relationships: `id` is listed in `model.json` `acknowledgedFeedback` once a revi
 
 ## Entity: IdsFile (unchanged)
 
-`<folder>/recheck-ids.txt`. Writers: `server.mjs` appends one id a line as it stores each stamped entry (creating the file when absent); `recheck-ids.mjs` writes it empty just before the Agent call and rebuilds it from the stamps at the end (ADR-010). Read by the session (to skip the ask, FR-001 AC 2) and the change-detail count (`--exclude <ids file>`).
+`<folder>/recheck-ids.txt`. Writers: `server.mjs` appends one id a line as it stores each stamped entry (creating the file when absent); `recheck-ids.mjs` rebuilds it from every stamp in the log just before the Agent call (empty on a new map) and again at the end (ADR-010). Read by the session (to skip the ask, FR-001 AC 2) and the change-detail count (`--exclude <ids file>`).
 - Content: the `id` of each stamped entry, `createdAt` order, no duplicates, one a line, `\n` after each; 0 bytes when none.
-- Lifecycle: empty before the Agent call, appended during the run, rebuilt at the end; never deleted. A later request (FR-016) goes by `recheck-report.md`.
+- Lifecycle: rebuilt before the Agent call (empty on a new map), appended during the run, rebuilt at the end; never deleted. A later request (FR-016) goes by `recheck-report.md`.
 
 ## Entity: FolderList (new)
 
 A file outside the map folder at a fixed path derived from the folder's real path: `recheck-folder-<first 12 hex of the SHA-1 of that path>.json` in the OS temp folder. Written by `recheck-folder.mjs before` (which prints `List: <path>`), found and read by `recheck-folder.mjs after`, deleted by the session at the printed path (ADR-015).
 - Content: JSON, `{revision, files: [{path, size, sha256}] }`: `revision` is `model.json`'s `revision` at listing time; `path` relative to `<folder>`, `/` separated, every file under it, recursively; a symlink as `{path, link: <its target>}`, never followed.
 - Constraints: the list's own path must resolve outside `<folder>` (both sides by `realpath`), else exit 2. `after` with the list missing or unreadable: exit 2, `Folder check: not run.`.
-- The `after` rules: `model.json` may change only when publishes > 0 and its `revision` is the listed one plus publishes; `feedback.ndjson`'s listed bytes must be a prefix of the new, each added line a valid entry; `recheck-ids.txt`, `recheck-report.md` and `.watching` may be added, changed or removed; each path the session names as its own may change; `.recheck-ended` and `.model-*.tmp` must be absent. With the server's output file given, each added `feedback.ndjson` line's id must have a `FEEDBACK <id>` line there, and `recheck-ids.txt` must hold exactly the stamped ids among the added lines. Every other difference is an `OTHER` line.
+- The `after` rules: `model.json` may change only when publishes > 0 and its `revision` is the listed one plus publishes; `feedback.ndjson`'s listed bytes must be a prefix of the new, each added line a valid entry; `recheck-ids.txt`, `recheck-report.md` and `.watching` may be added, changed or removed; each path the session names as its own may change, and each file under one that is a folder; each of these only when absent or a regular file, never a link or another kind of entry; `.recheck-ended` and `.model-*.tmp` must be absent. With the server's output file given, each added `feedback.ndjson` line must have its `FEEDBACK <id> {type} {targetType}={targetId}[ option={optionId}]` line there, the same id, type, target and option (when present), and `recheck-ids.txt` must hold, as a set, every stamped id in the log, the listed lines' and the added ones', with no id twice. Every other difference is an `OTHER` line.
 - Lifecycle: made just before the Agent call; deleted after `after`, or on a failed start.
 
 ## Entity: RecheckReport (changed)
@@ -58,8 +58,8 @@ Computed by `recheck-task.mjs` `counts(model)` when the recheck starts. Cart val
 
 The Agent call's prompt: the stdout of `recheck-task.mjs`. Template owner: `references/recheck-task.md`, one fenced block, `recheck-page`; its text is [`map-recheck-reader-task-draft.md`](map-recheck-reader-task-draft.md).
 - Placeholders: `{pageAddress}`, `{flowAddresses}`, `{title}`, `{mode}`, `{flows}`, `{steps}`, `{elements}`, `{cap}`, `{details}`, `{unshown}`, `{views}`.
-- `{flowAddresses}`: one line per flow, in model order, `- {flow title}: {pageAddress}#flow={flow id}`; the flow title is cut and cleaned as `{title}` is, unquoted.
-- `{title}`: one line, format characters (`\p{Cf}`) removed, cut at 80 characters, in double quotes (ADR-009).
+- `{flowAddresses}`: one line per flow, in model order, `- "{flow title}": {pageAddress}#flow={flow id}`; the flow title is cleaned, cut and quoted as `{title}` is.
+- `{title}`: one line, a tab as a space, control and format characters (`\p{Cc}`, `\p{Cf}`) removed, cut at 80 characters, in double quotes (ADR-009).
 - Holds: the rules with W43 and W44 word for word, the tool names, the own-tab rule, the page notes, the walk (first views, full maps, flow addresses, the elements no step shows), Q1-Q6, W4 and W45, W46, the cap, the wait (two `wait` calls of 10 s before each re-read, at most 10), the messages table, W11, the report form A-F with W6-W10, W18, W42.
 - Constraints: no other value is filled in; the template names no script, folder or file; an unknown placeholder, a missing block or a second block makes the script refuse.
 

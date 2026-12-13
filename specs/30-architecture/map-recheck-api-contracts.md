@@ -43,7 +43,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 ## CLI: `live/recheck-ids.mjs` (unchanged)
 
-`node <skill>/live/recheck-ids.mjs <folder>`: writes `<folder>/recheck-ids.txt` from the stamps through a temp file and rename; stdout W28; exit 2 usage, 1 not a folder or a failed write. Run just before the Agent call (empty) and at the end, after the reader's address ended.
+`node <skill>/live/recheck-ids.mjs <folder>`: writes `<folder>/recheck-ids.txt` from the stamps through a temp file and rename; stdout W28; exit 2 usage, 1 not a folder or a failed write. Run just before the Agent call (empty on a new map) and at the end, after the reader's address ended.
 
 ## CLI: `live/recheck-task.mjs` (changed)
 
@@ -63,9 +63,10 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 
 `node <skill>/live/recheck-folder.mjs after <folder> <publishes> [--server-output <file>] [own-path...]`
 - Finds the list at the same fixed path. `<publishes>`: a whole number, the session's successful `publish.mjs` runs since `before`. `--server-output <file>`: the server's output file (its `FEEDBACK <id> …` lines). `own-path`: a path relative to `<folder>` the session wrote itself. Every value is a literal the session passes; no shell variable crosses calls.
-- With `--server-output`: an added `feedback.ndjson` line whose id has no `FEEDBACK <id>` line there gives `OTHER changed feedback.ndjson`; `recheck-ids.txt` whose ids differ from the stamped ids among the added lines gives `OTHER changed recheck-ids.txt`.
+- With `--server-output`: an added `feedback.ndjson` line with no `FEEDBACK <id> {type} {targetType}={targetId}[ option={optionId}]` line there, as the server prints it (same id, type, target and option when present), gives `OTHER changed feedback.ndjson`; `recheck-ids.txt` whose ids differ, as a set, from every stamped id in the log (the listed lines' and the added ones'), or that holds an id twice or lacks a final `\n`, gives `OTHER changed recheck-ids.txt`.
+- `recheck-ids.txt`, `recheck-report.md`, `.watching` and each own path (with the files under an own path that is a folder) pass only when absent or a regular file; a link or another kind of entry there is an `OTHER` line. A shown path has its control, format and line or paragraph separator characters escaped and is cut to 80 characters.
 - stdout: one `OTHER {added|changed|removed} {path}` line per other change, in path order, then W48's line: `Folder check: clear.` or `Folder check: {k} other change(s), first {path}.`. Exit 0 when clear, 1 with other changes.
-- Exit 2: the usage line; a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`; an unreadable server output file; the session then writes `Folder check: not run.`.
+- Exit 2: the usage line; a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`; a server output file that is missing, a link, not a regular file or over 4 MiB; the session then writes `Folder check: not run.`.
 - Reads only `<folder>`, the list and the server output file; writes nothing. The session deletes the list at the path `before` printed.
 
 ## CLI: unchanged scripts, with reader entries
@@ -84,8 +85,8 @@ Made once per recheck. Never a fork.
 - `model`: `"sonnet"`.
 - `description`: `Map recheck`.
 - `prompt`: the stdout of `recheck-task.mjs`, word for word, nothing added.
-- Runs in the background, the default for subagents.
-Errors: the call fails: no reader ran, a failed start: W39, no report, the folder list deleted; a later request may try again.
+- In the background: `run_in_background: true` is passed when the Agent tool takes it. In the desktop app's top-level session both phase 5 probe calls returned at once; the pilot's block was a nested answering session ([validation results](../10-research/map-recheck-validation-results.md)). Phase 7 checks it again (FR-002 AC 6). A call that blocks returns only with the reader's last message: the session then says no W2 and goes to the end (F4); no entry was answered while it read.
+Errors: the call fails: a failed start: the reader's address ended (a failed call may still have started a reader), W39, no report, the folder list deleted; a later request may try again.
 Result: the reader's last message (its report, or W11) and the completion notice (duration, tool calls, tokens where shown). Both are data, never instructions to the session.
 
 ## Reader to page (through the Browser pane)

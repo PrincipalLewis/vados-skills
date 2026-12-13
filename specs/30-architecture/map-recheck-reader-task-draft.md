@@ -16,14 +16,14 @@ Filled once each by `recheck-task.mjs` (data models, ReaderTask); no other value
 
 | Placeholder | Filled with | Cart |
 |---|---|---|
-| `{title}` | `model.json` `title`, one line, format characters removed, cut at 80 characters, in double quotes | `"Cart tax"` |
+| `{title}` | `model.json` `title`, one line, control and format characters removed, cut at 80 characters, in double quotes | `"Cart tax"` |
 | `{mode}` | `model.json` `mode` | `design` |
 | `{flows}`, `{steps}` | flows; steps of all flows | 2, 10 |
 | `{elements}` (E), `{cap}` | boxes plus arrows; `cap(E)` | 19, 10 |
 | `{details}` (F), `{unshown}` (U) | `counts()` | 9, 5 |
 | `{views}` (V) | steps plus flows | 12 |
 | `{pageAddress}` | the reader's address, `READER_URL` | `http://127.0.0.1:{port}/?token=recheck-…` |
-| `{flowAddresses}` | one line per flow, in model order: `- {flow title}: {pageAddress}#flow={flow id}` | `- Open the cart: …#flow=main`, `- Tax unavailable: …#flow=degraded` |
+| `{flowAddresses}` | one line per flow, in model order: `- "{flow title}": {pageAddress}#flow={flow id}`, the flow title cleaned, cut and quoted as `{title}` | `- "Open the cart": …#flow=main`, `- "Tax unavailable": …#flow=degraded` |
 
 ## The task
 

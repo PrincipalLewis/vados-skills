@@ -7,15 +7,32 @@ const repo = path.join(import.meta.dirname, '../..');
 const skill = path.join(repo, 'skills/design-flow-walkthrough');
 const text = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
 const lines = text.split('\n');
-const W1 = 'Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear.';
-const W1B = 'Run a recheck by a Sonnet subagent with no context? It reads a read-only copy, takes a few minutes, then reports what was unclear.';
-const PAGE = 'It asks me on this page', COPY = 'It reads a read-only copy';
+const W1 = 'Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes.';
+const W40 = 'No recheck offered: {why}.';
+const WHY = ["this session has no Browser pane to open the map's page", 'a cloud session has no live page'];
+const PANE = 'mcp__Claude_Browser__';
+// Removed wordings; a template is pinned by its fixed parts, so a filled form fails too.
+const GONE = [
+  'It reads a read-only copy',
+  'Recheck started on the read-only copy (', '): the reader sends no questions; I answer its list on the map when it ends.',
+  'Answers not checked by the reader: this path gets none.',
+  'The copy must be outside the map folder.',
+  "Reads a new design-flow-walkthrough map's live page with no context and asks through its buttons. Started only by that skill's recheck.",
+  "Reads a read-only copy of a new design-flow-walkthrough map with no context and lists what is unclear. Started only by that skill's recheck.",
+  're-copy them on each update, remove them to turn it off',
+  'Node.js; Claude Code 2.1.271 or later for the map recheck',
+  'No recheck here: the agent files it needs are not installed. The README says how to add them; then ask again.',
+  ': its tools differ from the shipped agent file. Copy the agent files again as the README says.',
+  'recheck-copy', '--copy', '{stateAddress}', '/api/state', 'recheck-reader',
+];
+const NEEDS = "Node.js; the map recheck needs the Claude desktop app's Browser pane";
+const QUOTES = "Map recheck: the map folder's recheck files (recheck-report.md, feedback.ndjson) may quote your own instruction files, memory and review addresses; keep them out of commits and shares.";
+const REACH = "Map recheck: the reader is a subagent that holds all of your session's tools (shell, files, web, MCP servers, anything that sends); it is told to use only the Browser pane, and nothing blocks the rest. It can read your review token and post as you. After the run, a check reports changes in the map folder only; it does not undo them and sees nothing elsewhere.";
 const REREAD = "Write the change details in one pass after the rest of the model, and run `date` before the first and after the last. Then, before the first revision goes to the user, have a reader who did not write the `today` cells (a subagent) read 5 of them, spread over the `changed` elements (all of them when fewer), against the code at each element's `source` (in `explain` mode, the code before the PRs). Correct each wrong cell. When that revision goes to the user, say in chat how many of the 5 were wrong, and how long writing the change details took: minutes, and for how many elements.";
 const W4 = '[recheck] Reason: ';
 const Q = ['Can I say what this does in my own words?', 'Is every word explained on the page?', 'Does it agree with what I read before?', 'Do I know which box or arrow it concerns?'];
-const TYPES = ['design-flow-walkthrough:recheck-reader', 'design-flow-walkthrough:recheck-copy-reader', 'recheck-reader', 'recheck-copy-reader'];
+const TYPE = 'general-purpose';
 const words = s => s.split(/\s+/).filter(Boolean).length;
-const SHELL = 'no way to start a reader with no shell';
 const AGENT_WORDS = /\b(?:subagent_type|Agent call|fork|general-purpose|Explore)\b/i;
 const AGENT_WORDS_OK = [
   // Step 1's research of the repos, not a reader of the recheck.
@@ -30,12 +47,14 @@ const ABSOLUTE_OK = [
   ['live/server.mjs', '/'], ['live/server.mjs', '/api/state'], ['live/server.mjs', '/api/feedback'],
   // The clone folder, the cloud's shared folder and a link's path on the code host.
   ['SKILL.md', '/tmp/<repo>'], ['SKILL.md', '/mnt/project-files/'], ['references/model.md', '/blob/<sha>/path#L10-L20'],
+  // An address the reader's task bans, not a file.
+  ['references/recheck-task.md', '/api/'],
 ];
 const LINES_OK = [
   // The browser's throwaway profile.
   ['live/flow-images.mjs', "const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dfw-chrome-'));"],
-  // The inside check compares with '..'; it builds no path.
-  ['live/recheck-task.mjs', "if (!(rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel))) throw refuse(2, INSIDE);"],
+  // The folder check's list, kept outside the map folder.
+  ['live/recheck-folder.mjs', 'const TEMP = os.tmpdir();'],
 ];
 const listed = (list, f, t) => list.some(([r, x]) => r === rel(f) && x === t);
 
@@ -54,11 +73,6 @@ function item() {
   while (end < to && lines[end].startsWith('   ')) end++;
   return { start, end, text: lines.slice(start, end).join('\n') };
 }
-function swap(t) {
-  const m = t.match(/put "([^"]+)" for "([^"]+)"/);
-  assert.ok(m, 'item 4 has no swap');
-  return { to: m[1], from: m[2], at: m.index };
-}
 
 function files(dir = skill) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]);
@@ -69,29 +83,18 @@ const rel = f => path.relative(skill, f);
 // realpath, so a link out of the folder does not count as inside it.
 const inside = f => fs.existsSync(f) && fs.realpathSync(f).startsWith(fs.realpathSync(skill) + path.sep);
 
-test('W1: step 3 item 4 holds the page path ask word for word, 25 words or fewer', () => {
-  assert.ok(item().text.includes(`"${W1}"`), 'item 4 has no W1');
+test('W1, W40: step 3 item 4 holds W1 word for word and W40 with both reasons, each 25 words or fewer', () => {
+  const t = item().text;
+  for (const s of [W1, W40, ...WHY]) assert.ok(t.includes(`"${s}"`), `item 4 has no "${s}"`);
   assert.ok(words(W1) <= 25, `W1 has ${words(W1)} words`);
+  for (const why of WHY) assert.ok(words(W40.replace('{why}', why)) <= 25, `W40 with ${why} is over 25 words`);
 });
 
-test('W1b: item 4 holds the swap that makes it, W1 with the swap equals W1b, 25 words or fewer', () => {
-  const s = swap(item().text);
-  assert.deepEqual([s.from, s.to], [PAGE, COPY]);
-  assert.equal(W1.split(s.from).length, 2, 'the swapped words are not once in W1');
-  assert.equal(W1.replace(s.from, s.to), W1B);
-  assert.ok(words(W1B) <= 25, `W1b has ${words(W1B)} words`);
-  assert.ok(!text.includes(W1B), 'SKILL.md stores W1b whole');
-});
-
-test('item 4 makes recheck-copy-reader the condition for any ask, before the ask', () => {
-  const t = item().text, cond = t.indexOf('the agent list has `recheck-copy-reader`');
-  assert.ok(cond >= 0, 'item 4 does not name recheck-copy-reader as its condition');
-  assert.ok(cond < t.indexOf(W1), 'the condition comes after the ask');
-});
-
-test('the swap covers no Browser pane and no way to start a reader with no shell', () => {
-  const t = item().text, cases = t.slice(t.indexOf(W1) + W1.length, swap(t).at);
-  for (const c of ['Browser pane', SHELL]) assert.ok(cases.includes(c), `the swap's cases do not name ${c}: ${cases}`);
+test("item 4 gives W40 when the session lacks the Browser pane's tools, and names no agent type, agent list or swap", () => {
+  const t = item().text;
+  assert.ok(t.includes(PANE) && t.indexOf(PANE) < t.indexOf(W40), `item 4 does not name ${PANE} before W40`);
+  assert.doesNotMatch(t, /\bagent\b|general-purpose|\bExplore\b|-reader\b|recheck-copy/i, 'item 4 names an agent type or the agent list');
+  assert.doesNotMatch(t, /\bput "[^"]+" for "/, 'item 4 holds a swap');
 });
 
 test("step 2's re-read paragraph is unchanged", () => {
@@ -104,8 +107,8 @@ test('item 4 keeps the recheck-ids.txt condition, "unclear counts as no" and the
   for (const s of ['if the folder lacks `recheck-ids.txt`', 'unclear counts as no', "It checks clarity; step 2's re-read checks facts and still runs."]) assert.ok(t.includes(s), `item 4 has no ${s}`);
 });
 
-test('item 4, W1 aside, names no subagent, fork or Bash, and a shell only in "no way to start a reader with no shell"', () => {
-  const t = item().text.replace(`"${W1}"`, '').replaceAll(SHELL, '');
+test('item 4, W1 aside, names no subagent, fork, Bash or shell', () => {
+  const t = item().text.replace(`"${W1}"`, '');
   assert.doesNotMatch(t, /subagent|fork|bash|shell/i);
 });
 
@@ -126,6 +129,23 @@ test('SKILL.md names references/recheck.md only in item 4, after the yes, never 
   assert.ok(yes >= 0 && t.indexOf('references/recheck.md') > yes, 'references/recheck.md is not named after the yes in item 4');
   assert.ok(!text.includes('recheck-task'), 'SKILL.md names recheck-task');
   for (const s of [W4, ...Q]) assert.ok(!text.includes(s), `SKILL.md holds the task's ${s}`);
+});
+
+test('SKILL.md and the two reference files hold no removed wording, copy block, --copy, state address or reader type name', () => {
+  for (const f of ['SKILL.md', 'references/recheck.md', 'references/recheck-task.md']) {
+    const t = fs.readFileSync(path.join(skill, f), 'utf8');
+    for (const s of GONE) assert.ok(!t.includes(s), `${f} holds ${s}`);
+  }
+});
+
+test('the README: the skill\'s "Needs" cell is the Browser pane line, with no Claude Code version; the reach and recheck lines word for word', () => {
+  const readme = fs.readFileSync(path.join(repo, 'README.md'), 'utf8').split('\n');
+  const row = readme.find(l => l.startsWith('| [design-flow-walkthrough]'));
+  assert.ok(row, 'the README has no row for the skill');
+  const cell = row.split('|').map(c => c.trim()).at(-2);
+  assert.equal(cell, NEEDS);
+  assert.doesNotMatch(cell, /Claude Code \d/);
+  for (const s of [REACH, QUOTES]) assert.ok(readme.some(l => l.includes(s)), `the README has no line holding ${s}`);
 });
 
 test('every script imports only node: modules and files in the skill folder', () => {
@@ -183,14 +203,15 @@ test('absolute and home paths only from a fixed allowlist, and no script names a
   }
 });
 
-test("the Agent call's subagent_type values are only the two readers' plugin and bare names", () => {
+test('the only subagent_type value in the skill is general-purpose, in references/recheck.md', () => {
   const typeLines = docs().flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(l => l.includes('`subagent_type`')).map(l => [f, l]));
-  assert.ok(typeLines.some(([f]) => rel(f) === 'references/recheck.md'), 'references/recheck.md has no subagent_type line');
+  assert.deepEqual([...new Set(typeLines.map(([f]) => rel(f)))], ['references/recheck.md'], 'subagent_type is named outside references/recheck.md, or nowhere');
   for (const [f, l] of typeLines) {
-    for (const [, v] of l.matchAll(/`([^`]+)`/g)) if (v !== 'subagent_type') assert.ok(TYPES.includes(v), `${rel(f)}: subagent_type ${v}`);
+    for (const [, v] of l.matchAll(/`([^`]+)`/g)) if (v !== 'subagent_type') assert.equal(v, `"${TYPE}"`, `${rel(f)}: subagent_type ${v}`);
   }
   const session = fs.readFileSync(path.join(skill, 'references/recheck.md'), 'utf8');
-  for (const [, v] of session.matchAll(/`([\w-]+:[\w-]+|[\w-]+-reader)`/g)) assert.ok(TYPES.includes(v), `references/recheck.md names the agent type ${v}`);
+  const named = [...session.matchAll(/`"?([\w-]+:[\w-]+|[\w-]+-reader|general-purpose|Explore)"?`/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(named)], [TYPE], 'references/recheck.md names another agent type');
 });
 
 test('outside references/recheck.md no file names an agent type, an Agent call or a fork; inside it a fork is only "never a fork"', () => {
@@ -210,8 +231,8 @@ test('every skill file is .mjs, .md, .html or .json, and the .html and .json fil
   assert.deepEqual(files().map(rel).filter(f => /\.(?:html|json)$/.test(f)).sort(), ['live/graph.html', 'references/example-model.json']);
 });
 
-test('agents/ holds exactly the two reader files', () => {
-  assert.deepEqual(fs.readdirSync(path.join(skill, 'agents')).sort(), ['recheck-copy-reader.md', 'recheck-reader.md']);
+test('FR-003 AC 5: the skill folder has no agents/ folder', () => {
+  assert.equal(fs.lstatSync(path.join(skill, 'agents'), { throwIfNoEntry: false }), undefined, 'the skill folder has an agents/ folder');
 });
 
 test('the repo has no package.json and no installed modules', () => {
