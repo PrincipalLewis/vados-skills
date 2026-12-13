@@ -331,6 +331,7 @@ test('the depth check is step 0, before the end mark: a report not yet sent back
     'Write no chat line', "keep the numbers of the output's first line for the report (section 8)", "handle the reader's entries as section 3 says",
     'its next last message is its report, and this section then goes on from step 1, without this step', 'On exit 0 or 2, go on with step 1.',
     'When the send fails or SendMessage is not there, keep why for the report (section 8) and go on with step 1.',
+    'the first report is the report: go on from step 1 with it, and add ` The second part sent no report.` to its `Sent back once` line.',
   ], 'step 0');
   assert.equal(text.split('recheck-depth.mjs').length, 2, 'the depth check is named more than once');
 });

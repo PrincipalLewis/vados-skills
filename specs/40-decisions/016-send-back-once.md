@@ -29,4 +29,4 @@ Option B, the owner's decision (2026-12-13).
 ## Consequences
 - **Positive:** a reader that stops short of its own counts gets one more pass, with its task and cap unchanged; the page and the server do not change.
 - **Negative:** NFR-001's bound now covers both parts, so a sent-back run spends more of it; one more script, test file and three wordings (W50-W52).
-- **Risks:** the check trusts D's counts: a reader that claims more than it opened is not sent back (run 3 claimed 1 and opened 0). The gate and TC-128 still measure depth by the record, as the test plan says; D's count stays a cross-check there. A second part that ends with no report, or with W11, is handled as any such end: the first report is not saved.
+- **Risks:** the check trusts D's counts: a reader that claims more than it opened is not sent back (run 3 claimed 1 and opened 0). The gate and TC-128 still measure depth by the record, as the test plan says; D's count stays a cross-check there. A second part that ends with no report, or with W11, leaves the first report as the report, its W51 line marked that the second part sent none.
