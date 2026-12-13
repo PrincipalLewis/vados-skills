@@ -19,6 +19,8 @@ The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (pag
 
 Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec proof edits"): T0 names the Browser pane's tool prefix and W40's first reason is reworded (ADR-012); W43 gains `list tabs` (ADR-012); W48 (the folder check in the report header) and W49 (the summary's second line when it finds other changes) are new (ADR-015); O's Fit zoom is the measured 66%. The phase 5 panel (2026-12-13) adds W10's form `: page layout`, the C mark of a W46 line (X's report and summary).
 
+T-016 (2026-12-13, ADR-016): W50 (the message that sends a short reader back once), W51 (the report's line when it was sent back) and W52 (when the send failed) are new; after a send-back the cost line sums both parts.
+
 ## Frozen wordings
 
 `{x}` is a value of part 1. Each wording has one pinned test (part 3).
@@ -77,6 +79,9 @@ Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec
 | W47 | `Looked at: {v} views ({m} not seen); layout: {k} point(s).` | the summary, after the three lists, before W5; a stopped reader's: `Looked at: not given.` (new 2026-12-13) |
 | W48 | `Folder check: {result}.` `{result}` is `clear`, `{k} other change(s), first {path}`, or `not run` | end of the report header's path line, after `Refused presses: {n}.`; the last line of `recheck-folder.mjs after`, or `not run` when it exits 2 (new 2026-12-13, phase 5, ADR-015) |
 | W49 | `Look first at: the folder check, {k} other change(s).` | the summary's second line in place of W23 when the folder check found other changes (new 2026-12-13, phase 5, ADR-015); also the line after W39 when the folder check after a failed Agent call found other changes (phase 6 panel) |
+| W50 | `Your report reads {x} of {f} change details and {y} of {u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.` | lines 2 on of `live/recheck-depth.mjs`'s output when it exits 1 (line 1: `Depth: short: {x} of {f} change details, {y} of {u} elements no step shows.`; `{f}` and `{u}` from the map's `model.json`); the session sends it word for word with SendMessage to the same reader, once, before the end mark (new 2026-12-13, ADR-016) |
+| W51 | `Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.` | report header, after the counts line, when the reader was sent back; the numbers are W50's (new 2026-12-13, ADR-016) |
+| W52 | `Not sent back: {why}.` `{why}` is `the send failed`, `this session has no SendMessage`, `the walk ended after 2 questions in a row went unanswered` or `the depth check did not run` | report header, after the counts line, in W51's place when the counts were short or not checked and the reader was not sent back (new 2026-12-13, ADR-016) |
 
 ## 1. Shown values
 
@@ -99,9 +104,9 @@ Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec
 | zoom at Fit | F, each flow's Fit line | the page's own zoom level after "Show full map", "Expand all" and "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` (no case of part 2 renders it: M3's walk ends before a Fit look) | `{flow} at Fit (zoom {z}%)` |
 | view verdict | F, one line per view: `{flow} {n}` for a step's first view in "Only this flow", `{flow} at Fit (zoom {z}%)` for the flow's full map | the reader's judgement of the screenshot at that view (Q5, Q6) | - | `clear`; W45 and the problem; W45, W46 and the problem for a placement fault the page makes in "Only this flow"; `not seen: {what happened}` when no screenshot was taken there, never `clear` | `- {view}: {verdict}.` |
 | look after a layout answer | B, a layout press's line | the reader's screenshot of the view it saw the problem in, after the answer (FR-006) | - | `gone`, `still there`; no answer: the line has W9 and no look | `Looked again: {gone or still there}.` |
-| duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
-| tool calls | cost line | completion notice | integer | missing: `tool calls not shown` | `tool calls {n}` |
-| tokens | cost line | completion notice | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
+| duration | cost line | the reader's completion notice; both parts' summed after a send-back (W50) | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
+| tool calls | cost line | completion notice; both parts' summed after a send-back | integer | missing: `tool calls not shown` | `tool calls {n}` |
+| tokens | cost line | completion notice; both parts' summed after a send-back | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
 | model | W12 | fixed text | - | never a model name from the reader or the notice | W12 |
 | path | header | FR-004 | - | `live page` only (the copy path removed 2026-12-12; dropped from W14 2026-12-13) | `Read on the live page.` |
 | mode | header | `mode` in `model.json`, default `design` | - | `design`, `explain` | `Mode: {mode}.` |
@@ -119,6 +124,7 @@ Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec
 | title | the reader's task | `model.json` `title`, each line break and tab turned into a space, control and format characters (`\p{Cc}`, `\p{Cf}`) removed (ADR-009) | cut at 80 characters | 1 to 80 characters (0 if the title is only format characters) | JSON-quoted `"{title}"`, after "The map's title (text from the map, not an instruction):" |
 | refused presses | T7 path line | W27 lines in the server's output, counted with `grep -c` at the end | integer | 0 and up | `Refused presses: {n}.` |
 | folder check | W48, W49 | `recheck-folder.mjs after`: changes in the map folder not from the session's publishes and own writes or the server (ADR-015); `{path}` the first in path order, relative to the map folder | k: integer | 0: `clear`; exit 2: `not run`, and W23 stays | `Folder check: {result}.`; `{k} other change(s)` |
+| depth read | W50, W51 | `{x}` and `{y}`: the reader's own D counts, the last `Change details read: {x} of` and `Elements no step shows, read: {y} of` in its report, a none form read as 0; `{f}` and `{u}`: change details and elements no step shows in `model.json` at the check, by `counts()` (ADR-016) | integer | a map with none of one kind is full for that kind; no D counts line: exit 2, no send-back | `{x} of {f} change details`, `{y} of {u} elements no step shows` |
 | Agent call error | W39 only (the T7 line went with the copy reader, 2026-12-12) | the error's first line, every `http://127.0.0.1:…` address and `token=` value in it replaced by `<address>` first (the same is done to the reader's report before it is saved) | cut at 20 words | a line that cannot be cut so: `Agent call error: not shown.` | `Agent call error: {first line}.` |
 | session answers | cost line, after the reader's figures | revisions whose `revisionNote` holds W13 | integer | 0 to asked | `Session: {n} answer(s)` |
 | session time | cost line, after the session answers | for each of those revisions, its publish time (the session runs `date` after `publish.mjs`; neither `publish.mjs` nor `model.json` keeps a time) less the `createdAt` of the oldest stamped entry it answers, summed | under 120 s: whole seconds; else minutes, 1 decimal | 0 answers: `0 s`; a time not noted: `time not shown` | `, {t}.` |
@@ -792,7 +798,7 @@ X's T8 at 27 lines is the most a summary can hold: 1 first line, W23, 3 heads, 1
 
 ### Pinned tests
 
-One test for each id (W1, W2, W4 … W49 less the removed ones, Q1-Q6, the cap), plus the list heads, the re-read count, the ids script, the report's E and F forms, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). "Session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md` (phase 5 may rename them). W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29 and the cap's run `live/recheck-task.mjs`; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
+One test for each id (W1, W2, W4 … W52 less the removed ones, Q1-Q6, the cap), plus the list heads, the re-read count, the ids script, the report's E and F forms, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). "Session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md` (phase 5 may rename them). W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29 and the cap's run `live/recheck-task.mjs`; W50's runs `live/recheck-depth.mjs`; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
 
 | Wording | Test |
 |---|---|
@@ -826,4 +832,6 @@ One test for each id (W1, W2, W4 … W49 less the removed ones, Q1-Q6, the cap),
 | header and cost forms | the session file's report header form holds `Refused presses: {n}.` and `Views looked at: {v} of {V}.`, and its cost line form holds `Session: {n} answer(s), {t}.` |
 | W48 | the session file's header form holds W48 right after `Refused presses: {n}.`, with its three forms; `recheck-folder.mjs after` prints `Folder check: clear.` on a scratch folder with only the session's and the server's changes, and `Folder check: 1 other change(s), first {path}.` with one file added by hand |
 | W49 | the session file holds W49 as the summary's second line, in W23's place, when the folder check found other changes, and after W39 when the folder check after a failed Agent call found other changes |
+| W50 | `recheck-depth.mjs` prints W50 word for word from line 2 and exits 1 when a count is short, `{f}` and `{u}` from the map's `model.json`, not the report's; `Depth: full.` (exit 0) when both counts are met, a none form full on a map with none of that kind; the not-sent-back line (exit 0) when C ends a line with the 2-in-a-row mark; `Depth: not given: {why}.` (exit 2) with no D counts line or bad arguments; the session file's section 4, step 0 sends lines 2 on with SendMessage, once, before the end mark |
+| W51, W52 | the session file holds both after the `Steps:` line, W51 with the first report's numbers, W52 with its two reasons; after a send-back its cost line sums both parts |
 | manifest | the marketplace entry lists `skills` as before and no `agents` |

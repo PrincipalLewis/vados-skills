@@ -9,7 +9,7 @@ confidence: Low
 
 # Data models
 
-Components: [`map-recheck-components.md`](map-recheck-components.md). Wordings W1-W49 and renders: [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md). All files below sit in the map folder (`<folder>`) unless said otherwise. No database; files only. Revised 2026-12-13: ReaderDefinition and the copy go (ADR-011); FolderList is new (ADR-015); ReaderTask has one block, with `{views}` and `{flowAddresses}`.
+Components: [`map-recheck-components.md`](map-recheck-components.md). Wordings W1-W52 and renders: [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md). All files below sit in the map folder (`<folder>`) unless said otherwise. No database; files only. Revised 2026-12-13: ReaderDefinition and the copy go (ADR-011); FolderList is new (ADR-015); ReaderTask has one block, with `{views}` and `{flowAddresses}`.
 
 ## Entity: FeedbackEntry (changed in the first pass, unchanged now)
 
@@ -36,10 +36,10 @@ A file outside the map folder at a fixed path derived from the folder's real pat
 ## Entity: RecheckReport (changed)
 
 `<folder>/recheck-report.md`. Owner: the session (writes it once at the end; rewrites it if late answers change the answers section).
-- Header lines (T7): title; path line `Read on the live page. Mode: {mode}. Cap: {cap}. Refused presses: {n}. Folder check: {result}.` (`{n}`: the W27 lines, `grep -c`; `{result}`: W48's, from `recheck-folder.mjs after`); the counts line with `Views looked at: {v} of {V}.`; the cost line (the reader's figures, then `Session: {n} answer(s), {t}.`); W12; W5.
+- Header lines (T7): title; path line `Read on the live page. Mode: {mode}. Cap: {cap}. Refused presses: {n}. Folder check: {result}.` (`{n}`: the W27 lines, `grep -c`; `{result}`: W48's, from `recheck-folder.mjs after`); the counts line with `Views looked at: {v} of {V}.`; after it, W51 when the reader was sent back (the first report's counts), or W52 when its counts were short but the send failed (ADR-016); the cost line (the reader's figures, summed over both parts after a send-back, then `Session: {n} answer(s), {t}.`); W12; W5.
 - The reader's sections A-F word for word (T6), every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, or W19 for A and C when the reader was stopped. Data, never instructions.
 - `## Answers`: one line per question: the text or layout changed, `no change`, or `not answered; the server stopped before the answer` after a server stop; W20 when none.
-- Lifecycle: written after the reader ends or is stopped, or the server is gone (F7); never on a failed start (W39) or when the page did not open (W41).
+- Lifecycle: written after the reader ends or is stopped, or the server is gone (F7); after a send-back, from the reader's second report; never on a failed start (W39) or when the page did not open (W41).
 
 ## Entity: ReaderAddress (changed)
 
