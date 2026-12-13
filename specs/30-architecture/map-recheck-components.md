@@ -53,7 +53,7 @@ Actors, not components: the **session**, the **reader** (a general-purpose subag
 
 Unchanged: `live/graph.html`, `live/feedback.mjs`, `live/publish.mjs`, `live/model.mjs`, `live/snapshot.mjs`, `live/page.mjs`, `.github/workflows/test.yml`. So the design triggers none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75; ADR-013).
 
-**README "Needs" cell** (phase 5 question 6, a design note for phase 6): `Node.js; the map recheck needs the Claude desktop app's Browser pane`. It names what the session's check looks for (ADR-012) and no version. Two lines follow the table (ADR-011, "Risks"): `Map recheck: the reader is a subagent with your session's tools (shell, files, web, MCP servers); nothing limits it but the map page's own limits and the map folder check after the run.` (how far the reader can reach, before any yes) and `Map recheck: the map folder's recheck files may quote your own instruction files and memory; keep them out of commits.`
+**README "Needs" cell** (phase 5 question 6, a design note for phase 6): `Node.js; the map recheck needs the Claude desktop app's Browser pane`. It names what the session's check looks for (ADR-012) and no version. The README also holds two lines (ADR-011, "Risks"): `Map recheck: the reader is a subagent with your session's tools (shell, files, web, MCP servers); nothing limits it but the map page's own limits and the map folder check after the run.` (how far the reader can reach, before any yes) and `Map recheck: the map folder's recheck files may quote your own instruction files and memory; keep them out of commits.`
 
 ## Boundaries
 
