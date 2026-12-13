@@ -28,7 +28,7 @@ const VIEW = ['Can I read every text here in full: nothing cut off, covered, hid
 const WAIT = 'Before each re-read, call wait for 10 seconds; when it returns, call wait for 10 seconds again: two calls, one after the other.';
 // Rules the block holds word for word.
 const CHANGES = [
-  'A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Each such other arrow is one of the {unshown} elements no step shows: count it there.',
+  'A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Each such other arrow is one of the {unshown} elements no step shows, unless a step opens with it selected: count it there, once.',
   'First press "100%" (or "+" until box names are easy to read), then scroll the canvas over the whole map. Click each group by the name in its header (never its "−"), each box not yet read, and the line of each arrow with no step number on it.',
   'A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap;',
   WAIT,
@@ -47,7 +47,7 @@ const CHANGES = [
   'A press never ends the walk by itself: after its answer or `no answer in time`, go on from where you pressed; only a stop row of the table below or 2 `no answer in time` in a row end it.',
   '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below or 2 `no answer in time` in a row ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
   'and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then close your tab and send your report.',
-  "Keep count, with the arrows step 3 read beside a step's own arrow; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.",
+  "Keep count, with the arrows step 3 counted; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.",
 ];
 
 function page() {

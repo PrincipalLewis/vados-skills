@@ -85,7 +85,7 @@ The server now refuses that reader's address until it starts again, so a later r
 When the user says "done", or "stop recheck" (or asks to stop only the recheck), while the reader runs, its second part after a send-back too (section 4, step 0):
 1. Stop the reader with TaskStop.
 2. Section 4, steps 1 to 7.
-3. Save the report with `not given` for what only the reader could count: its counts line reads `Steps: not given. Change details read: not given. Elements no step shows, read: not given. Views looked at: not given.` A, C and F read `Not given: the reader was stopped before its report.` B holds one line per stamped entry: `- {place}, {button} (call not given). Reason: {reason}. Answer: published; not read by the reader. Re-reads: not given.` After a send-back (section 4, step 0), save the first report instead, in section 8's form, its `Sent back once` line ending ` The second part sent no report.`; its cost line counts the first part only.
+3. Save the report with `not given` for what only the reader could count: its counts line reads `Steps: not given. Change details read: not given. Elements no step shows, read: not given. Views looked at: not given.` A, C and F read `Not given: the reader was stopped before its report.` B holds one line per stamped entry: `- {place}, {button} (call not given). Reason: {reason}. Answer: published; not read by the reader. Re-reads: not given.` After a send-back (section 4, step 0), save the first report instead, in section 8's form, its `Sent back once` line ending ` The second part sent no report.`; its cost line as section 8 says after a send-back.
 4. Post the summary as in section 9, with these lines:
    - Its first line on "done": `Recheck stopped: the review closed before the reader ended. So far: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.`
    - Its first line on "stop recheck": `Recheck stopped at your request; the review stays open. So far: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.`
@@ -134,7 +134,7 @@ This checks clarity, not facts: a clear text can still be wrong.
 The cost line:
 - `{duration}`: the completion notice's duration; under 120 s in whole seconds (`123 s`), else in minutes with 1 decimal (`7.8 min`); missing: `not shown`.
 - `tool calls {calls}`: missing: `tool calls not shown`. `tokens {tokens}`: from 1,000 in thousands, half up (`82k`); under 1,000 exact; missing: `tokens not shown`.
-- After a send-back, `{duration}`, `{calls}` and `{tokens}` are the last completion notice's: it already covers both parts, so never add the first notice to it. A figure it lacks: that figure's missing form.
+- After a send-back, `{duration}`, `{calls}` and `{tokens}` are the last completion notice's: it already covers both parts, so never add the first notice to it. With no notice after the send-back, take the first notice's, each figure after `at least `; a figure neither has: its missing form.
 - `Session: {n} answer(s), {t}.`: `{n}` is the revisions whose `revisionNote` holds `Recheck answer: `; `{t}` is, summed over them, each one's noted publish time less the `createdAt` of the oldest stamped entry it answers, in the `{duration}` form. No answer: `0 s`; a time not noted: `time not shown`.
 - No dollar figure; the form's `Reader called with model` line is the only line about the model.
 

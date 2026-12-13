@@ -344,9 +344,9 @@ test("W51, W52: after the Steps line, W51 with the first report's numbers, or W5
 
 test("after a send-back the cost line is the last notice's, which covers both parts, and a stop in the second part is section 6's", () => {
   const cost = lineWith('- After a send-back, `{duration}`, `{calls}` and `{tokens}`');
-  assert.ok(cost?.includes("are the last completion notice's: it already covers both parts, so never add the first notice to it") && section(8).includes(cost), `the cost rule: ${cost}`);
+  assert.ok(cost?.includes("are the last completion notice's: it already covers both parts, so never add the first notice to it") && cost.includes('With no notice after the send-back, take the first notice\'s, each figure after `at least `') && section(8).includes(cost), `the cost rule: ${cost}`);
   assert.ok(section(6).includes('while the reader runs, its second part after a send-back too (section 4, step 0):'), 'section 6 does not cover the second part');
-  assert.ok(section(6).includes("After a send-back (section 4, step 0), save the first report instead, in section 8's form, its `Sent back once` line ending ` The second part sent no report.`; its cost line counts the first part only."), 'a stop in the second part loses the first report');
+  assert.ok(section(6).includes("After a send-back (section 4, step 0), save the first report instead, in section 8's form, its `Sent back once` line ending ` The second part sent no report.`; its cost line as section 8 says after a send-back."), 'a stop in the second part loses the first report');
   assert.ok(section(7).includes('After a send-back with no second report, save the first report as section 6, step 3 says for that case.'), 'a server stop in the second part loses the first report');
 });
 
