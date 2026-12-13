@@ -15,9 +15,9 @@ const REVIEW = 'http://127.0.0.1:47800/?token=Zx81rTq0LmN4vB7cY2dF6gH9jK3sW5pA';
 const W29 = "Not the reader's address: pass the READER_URL line's address.";
 const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address>';
 const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.mjs';
-// W44 bans these addresses by name; they are no address or path of the task.
+// The rules name these banned addresses; they are no address or path of the task.
 const BANNED = 'a javascript:, view-source:, file:// or /api/ address';
-const FLOWS = [`- Open the cart: ${READER}#flow=main`, `- Tax unavailable: ${READER}#flow=degraded`];
+const FLOWS = [`- "Open the cart": ${READER}#flow=main`, `- "Tax unavailable": ${READER}#flow=degraded`];
 const CART = { title: '"Cart tax"', mode: 'design', flows: '2', steps: '10', elements: '19', cap: '10', details: '9', unshown: '5', views: '12', flowAddresses: FLOWS.join('\n') };
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -133,20 +133,37 @@ test('a double quote in the map title cannot end the quoted title early', t => {
   assert.equal(r.stdout, cart({ title: '"Say \\"done\\" \\\\ now"' }), said(r));
 });
 
-test('a flow title is cleaned and cut as the map title is, on one line, unquoted; {cap} and $& print as typed', t => {
+test('a flow title is cleaned, cut and quoted as the map title is, on one line; {cap} and $& print as typed', t => {
   const visible = 'Tax unavailable when the calculator {cap} times out $& and the cart shows the ol';
   const title = `Tax\u200B unavailable\nwhen the calculator {cap}\r\ntimes out $&\u202E and\u2028the cart shows the old total to the shopper`;
   const r = run([map(t, flowTitle(1, title)), READER]);
   assert.equal(r.status, 0, said(r));
   assert.equal([...visible].length, 80);
-  assert.equal(r.stdout, cart({ flowAddresses: [FLOWS[0], `- ${visible}: ${READER}#flow=degraded`].join('\n') }), said(r));
+  assert.equal(r.stdout, cart({ flowAddresses: [FLOWS[0], `- "${visible}": ${READER}#flow=degraded`].join('\n') }), said(r));
 });
 
 test('a fence line in a flow title stays inside its address line', t => {
   const r = run([map(t, flowTitle(0, 'Open\n```\nthe cart')), READER]);
   assert.equal(r.status, 0, said(r));
-  assert.ok(r.stdout.split('\n').includes(`- Open \`\`\` the cart: ${READER}#flow=main`), said(r));
+  assert.ok(r.stdout.split('\n').includes(`- "Open \`\`\` the cart": ${READER}#flow=main`), said(r));
   assert.ok(r.stdout.split('\n').every(l => !l.startsWith('```')), said(r));
+});
+
+test('a map title and a flow title holding BEL, ESC, a C1 character and a tab print without them, the tab as a space', t => {
+  const r = run([map(t, m => flowTitle(0, 'Open\u0007 the\u001B\tcart')({ ...m, title: 'Cart\u0007 tax\u001B\u009B and\tfees' })), READER]);
+  assert.equal(r.status, 0, said(r));
+  assert.equal(r.stdout, cart({ title: '"Cart tax and fees"' }), said(r));
+  assert.doesNotMatch(r.stdout, /[\u0007\u001B\u009B\t]/, said(r));
+});
+
+test('a flow title holding an address prints it only inside its quotes; outside them, only the reader\'s page and its #flow= forms', t => {
+  const other = 'http://example.invalid/x', quotedTitle = `"Tax unavailable ${other}"`;
+  const r = run([map(t, flowTitle(1, `Tax unavailable ${other}`)), READER]);
+  assert.equal(r.status, 0, said(r));
+  assert.ok(r.stdout.split('\n').includes(`- ${quotedTitle}: ${READER}#flow=degraded`), said(r));
+  assert.equal(r.stdout.split(other).length, 2, said(r));
+  const urls = r.stdout.replace(quotedTitle, '').match(/[a-z][a-z0-9+.-]*:\/\/\S+/gi) ?? [];
+  assert.deepEqual([...new Set(urls)].sort(), [READER, `${READER}#flow=degraded`, `${READER}#flow=main`].sort(), said(r));
 });
 
 test('the mode is the model\'s, design by default', t => {
@@ -177,7 +194,7 @@ test('a flow id that needs it is URL-encoded; the model check refuses such an id
   const copied = skillCopy(t, { model: text => { assert.ok(text.includes(rule), "model.mjs's id rule changed"); return text.replace(rule, 'const ID = /./;'); } });
   const r = run([dir, READER], { script: copied });
   assert.equal(r.status, 0, said(r));
-  assert.ok(r.stdout.split('\n').includes(`- Tax unavailable: ${READER}#flow=tax%20due%231%2Fa%26b`), said(r));
+  assert.ok(r.stdout.split('\n').includes(`- "Tax unavailable": ${READER}#flow=tax%20due%231%2Fa%26b`), said(r));
 });
 
 test('the script reads the template beside its own file', t => {

@@ -31,8 +31,8 @@ export function counts(model) {
   };
 }
 
-// Format characters (zero-width, bidi, tags) go before the cut, so hidden text neither shows nor uses up the 80.
-const clean = t => [...t.replace(/\r\n|[\n\r\v\f\u0085\u2028\u2029]/g, ' ').replace(/\p{Cf}/gu, '')].slice(0, 80).join('');
+// Control and format characters (BEL, ESC, zero-width, bidi, tags) go before the cut, so hidden text neither shows nor uses up the 80.
+const clean = t => [...t.replace(/\r\n|[\t\n\r\v\f\u0085\u2028\u2029]/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, '')].slice(0, 80).join('');
 const refuse = (exit, message) => Object.assign(Error(message), {exit});
 
 function block() {
@@ -53,7 +53,7 @@ function task(args) {
   const template = block();
   const {model} = snapshot(path.join(path.resolve(folder), 'model.json')), c = counts(model);
   // The page reads the flow from the hash with URLSearchParams, so the id is encoded as the page encodes it.
-  const flowAddresses = model.flows.map(f => `- ${clean(f.title)}: ${address}#flow=${encodeURIComponent(f.id)}`).join('\n');
+  const flowAddresses = model.flows.map(f => `- ${JSON.stringify(clean(f.title))}: ${address}#flow=${encodeURIComponent(f.id)}`).join('\n');
   const values = {
     pageAddress: address, flowAddresses, title: JSON.stringify(clean(model.title)), mode: model.mode ?? 'design',
     flows: c.flows, steps: c.steps, elements: c.elements, cap: c.cap, details: c.details, unshown: c.unshown, views: c.views,
