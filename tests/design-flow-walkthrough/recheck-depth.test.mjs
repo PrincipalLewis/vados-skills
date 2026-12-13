@@ -22,6 +22,7 @@ const ARGS = 'the arguments are not place, or <review-folder> <report-file>';
 const NO_MODEL = "the map's model.json cannot be read";
 const NO_REPORT = 'the report file cannot be read';
 const NO_COUNTS = 'the report has no D counts line';
+const NO_PLACE = 'no private folder could be made';
 const MARK = 'not asked: 2 questions in a row went unanswered';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -262,6 +263,34 @@ test('the check deletes nothing place did not make, clause by clause', t => {
     const r = run(map, arg);
     assert.equal(r.status, 0, said(r));
     assert.ok(fs.existsSync(kept), `${kept} was deleted`);
+  }
+});
+
+test('place with no temp dir to make its folder in: exit 2, not given', t => {
+  // os.tmpdir() reads TMPDIR only off Windows.
+  if (process.platform === 'win32') return;
+  const base = scratch(t);
+  const r = spawnSync(process.execPath, [script, 'place'], { encoding: 'utf8', timeout: 30000, env: { ...process.env, TMPDIR: path.join(base, 'missing') } });
+  assert.deepEqual([r.status, r.stdout, r.stderr], [2, NOT_GIVEN(NO_PLACE), ''], said(r));
+  assert.deepEqual(fs.readdirSync(base), [], 'place made something');
+});
+
+test('the check deletes a placed folder whose report was never written', t => {
+  const { map } = setup(t, report());
+  const { file, dir } = placed(t);
+  const r = run(map, file);
+  assert.deepEqual([r.status, r.stdout], [2, NOT_GIVEN(NO_REPORT)], said(r));
+  assert.ok(!fs.existsSync(dir), 'the placed folder is still there');
+});
+
+test('a call that is neither place nor the check leaves a placed folder alone', t => {
+  const { map } = setup(t, report());
+  const { file, dir } = placed(t);
+  fs.writeFileSync(file, report());
+  for (const args of [[file], [map, file, 'extra']]) {
+    const r = run(...args);
+    assert.deepEqual([r.status, r.stdout], [2, NOT_GIVEN(ARGS)], said(r));
+    assert.ok(fs.existsSync(file) && fs.existsSync(dir), `${args.length} argument(s) deleted the placed report or its folder`);
   }
 });
 
