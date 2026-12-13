@@ -2,7 +2,7 @@
 title: "Implementation Summary: recheck of a new map by a reader with no context"
 status: draft
 created: 2026-12-11
-revised: 2026-12-13 (rerun: T-009 to T-013)
+revised: 2026-12-13 (rerun: T-009 to T-013; phase 6 review fixes)
 ---
 
 # Implementation Summary
@@ -126,6 +126,18 @@ Sources: task PRs #66-#70 (Summary), their reviews and the session's rulings, th
 - T-013: a pointer in W1 (above). "loaded or deferred" in item 4: T0 is pinned word for word, the check fails closed, the case is rare. T0 pinned whole: its caps and parts are pinned. Nested-session reach: open (Open items).
 **Reason:** as given on each line.
 
+#### Deviation: Phase 6 review fixes
+**Task:** after T-013, on `phase/map-recheck/dev` (PR #71's review: two subagents on Sonnet, architecture and security, once)
+**Planned:** a failed start runs no folder check after; reader text is the last message, the entries and the completion notice; `recheck-folder.mjs` accepts `recheck-report.md`; ADR-009 still describes the copy path.
+**Actual:**
+- After a failed Agent call, the session ends the reader's address, rebuilds the ids file, runs `after` and deletes the list; a clear or not-run check adds nothing, other changes add W49 after W39. A failed script still runs no `after`.
+- The folder check's output (its `OTHER` lines and last line, which carry file names a reader may have chosen) is reader text: the same data rule and cut.
+- A reader that ends with no report (an error, or a completion notice alone) goes to the end, the report in the stopped form, the summary with section 6's heads and look line.
+- `recheck-report.md` is no longer accepted by `after`: the session saves it only after the check, and no recheck starts once it exists; a CI case for it added. `.watching` stays accepted.
+- ADR-009 amended (one block, no copy path) and its index row; ADR-012 records the probes' first browser calls; ADR-015's Risks add `model.json` checked by `revision` only; components' "Not changed here" marked done; the dev plan's pre-merge check marked removed; the manifest test's `READERS` renamed `REMOVED_READERS`.
+- Not taken: `not run` keeping W23 (a reader within its 506-call limit cannot fill the 4 MiB output by presses; a shell flood is in ADR-011's "What nothing catches"); ADR-006's provisional status and a server restart with the Monitor (outside the rerun; the start step re-arms its own watch).
+**Reason:** security review: a failed call may start a reader that nothing checked; file names in the check's output reached the report uncut; an error end had no named path; the report name could pass as clear. Architecture review: ADR-009 still described the removed copy design; stale lines in components, the dev plan and the manifest test.
+
 ### File Manifest
 
 Paths under `skills/design-flow-walkthrough/` and `tests/design-flow-walkthrough/`.
@@ -145,7 +157,7 @@ Paths under `skills/design-flow-walkthrough/` and `tests/design-flow-walkthrough
 | `SKILL.md` | Modified (step 3, item 4) | T-013 |
 | `recheck-skill.test.mjs` | Modified | T-009 to T-013 |
 
-Specs updated by the task PRs: spec proof (T-009, T-011), API contracts (T-010, T-011), components (T-011, T-013), data models (T-009 to T-011), reader task draft (T-009), ADR-010 (T-011), ADR-011 (T-011, T-013), ADR-015 (T-010), dev plan (T-009 to T-011, T-013), test strategy (T-009, T-011, T-013). Unchanged, as planned: `graph.html`, `server.mjs`, `recheck-ids.mjs`, `feedback.mjs`, `publish.mjs`, `model.mjs`, `snapshot.mjs`, `page.mjs`, `.github/workflows/test.yml`, `recheck-server.test.mjs`, `recheck-ids.test.mjs`, `scripts.test.mjs`; no `package.json`.
+Specs updated by the task PRs: spec proof (T-009, T-011), API contracts (T-010, T-011), components (T-011, T-013), data models (T-009 to T-011), reader task draft (T-009), ADR-009 (phase 6 review fixes), ADR-010 (T-011), ADR-011 (T-011, T-013), ADR-015 (T-010), dev plan (T-009 to T-011, T-013), test strategy (T-009, T-011, T-013). Unchanged, as planned: `graph.html`, `server.mjs`, `recheck-ids.mjs`, `feedback.mjs`, `publish.mjs`, `model.mjs`, `snapshot.mjs`, `page.mjs`, `.github/workflows/test.yml`, `recheck-server.test.mjs`, `recheck-ids.test.mjs`, `scripts.test.mjs`; no `package.json`.
 
 ### Open Items
 
@@ -153,9 +165,11 @@ For phase 7:
 - TC-128 and the gate: the task's changes 7-9 ran in no probe; TC-128 on a probe copy is their first run, before the gate (steps 10 of 10, views 12 of 12, change details 9 of 9, elements no step shows 5 of 5). A shortfall is fixed in the task text and TC-128 runs again on a probe copy, never a gate copy; the gate is one run on each gate copy, no rerun to pass (FR-020). The plants and the gate are phase 7's.
 - The `run_in_background` check (FR-002 AC 6): whether the Agent tool in the session that runs the recheck takes the option and returns at once. Both phase 5 probe calls did, in the desktop app's top-level session; a T-011 review-fix commit read the host's tool as refusing unknown keys. A call that blocks answers no entry while the reader reads.
 - Nested-session reach: open from T-013's security review.
+- The reader's deferred tools: the task never names `ToolSearch`. In both phase 5 probes the reader's first browser call went straight to a Browser pane tool, with no `ToolSearch` (ADR-012, Risks); phase 7 checks the tools still come loaded.
 
 Also open:
 - One recheck at a time per folder: a second `before` on the same folder replaces the list (ADR-015, Risks).
+- A session that dies between `before` and the list's deletion leaves the list file in the OS temp folder; nothing removes it, and the next `before` on that folder replaces it.
 - The stamp is not cross-checked: the `FEEDBACK` line has no sender, so a reader that rewrites its own stored line to drop the stamp is caught only by phase 7's record, never by the shipped skill. Empty folders and file modes are not listed either (ADR-015, Risks).
 - A server restart mid-run: a user entry stored after it is not in the old output file, so the folder check may show it as `OTHER changed feedback.ndjson`; the report says so (section 7); no script change.
 - Issues #61-#65 are still open, though each PR that closes them merged into `feature/map-recheck`.
