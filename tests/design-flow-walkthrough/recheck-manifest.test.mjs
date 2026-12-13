@@ -8,7 +8,7 @@ const MANIFEST = path.join(root, '.claude-plugin/marketplace.json');
 const SKILL = './skills/design-flow-walkthrough';
 const KEYS = ['name', 'description', 'source', 'strict', 'skills', 'license', 'homepage', 'repository', 'category', 'keywords'];
 const ABSENT = ['agents', 'hooks', 'mcpServers', 'commands', 'lspServers', 'outputStyles'];
-const READERS = ['recheck-reader', 'recheck-copy-reader'];
+const REMOVED_READERS = ['recheck-reader', 'recheck-copy-reader'];
 const SKIPPED = ['.git', 'node_modules'];
 
 const manifest = () => JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
@@ -56,6 +56,6 @@ test('the repo holds no plugin.json', () => {
 
 test('the README names no agent file and no copy into an agents folder', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  for (const name of READERS) assert.ok(!readme.includes(name), `the README names ${name}`);
+  for (const name of REMOVED_READERS) assert.ok(!readme.includes(name), `the README names ${name}`);
   assert.doesNotMatch(readme, /\bagents\/|\/agents\b|agents folder/i, 'the README names an agents folder');
 });

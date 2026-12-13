@@ -16,7 +16,7 @@ created: 2026-12-10
 | [006](006-reader-second-port.md) | The map recheck reader's address is a second port with its own token | accepted, provisional |
 | [007](007-reader-agent-definitions.md) | The readers' limits sit in two agent definitions in the skill folder | superseded by ADR-011 |
 | [008](008-install-by-copy-reader.md) | An install without the reader definitions gets no recheck | superseded by ADR-011 |
-| [009](009-reader-task-script.md) | A script fills the reader's task from a task-only reference file | accepted |
+| [009](009-reader-task-script.md) | A script fills the reader's task from a task-only reference file | accepted; amended 2026-12-13 after the requirement change: one block, no copy path |
 | [010](010-stamp-refusals-ids.md) | The stamp is one field set by the server; refusals by type list; a fixed backstop, not the cap, in the server | accepted |
 | [011](011-reader-general-purpose.md) | The reader is a general-purpose Sonnet subagent; its limits are its task's | accepted |
 | [012](012-browser-pane-only.md) | Only the desktop Browser pane counts; the session checks its tool names before the ask | accepted |

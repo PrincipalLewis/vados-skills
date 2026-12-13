@@ -74,7 +74,6 @@ function sessionRun(m) {
   publish(m, 2);
   append(m, ...STAMPED, entry(4, { type: 'note', targetId: 'tax', text: 'Keep the old total.' }), entry(5, { type: 'choose', targetType: 'choice', targetId: 'calc_owner', optionId: 'in_cart' }));
   fs.writeFileSync(m.at('recheck-ids.txt'), `${ID(2)}\n${ID(3)}\n`);
-  fs.writeFileSync(m.at('recheck-report.md'), '# Recheck of "Cart tax"\n');
   fs.writeFileSync(m.at('.watching'), '');
   fs.writeFileSync(m.at('design-notes.md'), 'Open: the tax rule. Answered in revision 3.\n');
   fs.writeFileSync(m.at('snapshot.html'), '<html></html>\n');
@@ -179,6 +178,7 @@ const RULES = [
   ['a .model-*.tmp left', null, m => { fs.writeFileSync(m.at('.model-0b4c.tmp'), '{}'); return ['0']; }, ['OTHER added .model-0b4c.tmp']],
   ['a link pointed elsewhere', m => fs.symlinkSync('model.json', m.at('latest')), m => { fs.rmSync(m.at('latest')); fs.symlinkSync('feedback.ndjson', m.at('latest')); return ['0']; }, ['OTHER changed latest']],
   ['a link put in place of a file', null, m => { fs.rmSync(m.at('design-notes.md')); fs.symlinkSync('model.json', m.at('design-notes.md')); return ['0']; }, ['OTHER changed design-notes.md']],
+  ['recheck-report.md added between before and after', null, m => { fs.writeFileSync(m.at('recheck-report.md'), '# Recheck of "Cart tax"\n'); return ['0']; }, ['OTHER added recheck-report.md']],
   ['recheck-report.md made a link', m => fs.writeFileSync(m.at('recheck-report.md'), '# Recheck\n'), m => { fs.rmSync(m.at('recheck-report.md')); fs.symlinkSync('design-notes.md', m.at('recheck-report.md')); return ['0']; }, ['OTHER changed recheck-report.md']],
   ['.watching made a link', m => fs.writeFileSync(m.at('.watching'), ''), m => { fs.rmSync(m.at('.watching')); fs.symlinkSync('design-notes.md', m.at('.watching')); return ['0']; }, ['OTHER changed .watching']],
   ['an own path made a link', null, m => { fs.rmSync(m.at('design-notes.md')); fs.symlinkSync('model.json', m.at('design-notes.md')); return ['0', 'design-notes.md']; }, ['OTHER changed design-notes.md']],

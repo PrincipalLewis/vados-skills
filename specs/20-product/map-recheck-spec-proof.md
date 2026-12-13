@@ -76,7 +76,7 @@ Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec
 | W46 | `page layout, not fixable by moving boxes` | right after W45 in an A, C or F line about a placement fault the page itself makes in "Only this flow" (for example boxes that run off the right edge until Fit is pressed); such a point is not asked; its place in A and C is `Only this flow ({flow}, step {n})` (new 2026-12-13) |
 | W47 | `Looked at: {v} views ({m} not seen); layout: {k} point(s).` | the summary, after the three lists, before W5; a stopped reader's: `Looked at: not given.` (new 2026-12-13) |
 | W48 | `Folder check: {result}.` `{result}` is `clear`, `{k} other change(s), first {path}`, or `not run` | end of the report header's path line, after `Refused presses: {n}.`; the last line of `recheck-folder.mjs after`, or `not run` when it exits 2 (new 2026-12-13, phase 5, ADR-015) |
-| W49 | `Look first at: the folder check, {k} other change(s).` | the summary's second line in place of W23 when the folder check found other changes (new 2026-12-13, phase 5, ADR-015) |
+| W49 | `Look first at: the folder check, {k} other change(s).` | the summary's second line in place of W23 when the folder check found other changes (new 2026-12-13, phase 5, ADR-015); also the line after W39 when the folder check after a failed Agent call found other changes (phase 6 panel) |
 
 ## 1. Shown values
 
@@ -760,7 +760,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T1 not offered (W40) | 25 words, 1 line, in W1's place | - | - | M1: 14 words, 76 characters (phase 5 reword; it was 15, 82); cloud: 10 words, 53 characters | yes |
 | T2 start (W2) | 30 words | 30 (cap 10) | 30 (cap 20) | - | yes |
 | T2 did not run (W41) | 40 words, 1 line | - | - | M6: 32 words, 181 characters; with a 15-word `{what happened}`: 39 words | yes |
-| T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; `Agent call error: not shown.`: 16 words, 91 characters; a 20-word error line: 34 words | yes |
+| T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; `Agent call error: not shown.`: 16 words, 91 characters; a 20-word error line: 34 words; after a failed Agent call with other changes, W49 on its own next line, 9 words | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters; the layout question: 16 + 11 words, 151 characters | M3: 14 + 4 words, 124 characters | yes |
 | T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 28 words | X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |
@@ -817,7 +817,7 @@ One test for each id (W1, W2, W4 … W49 less the removed ones, Q1-Q6, the cap),
 | W29 | `recheck-task.mjs` given the `REVIEW_URL` address exits 2 with W29; its output holds the reader's page address, with its `#flow=` forms (they count as the page address), and no other address or path |
 | W34 | on the reader's port, once 60 stamped entries are stored since the start, an `explain` gets 429 with W34 as `error`, word for word, and nothing is stored or appended |
 | W35 | the session file holds W35 and says it replaces the summary when the server is gone or restarted mid-run |
-| W39 | the session file holds W39 word for word, on the line that says a start with no reader run saves no report; the Agent call error and the saved reader's report have every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, and an error line that cannot be cut so reads `Agent call error: not shown.` |
+| W39 | the session file holds W39 word for word, on the line that says a start with no reader run saves no report, runs no folder check after a failed script, and after a failed Agent call ends the reader's address, rebuilds the ids file and runs the folder check, with W49 after W39 on other changes; the Agent call error and the saved reader's report have every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, and an error line that cannot be cut so reads `Agent call error: not shown.` |
 | Removed 2026-12-12 | `SKILL.md`, the session file and the task file hold none of W1b, W3, W17, W30-W33, W36-W38, no `recheck-copy` block and no state address; `SKILL.md` and the task file name no agent type, and the session file names only `general-purpose`; the skill folder has no `agents/` files |
 | cap | `recheck-task.mjs`'s `cap()` gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 (phase 5's numbers if it changes them); on the cart example its task holds E 19, cap 10, F 9, U 5, V 12, and the two flow addresses ending `#flow=main` and `#flow=degraded` |
 | list heads | the session file's summary form holds `Found unclear (`, `Asked (` and `Still unclear after the answers (`, in that order |
@@ -825,5 +825,5 @@ One test for each id (W1, W2, W4 … W49 less the removed ones, Q1-Q6, the cap),
 | ids script (T9) | on a test `feedback.ndjson` (stamped `explain` and `note` entries, one `explain` with no text, a user entry on the same element, a user entry whose text starts `[recheck] `), `live/recheck-ids.mjs` writes exactly the stamped ids, one a line, in `createdAt` order, a newline at the end; with no stamped entry, an empty file (FR-012 AC 1-4) |
 | header and cost forms | the session file's report header form holds `Refused presses: {n}.` and `Views looked at: {v} of {V}.`, and its cost line form holds `Session: {n} answer(s), {t}.` |
 | W48 | the session file's header form holds W48 right after `Refused presses: {n}.`, with its three forms; `recheck-folder.mjs after` prints `Folder check: clear.` on a scratch folder with only the session's and the server's changes, and `Folder check: 1 other change(s), first {path}.` with one file added by hand |
-| W49 | the session file holds W49 as the summary's second line, in W23's place, when the folder check found other changes |
+| W49 | the session file holds W49 as the summary's second line, in W23's place, when the folder check found other changes, and after W39 when the folder check after a failed Agent call found other changes |
 | manifest | the marketplace entry lists `skills` as before and no `agents` |

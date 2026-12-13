@@ -10,7 +10,8 @@ const USAGE = 'Usage: node recheck-folder.mjs before <review-folder> | after <re
 const NOT_LIST = 'The list is not a folder list.';
 const NOT_RUN = 'Folder check: not run.';
 const TEMP = os.tmpdir();
-const ACCEPTED = ['recheck-ids.txt', 'recheck-report.md', '.watching'];
+// Not recheck-report.md: the session saves it only after this check, and a recheck never starts once it exists.
+const ACCEPTED = ['recheck-ids.txt', '.watching'];
 const MUST_GO = /^(?:\.recheck-ended|\.model-[^/]*\.tmp)$/;
 // The server's key order; optionId, sender and text only when set.
 const KEYS = ['id', 'createdAt', 'type', 'targetType', 'targetId', 'optionId', 'flowId', 'stepId', 'version', 'revision', 'sender', 'text'];
