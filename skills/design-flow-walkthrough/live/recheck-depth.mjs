@@ -15,7 +15,7 @@ const UNANSWERED = /not asked: 2 questions in a row went unanswered\.?[^\S\n]*$/
 
 const notGiven = why => [2, `Depth: not given: ${why}.`];
 // Built from numbers and fixed text only: it goes to the reader word for word.
-const message = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab and send your whole report again, in the same form, counting both parts.`;
+const message = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`;
 
 // D's count line comes after its step lines, so the last count wins; a none form reads as 0, short on a map that has that kind.
 function read(text, [counted, none]) {

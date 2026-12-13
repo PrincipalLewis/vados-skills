@@ -16,7 +16,7 @@ const said = r => `actual ${JSON.stringify({ status: r.status, stdout: r.stdout,
 const FULL = 'Depth: full.\n';
 const UNANSWERED = 'Depth: short; not sent back: the walk ended after 2 questions in a row went unanswered.\n';
 const SHORT = (x, d, y, u) => `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n`;
-const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab and send your whole report again, in the same form, counting both parts.\n`;
+const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
 const NOT_GIVEN = why => `Depth: not given: ${why}.\n`;
 const ARGS = 'the arguments are not <review-folder> <report-file>';
 const NO_MODEL = "the map's model.json cannot be read";
