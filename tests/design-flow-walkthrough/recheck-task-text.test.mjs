@@ -44,8 +44,8 @@ const CHANGES = [
   'A label or box covered by another, a text cut off inside its box, or an arrow under a box is a layout point on that element, never page layout: ask it with `layout: `.',
   'Right after each press, before the first wait, find "Sent." on the page with find or the page\'s text: the line changes once the answer comes.',
   'After 2 questions in a row marked `no answer in time`, stop asking and end the walk;',
-  'A press never ends the walk: after its answer, or `no answer in time`, go on from where you pressed.',
-  '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a line above ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
+  'A press never ends the walk: after its answer, or a first `no answer in time`, go on from where you pressed.',
+  '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a line of this task ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
   'and ask each point in C tied to one box or arrow that is still plain `not asked`, within the cap. Then close your tab and send your report.',
 ];
 
