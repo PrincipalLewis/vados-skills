@@ -1,10 +1,12 @@
 ---
 title: "ADR-007: The readers' limits sit in two agent definitions in the skill folder"
-status: accepted, provisional
+status: superseded
 created: 2026-12-11
 ---
 
 # ADR-007: The readers' limits sit in two agent definitions in the skill folder
+
+Superseded by ADR-011 (2026-12-13).
 
 ## Context
 FR-018: the page path runs only when the reader can be started with no shell and no file write or edit tool, set by how it is started. H24: a reader with a shell broke "write no files" against its task. An Agent call carries no tool list of its own. The plugin ships `skills` only (`.claude-plugin/marketplace.json`). Docs (sub-agents, plugins reference, read 2026-12-11): an agent definition's `tools` is an allowlist; the documented MCP form is the whole server, `mcp__<server>__*`, and exact `mcp__<server>__<tool>` names are shown only for `disallowedTools`; a `tools` entry that does not resolve usually fails the launch, and a list that resolves only in part is not described; a background subagent otherwise keeps Bash, Edit, Write, Monitor, REPL and every MCP tool; plugin agents ignore `mcpServers` and `permissionMode`, and the docs do not say whether they take `hooks`; nothing says whether a subagent needs `ToolSearch` to reach deferred tools, or whether `ToolSearch` reaches tools outside its list; a plugin's `agents` field lists `.md` files inside the plugin root; plugin agents are named `<plugin>:<agent>`. Claude in Chrome acts in the user's own Chrome, signed in to the user's sites; the desktop Browser pane is the app's own browser.

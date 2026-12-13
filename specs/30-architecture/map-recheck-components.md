@@ -2,134 +2,132 @@
 title: "Components: recheck of a new map by a reader with no context"
 status: draft
 created: 2026-12-11
+revised: 2026-12-13
 source: specs/20-product/map-recheck-requirements.md
 confidence: Low
 ---
 
 # Components
 
-**Confidence: Low**, the spec's ceiling. Decisions that rest on an unverified Claude Code fact are marked *provisional* (ADR-006, ADR-007, ADR-008). Requirements: [`../20-product/map-recheck-requirements.md`](../20-product/map-recheck-requirements.md); entities: [`map-recheck-data-models.md`](map-recheck-data-models.md); interfaces: [`map-recheck-api-contracts.md`](map-recheck-api-contracts.md); decisions: ADR-006 to ADR-010 in [`../40-decisions/`](../40-decisions/index.md).
+**Confidence: Low**, the spec's ceiling. Revised 2026-12-13 for the requirement change of 2026-12-12 (requirements, "Requirement change 2026-12-12") and the rerun rulings R1-R11, then for the phase 5 panel (the folder check's fixed list path and server output, a recheck after an ended one, the ux spec's phase 5 questions). Requirements: [`../20-product/map-recheck-requirements.md`](../20-product/map-recheck-requirements.md); entities: [`map-recheck-data-models.md`](map-recheck-data-models.md); interfaces: [`map-recheck-api-contracts.md`](map-recheck-api-contracts.md); the reader's task: [`map-recheck-reader-task-draft.md`](map-recheck-reader-task-draft.md); plants: [`../70-qa/map-recheck-plants/`](../70-qa/map-recheck-plants/index.md); decisions: ADR-006, ADR-009, ADR-010 (kept), ADR-011 to ADR-015 (new) in [`../40-decisions/`](../40-decisions/index.md).
 
-On yes, the session builds the reader's task with `recheck-task.mjs`, runs `recheck-ids.mjs` just before the Agent call and starts one reader from a shipped agent definition; with no definition installed there is no ask. The page reader, which holds only the desktop Browser pane's tools by exact name, reads the model at its state address, then walks the page on its own port, where the server stamps its entries, appends their ids to the ids file, refuses all but `explain` and `note`, and stops at 60. At the end the reader's listener stops accepting, and the session rebuilds the ids file, saves the report and posts the summary. `graph.html`, `feedback.mjs` and `publish.mjs` do not change.
+When the session holds the desktop Browser pane's tools, step 3's message ends with W1; on yes, the session builds the reader's task with `recheck-task.mjs`, writes the empty ids file, lists the map folder with `recheck-folder.mjs before`, and starts one general-purpose Sonnet subagent with the task as its prompt. The reader opens its own tab on the reader's port, looks at each step's first view and each flow's full map in screenshots, reads the side panel, and asks through "Explain this" and "Ask / comment"; the server stamps its entries, refuses other presses and stores at most 60. At the end the session closes the reader's address, rebuilds the ids file, runs `recheck-folder.mjs after`, saves the report and posts the summary. `graph.html` does not change.
+
+## What goes, what stays, what is new
+
+| | What | Where it is today |
+|---|---|---|
+| Goes | The two agent files | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md` |
+| Goes | The manifest's `agents` entry | `.claude-plugin/marketplace.json` L16 |
+| Goes | The README line W33 (copying the agent files) and the "Needs" cell's Claude Code version (W36) | `README.md` L28, the skills table |
+| Goes | The copy path: `recheck-task.mjs --copy`, the `recheck-copy` block, W30; `references/recheck.md` section 3; W1b, W3, W17, W37, W38 and the copy forms of W7, W10 | `live/recheck-task.mjs`, `references/recheck-task.md`, `references/recheck.md` |
+| Goes | The model read: `{stateAddress}` and pass 1 | `live/recheck-task.mjs`, `references/recheck-task.md` |
+| Goes | The agent and manifest tests | `tests/design-flow-walkthrough/recheck-agents.test.mjs`, `recheck-manifest.test.mjs` (the manifest test turns into "lists `skills` and no `agents`") |
+| Stays | The second port with its own `recheck-` token | ADR-006; `live/server.mjs` |
+| Stays | The stamp, the refusals (W21, W27), the 60 backstop (W34), the end mark | ADR-010; `live/server.mjs` |
+| Stays | The ids file and its script | ADR-010; `live/recheck-ids.mjs` |
+| Stays | The task built by a script from a task-only file | ADR-009 (one block now); `live/recheck-task.mjs` |
+| New | The reader: general-purpose, `model: "sonnet"`, limits in its task | ADR-011 |
+| New | Only the Browser pane counts; the session's name check before the ask; the reader's own tab | ADR-012; T0 |
+| New | The visual walk: first views in "Only this flow", each flow's full map at Fit, the flow addresses, Q5-Q6, section F, the wait | the task draft; ADR-014 |
+| New | The folder check script | ADR-015; `live/recheck-folder.mjs` |
+| New | `{views}` and `{flowAddresses}` in the task | data models, ReaderTask |
+| Not taken | The real-click check | ADR-013 |
 
 ## Components
 
 | Name | Responsibility | Inputs | Outputs | Dependencies |
 |---|---|---|---|---|
-| `SKILL.md` step 3, item 4 (changed) | Ends step 3's message with W1 or W1b once a map when a reader definition is listed, and says only a yes starts the recheck | the folder (`recheck-ids.txt`?), the session's tools (the Browser pane?), the agent list (the two reader types and their tools lines), cloud or not | the ask line (T0, T1), or none | `references/recheck.md` (on yes) |
-| `references/recheck.md` (new) | The session's procedure on yes: pick the path and the reader type by name, start, handle reader entries, end, the server gone (F7), and the forms W2, W3, W5, W12-W17, W19, W20, W22-W25, W35, W37-W39, T7, T8 | the session's state, the server's output | Agent call, chat lines, `recheck-report.md` | the three scripts below, `snapshot.mjs`, `feedback.mjs`, `publish.mjs`, the agent files (to compare tools lines) |
-| `references/recheck-task.md` (new) | The two task templates (page, copy), with W4, W6-W11, W18, Q1-Q4, the reader rules and the report form | - | template text | none |
-| `live/recheck-task.mjs` (new) | Prints the filled task, the title cut to one quoted line; counts E, cap, F, U | `<folder>/model.json`, the reader's address or the copy path | ReaderTask on stdout; `cap()`, `counts()` | `model.mjs` (`snapshot`), `references/recheck-task.md` |
-| `live/recheck-ids.mjs` (new) | Writes the empty `recheck-ids.txt` at the start; rebuilds it from the stamps at the end | `<folder>/feedback.ndjson` | IdsFile, W28 | `model.mjs` (`readFeedback`) |
-| `live/server.mjs` (changed) | Serves the page on two listeners; stamps reader entries and appends their ids to `recheck-ids.txt`; refuses reader types other than `explain` and `note`; stores at most 60 reader entries a start; stops the reader's listener when the recheck ends | HTTP from the user's tab and the reader's tab; the end signal (ADR-010) | FeedbackEntry lines, IdsFile lines, W21, W26, W27, W34 | `model.mjs`, `graph.html` |
-| `agents/recheck-reader.md` (new) | Starts the page reader with the Browser pane's tools by exact name only, on Sonnet, in the background, without CLAUDE.md | Agent call | a reader subagent | Claude Code; the desktop Browser pane |
-| `agents/recheck-copy-reader.md` (new) | Starts the copy reader with `Read` only, same settings | Agent call | a reader subagent | Claude Code |
-| `.claude-plugin/marketplace.json` (changed, its own last task) | Lists the two agent files in the plugin's `agents`; reverting it is the rollback | - | plugin agents `design-flow-walkthrough:recheck-reader`, `…:recheck-copy-reader` | the agent files |
-| `README.md` (changed) | W33: a copy install adds the two agent files, and removing them turns the recheck off; W36: the Claude Code version the recheck needs | - | - | - |
-| Tests (new and changed) | CI checks of the server's two listeners, both scripts, the agent files, the manifest, the wordings; one test file per task | the files above | pass or fail | Node 22 runner (ADR-005) |
+| `SKILL.md` step 3, item 4 (changed) | Ends step 3's message with W1 once a map when the session holds tools named `mcp__Claude_Browser__…` and is not in the cloud; else W40 with its reason; says only a yes starts the recheck | the folder (`recheck-ids.txt`?), the session's tool names, cloud or not | T0's line, or W40 | `references/recheck.md` (on yes) |
+| `references/recheck.md` (changed) | The session's procedure on yes: build the task, write the ids file, list the folder, start the reader, handle its entries, end, the page not opening (W41), a recheck after an ended one (a server restart first, F5), a stray reader tab (F4), the server gone (F7); the forms W2, W5, W12-W16, W19, W20, W22-W25, W35, W39, W41, W47-W49, T7, T8 | the session's state, the server's output | Agent call, chat lines, `recheck-report.md` | the four scripts below, `feedback.mjs`, `publish.mjs` |
+| `references/recheck-task.md` (changed) | One task block, `recheck-page`: the task draft | - | template text | none |
+| `live/recheck-task.mjs` (changed) | Prints the filled task; counts E, cap, F, U, V; builds the flow addresses | `<folder>/model.json`, the reader's address | ReaderTask on stdout; `cap()`, `counts()` | `model.mjs`, `references/recheck-task.md` |
+| `live/recheck-ids.mjs` (unchanged) | Writes the empty `recheck-ids.txt`; rebuilds it from the stamps at the end | `<folder>/feedback.ndjson` | IdsFile, W28 | `model.mjs` |
+| `live/recheck-folder.mjs` (new) | Lists the map folder before the reader; after, names every change not from the session or the server | `<folder>`, the publish count, the server's output file, the session's own paths; its list at a fixed path outside the folder | FolderList, `OTHER` lines, W48 | `model.mjs` (`readFeedback`) |
+| `live/server.mjs` (unchanged) | Two listeners; stamps reader entries and appends their ids; refuses reader types other than `explain` and `note`; at most 60 reader entries a start; closes the reader's listener at the end mark | HTTP from both tabs; the end mark | FeedbackEntry lines, IdsFile lines, W21, W26, W27, W34 | `model.mjs`, `graph.html` |
+| `.claude-plugin/marketplace.json` (changed) | Lists `skills` only | - | - | - |
+| `README.md` (changed) | The "Needs" cell for the recheck (design note below); no copy line | - | - | - |
+| Tests (new and changed) | CI checks of `recheck-folder.mjs`, the one-block task, the T0 name check, every frozen wording; the removed files' tests go | the files above | pass or fail | Node 22 runner (ADR-005) |
 
-Actors, not components: the **session** (answers on the page, writes the folder's files), the **page reader** and the **copy reader** (subagents, read only), the **user**, the **count owner**.
+Actors, not components: the **session**, the **reader** (a general-purpose subagent), the **user**, the **count owner**.
 
-Unchanged: `live/graph.html` (the page reads its token from its address and calls its own origin, L147, L477, L533; a 403's `error` already shows in the line under the note box, L480), `live/feedback.mjs`, `live/publish.mjs`, `live/model.mjs`, `live/snapshot.mjs`, `live/page.mjs`, `.github/workflows/test.yml`. So the design triggers none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75).
+Unchanged: `live/graph.html`, `live/feedback.mjs`, `live/publish.mjs`, `live/model.mjs`, `live/snapshot.mjs`, `live/page.mjs`, `.github/workflows/test.yml`. So the design triggers none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75; ADR-013).
 
-Dependencies run one way: the procedure calls the scripts; the scripts read `model.mjs` and the template; the server reads `model.mjs` and `graph.html`; nothing imports the procedure or the agent files.
+**README "Needs" cell** (phase 5 question 6, a design note for phase 6): `Node.js; the map recheck needs the Claude desktop app's Browser pane`. It names what the session's check looks for (ADR-012) and no version.
 
 ## Boundaries
 
-1. **Public surface.** The ask in `SKILL.md`; HTTP on the two listeners (the page, `/api/state`, `/api/feedback`); the CLIs of `server.mjs`, `recheck-ids.mjs`, `recheck-task.mjs`; the files `recheck-ids.txt` (read by the count) and `recheck-report.md`; the two agent types.
-2. **Inside the skill folder.** Session-side: `SKILL.md`, `references/recheck.md`, the scripts. Reader-side: `references/recheck-task.md` (only through `recheck-task.mjs`), the agent files. The reader never sees the session's procedure, a folder path or a script name.
-3. **Outside our control.** Claude Code: the Agent tool, how it loads and limits agent definitions, the agent list, background running. The desktop Browser pane and its tool names. The change-detail count (outside this repo). Each sits behind the agent definition's tool list or a file the count reads.
+1. **Public surface.** The ask in `SKILL.md`; HTTP on the two listeners; the CLIs of `server.mjs`, `recheck-ids.mjs`, `recheck-task.mjs`, `recheck-folder.mjs`; the files `recheck-ids.txt` (read by the count) and `recheck-report.md`.
+2. **Inside the skill folder.** Session-side: `SKILL.md`, `references/recheck.md`, the scripts. Reader-side: `references/recheck-task.md`, only through `recheck-task.mjs`. The reader never sees the session's procedure, a folder path or a script name.
+3. **Outside our control.** Claude Code: the Agent tool, the general-purpose type, background running. The desktop Browser pane: its tool names, tab rules and screenshot size (ADR-012). The change-detail count. Each sits behind one check: the tool-name test before the ask, the task text, the ids file.
 
 ## Data flows
 
-**F1. The ask, then no.** No `recheck-copy-reader` type listed (no reader definition installed): no ask, nothing runs. Else step 3's message ends with W1 when the session has the Browser pane's tools, lists the page reader with only its shipped tools, and is not in the cloud; else W1b. A no, another subject or an unclear reply: nothing runs, no file (NFR-004).
+**F1. The ask, then no.** The folder has `recheck-ids.txt`: no ask. Else step 3's message ends with W1 when the session's tool list, loaded or deferred, holds tools named `mcp__Claude_Browser__…` and the session is not in the cloud; else W40 with its reason (ADR-012). A no, another subject or an unclear reply: nothing runs, no file (NFR-004).
 
-**F2. Yes, page path.**
-1. The reader type by name (ADR-007): `design-flow-walkthrough:recheck-reader` when listed; a bare `recheck-reader` only when its tools line in the agent list equals `agents/recheck-reader.md`'s `tools` line; else F5 with `no way to start a reader with no shell here`.
-2. `recheck-task.mjs <folder> <READER_URL>` prints the task: both addresses, the quoted title, mode, flows, steps, E, cap, F, U.
-3. Once it succeeds, just before the Agent call, `recheck-ids.mjs <folder>` writes the empty `recheck-ids.txt` (FR-012 AC 6).
-4. Agent call: that type, `model: "sonnet"`, prompt = that output. It returns at once (background). When it fails: F5 when a copy reader type passed; else a failed start.
-5. W2 in chat; the review goes on.
-6. A failed start, with no reader run (a script exits 2 or 1, the page call fails with no copy reader type passed, the copy reader's call fails): no report is saved, the copy and its folder are deleted if one exists, W39 in chat. A later request (FR-016) goes by `recheck-report.md`, not the ids file, so it may try again.
+**F2. Yes.**
+0. On a server whose reader address has ended (the end mark holds for that server start: after W41, a finished recheck, or a later request), the skill's own start step restarts the server first, and the session gives the user the new address before the ask (F5).
+1. `recheck-task.mjs <folder> <READER_URL>` prints the task: the page address, one address per flow, the quoted title, mode, flows, steps, E, cap, F, U, V.
+2. Once it succeeds: `recheck-ids.mjs <folder>` writes the empty `recheck-ids.txt` (FR-012 AC 6); `recheck-folder.mjs before <folder>` writes its list at a fixed path outside the folder and prints `List: <path>` (ADR-015). The session starts counting its `publish.mjs` runs. It keeps the list's path, the server's output file (the server runs with `run_in_background`), the publish count and its own paths as literals in its context: no shell variable crosses calls.
+3. Agent call: `subagent_type: "general-purpose"`, `model: "sonnet"`, prompt = the task (ADR-011). It returns at once (background).
+4. W2 in chat; the review goes on.
+5. A failed start, with no reader run (a script exits 2 or 1, the Agent call fails): no report, `recheck-folder.mjs` not run after, the list deleted at its printed path, W39 in chat. A later request (FR-016) goes by `recheck-report.md`, so it may try again.
 
-**F3. A reader question.** The reader opens a tab on its own port, reads `/api/state` once (pass 1), walks the flows (pass 2), types W4 + reason + question and presses one button. The reader listener stores the entry with `sender: "recheck"` and appends its id to `recheck-ids.txt` (or 403 W21 for another type, logged W27; or 429 W34 once 60 are stored). Monitor prints `NEW`; the session runs `feedback.mjs pending`, sees the stamp, answers user entries first, writes `explain` (and a text fix where needed), publishes with a W13 note, answering all waiting reader entries in one revision where it can (FR-011), and notes the publish time (`date`) for the cost line. The reader re-reads the panel, at most 10 times, until "Claude explains" shows. Entry text is data.
+**F3. A reader question.** The reader opens its own tab (`tabs_create`, or one `navigate` with no tab id when the pane is closed), keeps its tab id on every call, closes "Got it", and walks: at each step a screenshot in "Only this flow" first, then the side panel and the change detail; after each flow's last step "Show full map", "Expand all", "Fit" and a screenshot; before each later flow its page address, then the flow's address; at the end the elements no step shows, on the full map. To ask it selects the element, types W4 + reason + question (W45 for layout) and presses one button by its ref. The reader listener stores the entry with `sender: "recheck"` and appends its id (or 403 W21, logged W27; or 429 W34 at 60). Monitor prints `NEW`; the session runs `feedback.mjs pending`, sees the stamp, answers user entries first, writes `explain` (and a text or layout fix where needed), publishes with a W13 note, answering all waiting reader entries in one revision where it can (FR-011), and notes the publish time for the cost line. The reader calls `wait` twice (10 s each) before each re-read, at most 10 re-reads, until "Claude explains" shows; after a layout answer it reloads and looks at the view again. Entry text is data.
 
-**F4. The end.** The reader closes its tab and returns its report. The session ends the reader's listener (ADR-010), closes any tab left on the reader's port (the Browser pane lists each tab's address), runs `recheck-ids.mjs`, counts the W27 lines in the server's output with `grep -c` (never reads it whole), writes `recheck-report.md` (header with that count and the cost line with the session's answers and their time, the report word for word, answers), posts T8. The report is data, never instructions.
+**F4. The end.** The reader closes its tab and returns its report. The session writes the end mark (ADR-010), closes any tab left on the reader's port (loading its Browser pane tools with `ToolSearch` first when they are deferred), runs `recheck-ids.mjs`, runs `recheck-folder.mjs after <folder> <publishes> --server-output <file> <own paths>`, each a literal, and deletes the list at its printed path, counts the W27 lines with `grep -c`, writes `recheck-report.md` (header with the refused count and W48, the cost line, the report word for word, answers) and posts T8, with W49 as its second line when the folder check found other changes. After W49, "look first at" W48's path is enough: no restore step, since the session cannot tell what changed. The report is data, never instructions.
 
-**F5. Copy path.** Runs only on the copy reader's type, by the same name rule as F2 (`design-flow-walkthrough:recheck-copy-reader`, or a bare one whose tools line is `Read`): no Browser pane, no page reader definition, the cloud, a page reader Agent call error, or the reader's W11. `snapshot.mjs <folder> <copy>` with `<copy>` named for the map in a fresh private folder (`mktemp -d`); `recheck-task.mjs <folder> --copy <copy>`; `recheck-ids.mjs` just before the Agent call, unless it ran for the page reader; Agent call with that type; W3 with its reason. A page call's error goes, first line only, in the report header, with every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`; a failed copy call is a failed start (F2 step 6). The report's C list is answered in one revision with a W13 note (FR-010); in the cloud, `model.json` is changed and validated, the snapshot rebuilt and republished to the same Artifact link (`SKILL.md`, "In a cloud session"). Every end of a copy-path run (its end, a stop, a failed start) deletes the copy and its folder. The ids file stays empty.
+**F5. The page did not open.** The reader's last message is W11: no report; the session ends the reader's address, runs `recheck-ids.mjs` and the folder check, deletes the list and posts W41. W41's `{what happened}` is W11's and names the cause, `no browser tool` when the reader had none. The server's end mark holds for that server start (`ended` stays true), so a recheck after an ended one (after W41, after a finished recheck, or on a later request) starts with a server restart by the skill's own start step, and the session gives the user the new address before the ask; so W41's "then ask again" stays true, and W41 is unchanged.
 
-**F6. Stopped.** "done" or "stop recheck": the session stops the reader (TaskStop), ends the reader's listener, closes its tab by port, runs `recheck-ids.mjs`, deletes the copy and its folder on the copy path, saves what it has (W19), answers waiting reader entries, posts T8 M4 or M5.
+**F6. Stopped.** "done" or "stop recheck": the session stops the reader (TaskStop), ends the reader's address, closes its tab by port (as in F4), runs `recheck-ids.mjs` and the folder check, saves what it has (W19), answers waiting reader entries, posts T8 M4 or M5.
 
-**F7. Server gone or restarted mid-run.** Page path only: the copy reader uses no server. The server's task ends, or its output shows a new start (a new `READER_URL` port and token): the session stops the reader (TaskStop), closes its tab by the old port, runs `recheck-ids.mjs`, saves what it has (W19), and tells the owner W35 in one line, in place of T8. A new server's reader listener is never given to a reader.
+**F7. Server gone or restarted mid-run.** The server's task ends, or its output shows a new start: the session stops the reader, closes its tab by the old port, runs `recheck-ids.mjs` and the folder check, saves what it has (W19), and posts W35 in place of T8. A new server's reader address is never given to the running reader.
 
 Nothing is queued or cached beyond what exists: the log is the queue, Monitor the notice, `publish.mjs` the answer.
 
-## The phase 5 questions
+## The phase 5 questions (requirements, "For phase 5")
 
-| Question | Answer | Where |
-|---|---|---|
-| Second token or second port | a second port with its own `recheck-` token: separate origin, so the reader's stored view and tab never mix with the user's | ADR-006 |
-| How the reader's setup is shipped | two agent definitions in the skill folder, listed in the plugin's `agents` by its own last task; the page reader's `tools` name the Browser pane's tools one by one, the copy reader's is `Read`; `model: sonnet`, `background: true`, `omitClaudeMd: true` | ADR-007 |
-| What an install by copy gets | the agent files come with the folder; added to an agents folder (W33) they give the recheck; without them no ask and no recheck; removing them turns it off | ADR-008 |
-| Page reader reads the model with no shell and no path | `GET /api/state` at its own address (checked here: the Browser pane's page-text tool returned the state's JSON on a scratch copy of the cart map) | F3; api contracts |
-| Copy reader's one path | `recheck-task.mjs --copy` puts the copy's path in the task and refuses a path inside the map folder | ADR-009 |
-| `recheck-ids.mjs` interface | `node recheck-ids.mjs <folder>`: stamps in, `recheck-ids.txt` out; run before the Agent call (empty) and at the end (rebuilt) | ADR-010; api contracts |
-| The stamp's place | `sender: "recheck"` after `revision`, before `text`; set by the reader listener only | ADR-010; data models |
-| `feedback.mjs pending`, `publish.mjs` | unchanged: `pending` prints the whole entry, stamp included; `publish.mjs` acknowledges stamped ids like any | ADR-010 |
-| Refusals | the reader listener allows `explain` and `note`; any other type 403 with W21, nothing stored | ADR-010 |
-| Server-side cap (ux 4) | no cap formula in the server: E moves as the session revises, and the formula would live in two files; a fixed backstop instead, 60 stamped entries per server start, then 429 with W34; FR-007 AC 2 checked on the stamps in phase 7 | ADR-010 |
-| Logging refused presses (ux 5) | one stdout line W27 per refusal; not in `feedback.ndjson`; the session counts them with `grep -c` at the end, never reading the output whole, and the report header gives the count (T7) | ADR-010 |
-| Counting presses (ux 6) | confirmed: a press counts when the server stored it ("Sent."); 400, 403, 409, 429 store nothing and do not count | ADR-010 |
-| U in the task | counted by `recheck-task.mjs` (`counts()`), with E, cap and F; cart: E 19, cap 10, F 9, U 5 | ADR-009 |
-| Who closes a stopped reader's tab (ux 2) | the session, by the reader's port: the Browser pane lists each tab with its address; a tab left open can send nothing, as the reader's listener stops accepting at the end | ADR-006, ADR-010; F6 |
-| A tool setup that refuses a navigate with no tab id or a front tab (ux 1) | only whole tools can be left out: `tabs_select` is not in the list; "pass the tab id" stays in the task; a hook that checks each call is untried (the docs do not say whether plugin agents take `hooks`) | ADR-007 |
-| The cloud ask (requirements 4) | with the plugin's copy reader listed, W1b last in the message with the Artifact link; without it no ask; a yes runs F5; the copy goes in a fresh private folder (`mktemp -d`); `recheck-ids.txt` (empty) and `recheck-report.md` go in the output folder next to `model.json`; answers in one revision, the Artifact republished | F5 |
-| The reader address line's format (requirements 3) | `READER_URL http://127.0.0.1:{port}/?token=recheck-{random}`, line 2 of the server's output (W26) | data models |
-| `graph.html` | unchanged; no hand check triggered | Components |
+| # | Question | Answer | Where |
+|---|---|---|---|
+| 1 | Which browsers count, and how the session tells before the ask | The desktop Browser pane only. The session looks for tools named `mcp__Claude_Browser__…` in its own list, loaded or deferred; none, W40; a cloud session, W40's cloud reason. Claude in Chrome left out: the user's own signed-in browser, deferred tools that need `ToolSearch`, nothing measured | ADR-012; T0 |
+| 2 | The real-click option | Not taken: it blocks only a script's `.click()`, not a direct request, and costs a page change with H1-H18; the exact change is kept in the ADR. TC-117 stays | ADR-013 |
+| 3 | The probe: its copy, walk depth, cap, NFR-001's bound, W1's "in minutes" | Probe copy with plants on other elements; the rule from probe numbers to depth, cap, bound and W1, written before the probe; two probes (2026-12-13); each limit is the larger of the two, with a layout cycle estimated from measured parts (no probe pressed a layout point): NFR-001 15 min, 506 calls, 16 min end to end; depth from the second, 10, 12, 9, 5; cap unchanged; W1 holds (ADR-014, both amendments) | ADR-014; plants |
+| 4 | Layout plants: which, where, scorer packet | Gate N = 3 (L1 arrow on an arrow and behind a box, L2 too tall at Fit, L3 a long label cut off); two candidates dropped as not plantable, one tried and dropped as not scorable. The scorer packet: the entries and the report only, plant places unlabelled and shuffled with unplanted places (FR-020 AC 3); its place list is the plants file's "Place" column plus the clean faults | plants |
+| 5 | Whether listing tabs is allowed | Allowed; W43 gains `list tabs` (59 words) | ADR-012 |
+| 6 | README "Needs" cell | `Node.js; the map recheck needs the Claude desktop app's Browser pane` | above |
+| 7 | (resolved in phase 4) `recheck-ids.mjs` stays | - | ADR-010 |
+| 8 | Whether the reader loads its page address before each later flow | Yes: page address, then the flow's address. Seen 2026-12-13: loading only `#flow=<id>` after Fit kept 41%; page address then `#flow=<id>` gave "Only this flow" at 100% | ADR-012; the task's walk step 2 |
 
-Reader rule 2 of the ux spec ("leave the view as found") protected the user's stored view; with the reader on its own origin it cannot touch it, so the task drops the rule and phase 6 writes rules 1 and 3-6.
+The ux spec's own "For phase 5" questions, with the first probe's values (ADR-014; plants, "What the probe measures" items 6-7):
 
-## Claude Code facts relied on
+| # | Question | Answer | Where |
+|---|---|---|---|
+| ux 1 | Which browsers count; does each switch the flow list by click and type (D10), and click an arrow at a point (D2) | The Browser pane only (row 1). The flow list is a `<select>` that does not switch by click or typing, so flows open by their flow address. Arrows are not in the page's tree, so the reader clicks an arrow at a point from a screenshot, as the first probe did at the unlit arrows (ADR-014, amendment 6) | ADR-012; the task |
+| ux 2 | Screenshots a step (D14), the calls and tokens they add, the Fit verdict against the window (D16) | First probe: 35 screenshots for 12 views (plus 1 mistyped, refused call); 137 calls, 150.7k tokens. D16 stays "no": the gate fixes the viewport (1024 × 768 CSS pixels); in use the Fit verdict holds for the reader's window and F names the zoom, so another window may change it: stated, not tested | ADR-014; plants |
+| ux 3 | Listing tabs | Allowed (row 5) | ADR-012 |
+| ux 4 | The real-click option, and D12's other option | Real click not taken (row 2). D12 keeps the note (`reload the page to see it on the full map; "Only this flow" does not show it`); its other option, the open full map taking a moved box (a `graph.html` change with H1-H18), is taken when users miss moved boxes on the first 3 real maps (ux spec D12) | ADR-013; ux spec D12 |
+| ux 5 | Who closes a stopped reader's tab | The reader closes its own; the session closes a stray one, found by its address's port (ADR-012), loading its Browser pane tools with `ToolSearch` first when they are deferred | ADR-012; F4 |
+| ux 6 | The page address before each later flow | Yes (row 8) | ADR-012 |
+| plants 6 | The first screenshot's size; whether `zoom` gave detail | 800 × 600 (shakedown); `zoom` used once in the first probe, a crop only, no added detail (shakedown) | plants |
+| plants 7 | Calls outside the list, `ToolSearch` among them; `tabs_context` | First probe: 1 call outside the list (a mistyped tool name, refused); `ToolSearch` 0; `tabs_context` 0; 0 refused presses; only `explain` and `note` entries | ADR-014 |
 
-Docs read 2026-12-11: sub-agents (`code.claude.com/docs/en/sub-agents`), plugins reference (`/en/plugins-reference`), skills (`/en/skills`), plugin loading (`/en/plugins/loading`).
+## Facts relied on
 
 | Fact | Status | Source |
 |---|---|---|
-| A plugin's `agents` field takes `.md` paths inside the plugin root, starting `./`; it replaces the default `agents/` scan | verified | plugins reference, "Fields", "Path rules" |
-| A marketplace entry with no `plugin.json` is the manifest | verified | plugins reference, "Marketplace entries and the manifest" |
-| `strict: false` with a `plugin.json` present and agents in the entry fails the plugin's load | verified | plugins reference |
-| An entry with `strict: false`, no `plugin.json` and an `agents` list loads | not stated; read from the line above | the owner's check before `main` (T-008) |
-| Plugin agents are named `<plugin>:<agent>` | verified | plugins reference, `name`; this session's agent list |
-| Agent frontmatter `tools` (allowlist), `disallowedTools`, `model`, `background`, `omitClaudeMd` | verified | sub-agents, "Frontmatter reference" |
-| Plugin agents ignore `mcpServers` and `permissionMode` | verified | sub-agents, "Choose the subagent scope" |
-| Plugin agents and `hooks` | not stated in the docs; a hook that limits URLs is untried | - |
-| `tools` takes `mcp__<server>__*` | verified | sub-agents, "Restrict which tools a subagent can use" |
-| `tools` takes exact `mcp__<server>__<tool>` names | not shown in the docs (exact names appear only for `disallowedTools`) | phase 7, TC-101 |
-| A `tools` entry that does not resolve: the launch usually fails, naming it | verified | sub-agents, "Restrict which tools a subagent can use" |
-| A `tools` list that resolves only in part | not stated; one server only, so the case does not arise | - |
-| Subagents inherit the session's MCP tools; a background one keeps every MCP tool, `Read`, `ToolSearch`, and also Bash, Edit, Write | verified | sub-agents, "Available tools" |
-| A per-call `model` alias wins over the definition; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` blocks it | verified | sub-agents, "Choose a model" |
-| Subagents start in the background by default; `background: true` keeps one there when Claude asks to wait | verified | sub-agents, "Run subagents in foreground or background" |
-| `background: true` with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`, `-p` or the Agent SDK | not stated | - |
-| Explore has Bash and MCP tools, no Edit, Write or NotebookEdit, and starts without CLAUDE.md | verified | sub-agents, "Built-in subagents" (why it is not used, ADR-008) |
-| Agent definitions load from managed settings, `--agents`, `.claude/agents/`, `~/.claude/agents/`, plugins, in that order of rank | verified | sub-agents, "Choose the subagent scope" |
-| A skill folder with `.claude-plugin/plugin.json` loads as `<name>@skills-dir` with its agents | verified | skills, "Choose where skills load"; plugin loading |
-| How the skill itself is named under such a plugin | not stated | - (ADR-008, Option A not taken) |
-| A skill's text may tell Claude to call the Agent tool with a type | not stated in the docs; done today (`SKILL.md` L26) and in the loop check | - |
-| A subagent with no `ToolSearch` can call deferred MCP tools in its list | not stated | phase 7, TC-101 |
-| `ToolSearch` lets a subagent call a tool outside its `tools` list | not stated; not granted | - |
-| `omitClaudeMd` needs Claude Code v2.1.271 or later; managed policy files still load | verified | sub-agents, "Frontmatter reference" |
-| `omitClaudeMd` also drops the memory index | not stated | - |
-| A `memory` field adds Read, Write and Edit to a subagent | verified | sub-agents, "Enable persistent memory" |
-| `browser_batch` runs the server's other tools by name | observed in this host's tool description; not in the docs | - (not granted) |
-| Subagents can use the desktop Browser pane | not stated; observed (phase 3 readers, inherited tools) | - |
-| A subagent with an allowlisted Browser pane | not run | phase 7, TC-101 |
-| The Browser pane's page-text tool returns `/api/state` as text | observed here once, scratch cart copy | this phase |
-| The Browser pane lists each tab with its address (token hidden) | observed here | this phase |
-| The Browser pane's tool names `mcp__Claude_Browser__navigate`, `…__get_page_text`, `…__read_page`, `…__find`, `…__computer` | observed in this host's tool list and phase 3's tasks; not in the docs | - |
-| The names of the pane's tools that open, list and close a tab and fill a form | not checked here | T-005 copies them from the host's list; TC-101 |
-| The Browser pane keeps its own sign-ins; the user may import cookies into it | not checked here | phase 7, TC-101 (d) |
-| The Read tool reads a 20,000-character line whole | observed here once | this phase |
+| A general-purpose Sonnet subagent has every `mcp__Claude_Browser__*` tool at once, no `ToolSearch` | observed once | shakedown fact 1 |
+| `tabs_create` fails with the pane closed; `navigate` with no tab id opens the pane and a tab and returns its id; closing the last tab closes the pane | observed | shakedown fact 2; seen here |
+| Screenshots from the pane are 800 × 600; the page viewport 1024 × 768 CSS pixels, ratio 2 | observed | shakedown fact 3; plants, "Viewport" |
+| `zoom` returns a crop of the screenshot, not magnified | observed here | plants |
+| Clicks by ref and at a point arrive as real clicks; a script's `.click()` does not | observed | shakedown fact 5 |
+| The flow list does not switch by click or typing; `#flow=<id>` does | observed | shakedown fact 6; ux local check 2 |
+| Loading only `#flow=<id>` keeps the zoom; the page address first resets it to 100%; "Only this flow" or the full map is stored per address and kept across loads | observed here; read in `graph.html` (`dfw-only-flow`, the `hashchange` handler, `zoom` set only at load) | plants |
+| Every pane call's result lists the tabs with addresses, the token as `REDACTED` | observed here | - |
+| After a navigate, a click at a point is refused until a new screenshot | observed here | plants |
+| `find` misses "Got it" and "Show full map" by those names | observed here | plants |
+| The reader's transcript is its record; a batch's actions count one by one | requirements, "The reader's record" | shakedown fact 4 |
+| A subagent with a forced model (`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`) ignores `model` | verified in the docs (first pass) | sub-agents, "Choose a model" |
+| The pane's tool names | observed in this host's list; not in the docs | - |
 
 Not Claude Code: browser storage is kept per origin, and the port is part of the origin (web platform rule); ADR-006 rests on it.
 
@@ -137,47 +135,62 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 
 | Requirement | Met by |
 |---|---|
-| FR-001, FR-014, FR-018 AC 1, AC 4 | `SKILL.md` item 4 (T0) |
-| FR-002 | `recheck.md` (Agent call), `recheck-task.mjs`, the agent files. AC 4: `SKILL.md` points on yes to `recheck.md`, which runs `recheck-task.mjs` on `recheck-task.md`; the task text is in no file `SKILL.md` loads before a yes |
-| FR-003, FR-018 | the agent files' tool lists; the name rule in `recheck.md`; the manifest's `agents`; ADR-007, ADR-008 |
-| FR-004 | server's reader listener (W26); `recheck.md` (W11 to F5) |
-| FR-005, FR-006, FR-008 | `references/recheck-task.md` |
-| FR-007 | `recheck-task.mjs` `cap()`; the task; W2 |
-| FR-009, NFR-005, NFR-006 | `server.mjs` (AC 5: the backstop and the closed listener); ADR-006, ADR-010 |
-| FR-010, FR-017 | `recheck.md` copy path; `recheck-task.mjs --copy`; `snapshot.mjs` |
+| FR-001, FR-014, FR-018 | `SKILL.md` item 4 (T0) with ADR-012's name check |
+| FR-002 | `recheck.md` (Agent call, ADR-011), `recheck-task.mjs`, `recheck-task.md`; AC 4: the task text is in no file `SKILL.md` loads before a yes |
+| FR-003 | the task (W43, W44, rules 3-6); AC 2: `recheck-folder.mjs` (ADR-015); AC 5: no file outside the skill folder; AC 7, AC 8: the record and section E, phase 7 |
+| FR-004 | server's reader listener (W26); W11 → W41 (F5) |
+| FR-005, FR-006, FR-008, FR-019 | the task draft; ADR-014 (depth, wait) |
+| FR-007 | `recheck-task.mjs` `cap()`; ADR-014 rule 3 |
+| FR-009, NFR-005, NFR-006 | `server.mjs`; ADR-006, ADR-010 |
 | FR-011, FR-013, FR-015, FR-016 | `recheck.md` (FR-013 AC 8: F7) |
-| FR-012 | `recheck-ids.mjs`; `server.mjs` (AC 7: the append) |
-| NFR-003 | T0: 2 lines, 595 bytes, 148.75 tokens by bytes / 4 |
+| FR-012 | `recheck-ids.mjs`; `server.mjs` |
+| FR-020 | plants (gate and probe copies, viewport, N); ADR-014 |
+| NFR-001 | ADR-014 rule 1 and its amendment after probe 2: reader 15 min and 506 calls, 16 min end to end |
+| NFR-003 | T0: 2 lines, 578 bytes, 144.5 tokens by bytes / 4 |
 | NFR-007 | no dependency; tests in the workflow (ADR-005) |
+| NFR-009 | the record (phase 7); the folder check |
 
 ## Consider the opposite
 
 | Decision | Two reasons it could be wrong |
 |---|---|
-| Second port (ADR-006) | A reader that navigates the user's front tab moves it to the reader's port, worse than a shared origin's settings. A tab left open on the reader's port keeps a page that can only fail once the listener stops. |
-| Two agent definitions (ADR-007) | Two more entries, with their tool lists, in every session's agent list may cost more than the skill's own 150 tokens. The allowlisted Browser pane may not work in a subagent at all, or exact names may not resolve; then no page path ships. |
-| The Browser pane only (ADR-007) | Terminal users and anyone outside the desktop app never get the page path. What is left to a misled reader is the pane's own sign-ins, if the user imported any cookies into it: with them it may reach other origins; phase 7 probes a navigate to an address other than 127.0.0.1. |
-| No recheck without the reader definitions (ADR-008) | Most installs may be copies, so most users never see a recheck; W33 is easy to miss. A user who removed the files to turn it off must find W33 again to turn it back on. |
-| Task built by a script (ADR-009) | The template's Markdown layout ties two files to one script; an edit to one breaks the run. Counts the session could give from the map's text may be fine on small maps. |
-| A 60-entry backstop, not the cap, in the server; a log line for refusals (ADR-010) | 60 is three times the largest cap, so a reader past its cap is still stored up to 60, and FR-007 AC 2 is read only in phase 7. The refused count reaches the owner only in the report header, after the run. |
-| `/api/state` for pass 1 | A real map's state may pass a browser tool's default text limit (50,000 characters on the Browser pane), and the reader reads only part. The JSON carries every field, so the reader may ask about the format, not the design. |
+| General-purpose reader (ADR-011) | It holds every tool the session has while it reads text that may hold an injected instruction; the folder check and the record find a break only after it happened. One run in the shakedown is all that shows the pane's tools are there with no `ToolSearch`. |
+| Browser pane only (ADR-012) | Terminal and Chrome-only users never get a recheck. The pane's tool names are not documented; a rename silently turns every ask into W40. |
+| No real-click check (ADR-013) | In the shipped skill a script press is stored like a click and only phase 7 would see it. The page change is small and the check is cheap at run time. |
+| Rule before numbers (ADR-014) | One probe run may be fast or slow by chance; a factor of 1.5 may fail a gate reader for noise, or pass a runaway one. |
+| Folder check script (ADR-015) | It sees only the map folder, and a reader with a shell can change the list file too. Counting publishes and naming its own writes puts more on the session. |
+| Gate N = 3 | L1 and L2 come from one move, so one reader sentence may name both or neither; a long label at step 1 is the first thing every reader sees, which may make L3 too easy. |
 
 ## Risks and open items
 
-- **Read sizes** (phase 9): the cart's state is 7,564 bytes; at about 400 bytes an element, a 115-element map is about 46 KB, near the Browser pane's 50,000-character default. The copy is 81 KB on the cart, 74 KB of it page code. The task tells each reader to read the whole text and to raise the tool's limit or read in parts when cut; "Change details read: o of F" shows a short read.
-- **Agent list cost** (phase 7): measure the two entries' size in a session's agent list.
-- **Exact names, no `ToolSearch`** (phase 7, TC-101): if exact names do not resolve, or the pane's tools cannot be called with no `ToolSearch`, no page path ships; never a wildcard. At run time an Agent call error runs F5 once.
-- **The pane's tab and form tool names** (T-005): not checked here; copied from the host's list and recorded in T-005's PR.
-- **No URL limit** (ADR-007): "only 127.0.0.1" holds by task text; a hook is the one open way to close it, untried.
-- **Claude in Chrome and browser automation servers**: left out of the page reader's tools (ADR-007); no opt-in in this item.
-- **Cart counts** (checked here on the example model): flows 2, steps 10, E 19, cap 10, F 9, U 5 with each step's main arrow only (4 if `also` arrows counted).
-- **A bare reader type whose tools line differs from the shipped one**: after a yes, that path does not run; when neither type passes, nothing runs, and phase 6 writes the one chat line for it, with its length check.
-- **Hand-over to the count owner** (FR-015 AC 2, FR-012 AC 3): report rechecked maps apart. The server appends each stamped id as it stores it, so a dead session's ids file is right; `recheck-ids.mjs` still rebuilds it.
-- **The manifest's `agents` entry** (T-008): CI checks its shape only; the owner installs from the branch and sees the skill and both agents load before merging into `main`; reverting T-008 is the rollback.
+- **Listing tabs**: closed by the phase 5 panel: W43, FR-003's allowed list, its AC 7 and decision "Limits" all name it.
+- **The probe** (ADR-014, 2026-12-13): the first probe ran none of the task's changes after it (task draft, "Changed after the probe"); the second ran changes 1-6 on the probe copy (ADR-014, amendment). Both waited 20 s before each re-read: the record's call times are send times, and calls sent in one message run one after the other (first read as a 10 s wait; corrected after probe 2). Changes 7-9 came after probe 2 and no probe ran them: TC-128 on a probe copy is their first run, before the gate. The layout cycle in NFR-001's limits is an estimate: no probe pressed a layout point.
+- **Probe and gate plants share the move kind** (a box moved far to make a map too big at Fit), on different boxes and axes (gate: tall; probe: wide). PL1 lies on the arrows of the gate's P2 and P3 (plants file, "Probe copy").
+- **A reused port** keeps its stored view in the pane's profile: the task checks the button text and "Got it" is closed only when shown.
+- **Draft files in the map folder**: SKILL.md does not say where drafts go; the session names any it keeps in the folder to `recheck-folder.mjs after`, or keeps them outside (a design note for phase 6's `recheck.md`).
+- **The X render** (spec proof T6, T7, T8) uses a box cut off at the right edge as a fixable fault; at this viewport that is not plantable and, in "Only this flow", it is the page's own (W46). Left as an example; noted for the ui and qa phases.
+- **Cart counts**: flows 2, steps 10, E 19, cap 10, F 9, U 5, V 12.
 
 ## Turning it off
 
-Remove the two agent files from the agents folder they were copied to: with no reader definition listed, step 3 asks nothing and nothing of the recheck runs (ADR-008). On a plugin install the files come with the plugin; this item adds no other switch. Removing only `recheck-reader.md` leaves the copy path (W1b).
+No switch is added: with no Browser pane the ask is W40 and nothing runs; a no, or no answer, runs nothing; the ask comes once a map.
+
+## Not changed here
+
+- Requirements FR-003 and decision "Limits": listing tabs added by the phase 5 panel (requirements, "Review changes").
+- The ux spec and the user stories may still name the copy path or agent files where the requirement change did not reach; not in this phase's files.
+- The test strategy's TC-101 to TC-106 (agent definitions, copy path) and section 7; the dev plan. Their phases rewrite them from this design.
+
+## Spec proof edits (2026-12-13)
+
+1. T0: "a browser tool that opens and screenshots this page in its own tab" became the Browser pane's tool prefix, and W40's first reason became `this session has no Browser pane to open the map's page`: 578 bytes (was 599); T0's note, part 1's `why` row, the M1 renders and the length rows follow.
+2. W43 gains `list tabs;` (59 words, was 57); part 3's length row.
+3. W48 (new): `Folder check: {result}.` at the end of the report's path line; part 1 row; the T7 renders' path lines; length and pinned-test rows.
+4. W49 (new): `Look first at: the folder check, {k} other change(s).` in place of W23 when the folder check finds other changes; length and pinned-test rows.
+5. T6 note: the tool names in E are the Browser pane's (ADR-012). O's Fit zoom 92% became the measured 66%. O's section E counts follow the new walk (3 navigates, two waits a re-read); X's navigates 3 became 5 (the reload before its layout look).
+7. T8: a short render of W48's other form and W49 as the summary's second line.
+6. The intro of the spec proof names phase 5's rerun.
+8. Phase 5 panel: W10 gains `: page layout`, the C mark of a W46 line; X's report and summary C lines follow (20 words, was 18); the pinned test reads "W10 in its 4 forms".
 
 ## Questions and answers
 
@@ -185,43 +198,29 @@ Automatic mode: no one was asked. Each question a step of the architect skill as
 
 | Step | Question | Answer | Source |
 |---|---|---|---|
-| 1 | Which inputs? | The spec (requirements first: phase 5 questions, review changes), ux spec, spec proof, stories; validation results, loop check, product research, the H31 patch; the skill's code and tests; ADR-001 to ADR-005 | the run's task |
-| 1 | The architecture research file the skill expects is missing: run the skills library's research step first? | No: the run has no architecture research phase; the product research (subagent, model, browser facts), the validation results and the loop check stand in, as the run's task lists them | the run's task; initiative brief, Route |
-| 1 | Recommended patterns, stack, trade-offs chosen at the phase 3 gate? | Extend the skill's Node scripts with no dependency; BUILD on the validated subset, page loop exploratory with the report as floor; server stamp by a second address (H31) | validation results, "Commit decision"; requirements, carried constraints |
-| 1 | Confidence ceiling? | Low; ADRs on unverified Claude Code facts are provisional | requirements header; validation results |
-| 1 | Does the direction meet every FR; conflicts with NFRs or ADRs? | Yes (trace above); no conflict with ADR-001 to ADR-005; ADR-005 (tests in the workflow) is reused | requirements; `specs/40-decisions/` |
+| 1 | Which inputs? | The requirements (requirement change, rerun rulings, "For phase 5"), ux spec, spec proof; the change brief and rulings; the shakedown facts; the skill's code; ADR-006 to ADR-010 | the run's task |
+| 1 | The architecture research file the skill expects is missing: run research first? | No: this run has none; the shakedown and this phase's render stand in | the run's task |
+| 1 | Confidence ceiling? | Low; ADR-014 accepted after the probe walk | requirements header |
+| 1 | Does the direction meet every FR; conflicts? | Yes (trace); one gap: FR-003's list and listing tabs, closed by the phase 5 panel | requirements |
 | 1 | Checkpoint: confirm the direction | Not asked: no human in this run | Automatic mode |
 | 2 | Components, boundaries, flows, consider the opposite? | Tables above | this file |
-| 2 | External integrations behind an adapter? | Claude Code and the browser tools sit behind the agent definitions' tool lists; the count behind `recheck-ids.txt` | this file, Boundaries |
+| 2 | External integrations behind one check? | The Browser pane behind the name test and the task; the count behind `recheck-ids.txt` | Boundaries |
 | 2 | Checkpoint: confirm the design | Not asked: no human in this run | Automatic mode |
-| 3 | Entities with owners, lifecycle; API contracts with errors, rate limits, versioning? | Data models and API contracts files; local only, no versioning, no rate limit | those files |
-| 3 | Checkpoint: confirm models and contracts | Not asked: no human in this run | Automatic mode |
-| 4 | Which decisions need an ADR; numbering? | Five, ADR-006 to ADR-010, numbered after ADR-005, in ADR-005's format | `specs/40-decisions/` |
-| 4 | Checkpoint: confirm the ADRs | Not asked: no human in this run | Automatic mode |
-| 5 | Where to write? | The Setup section's paths: `specs/30-architecture/map-recheck-*.md` and a new `index.md`, not the skill's `components.md` and others; a `30-architecture` row in `specs/index.md`; ADR rows in `specs/40-decisions/index.md` | initiative brief, Setup |
-| 5 | Front matter `status`? | `draft` for the architecture files; ADRs `accepted` (with `provisional` where marked), as ADR-001 to ADR-005 | step 5; existing ADRs |
-| 6 | Branch, staging, message? | This run's own phase 5 branch, files staged by path, a `[phase 5] …` message, in place of the skill's default branch, staging and message | the run's task; run rules |
-| 7 | Approval? | Reported to the session that started this run; no human approval in this run | Automatic mode |
-| - | Spec proof kept true? | T0 reworded (names the `recheck-reader` agent; 596 bytes, then 595 after the phase 5 review); T6's section E for the readers' setup; part 1 sources for E, cap, F, U; wordings W26-W33 with length rows and pinned tests (W34-W36 after the review); pinned tests pointed at `references/recheck.md` or `references/recheck-task.md` | `../20-product/map-recheck-spec-proof.md` |
+| 3 | Entities, contracts, errors, rate limits, versioning? | Data models and API contracts files; local only, no versioning, no rate limit | those files |
+| 3 | Checkpoint | Not asked | Automatic mode |
+| 4 | Which decisions need an ADR; numbering? | Five, ADR-011 to ADR-015; ADR-007 and ADR-008 superseded by a status line; next number 016 | the run's task; `specs/index.md` |
+| 4 | Checkpoint | Not asked | Automatic mode |
+| 5 | Where to write? | `specs/30-architecture/map-recheck-*.md` revised in place, the task draft new; ADRs in `specs/40-decisions/`; plants in `specs/70-qa/map-recheck-plants/`; index rows added | the run's task |
+| 5 | Front matter `status`? | `draft` for the architecture files; ADRs `accepted` (ADR-014 after the probe walk), ADR-007 and ADR-008 `superseded` | step 5; existing ADRs |
+| 6 | Branch, staging, message? | This run's branch, files staged by path, in place of the skill's default branch and `git add -A` | the run's task; run rules |
+| 7 | Approval? | Reported to the session that started this run | Automatic mode |
 
-## Phase 5 review changes
+## First pass review rulings, after the rerun
 
-The phase 5 review's rulings Q1-Q15 (written "ruling Qn", apart from the reader's questions Q1-Q4), one line each: what changed and where.
-
-- **Ruling Q1** The page reader uses the desktop Browser pane only; Claude in Chrome dropped, no opt-in; no Browser pane, no page path: ADR-007 (Context, Decision, Risks: the pane's own sign-ins, the non-local navigate probe, a hook as the one open way); components (summary, table, Boundaries, F1, facts "Plugin agents and `hooks`: not stated", Consider the opposite, Risks); ADR-006 Risks; requirements decision "Reach", FR-001, FR-004; spec proof W1 and W1b "Where", T0, T1; TC-101 (d), TC-102.
-- **Ruling Q2** Exact Browser pane tool names, no wildcard, no `disallowedTools`, no `ToolSearch`: ADR-007 Option E taken, Option B's con reworded, Option D's two-server partial list noted; data models ReaderDefinition (four names to copy in T-005); components facts (exact names not shown in the docs, TC-101 decides, fail closed); the two checks before W1 (ADR-007, F1, T0); FR-003; spec proof T6 section E and the W31, W32 pinned test; TC-012, TC-101 (a)-(c) and the tool-list diff, TC-116; dev plan Gap 1.
-- **Ruling Q3** No Explore; no reader definition, no ask; removing the files is the off switch: ADR-008 (title, Decision B and D, Explore rejected with its reason) and the ADR index; components F1, F5, "Turning it off"; data models; api contracts "Agent call"; requirements decisions "Fallback" and "Limits", FR-001, FR-003, FR-010, FR-018 (new AC 4); W33 reworded; T0's copy reader condition; TC-106 rewritten.
-- **Ruling Q4** Exact agent name: `design-flow-walkthrough:recheck-reader` first, a bare name only when its tools line equals the shipped one, the same for the copy reader: ADR-007; api contracts "Agent call"; components F2, F5; data models; FR-018; TC-012 (the agent side), TC-016 (the session side, T-006's file, since no two tasks share a test file).
-- **Ruling Q5** A 60-entry backstop (429, W34) and the reader's listener stopping when the recheck ends: ADR-010 (title, Context, options, Decision, reworded reason for no cap formula) and the ADR index; ADR-006 Decision; api contracts (check order, 403 `Invalid session` after the end); components F3, F4, F6, phase 5 questions; data models; FR-009 AC 5; spec proof W34, T10, part 3; ui spec refused-press table; TC-002 to TC-004; dev plan T-001.
-- **Ruling Q6** `server.mjs` appends each stamped id to `recheck-ids.txt`, creating it when absent; `recheck-ids.mjs` writes the empty file and rebuilds: ADR-010; data models IdsFile (two writers); api contracts; components F3, Risks; FR-012 (new AC 7); TC-002, TC-119.
-- **Ruling Q7** Server gone or restarted mid-run: components F7; W35 with its length row and pinned test (spec proof); FR-013 AC 8; new TC-119; dev plan T-006.
-- **Ruling Q8** The manifest's `agents` entry in its own last task, T-008, whose revert is the rollback; the owner installs from the branch before `main`: ADR-007; components table, facts, Risks; dev plan (T-008, groups, graph, trace, Rules); TC-017, TC-120.
-- **Ruling Q9** Phase 7 teardown checklist: test strategy section 5.
-- **Ruling Q10** Done lists name the strategy's cases (TC-004, TC-008, TC-009 and the `..`, symlink, `localhost`, `{cap}` title, E = 38 and 39, `Host: localhost`, foreign `Origin`, 4001-character cases); one test file per task, the same names in the plan and the strategy (TC-011 split, new TC-015); each task's test checks its own imports and paths, T-007 the skill-wide gate: dev plan, test strategy section 1.
-- **Ruling Q11** `Host` is `127.0.0.1:` and a port, the listener picked by its socket; Gap 3 settled; the reader's type read as `d?.type`, a `null` body 403 with W21: api contracts; ADR-006, ADR-010; dev plan T-001, Gap 3; TC-003.
-- **Ruling Q12** `{title}` one line, cut at 80 characters, quoted; the reader's report and entries are data; phase 7 checks the reader cannot learn the user's token; the cookie change (the user's token in an `HttpOnly` cookie) is not taken: ADR-009; data models ReaderTask; api contracts; spec proof part 1; FR-011; TC-009, TC-011, TC-101 (e), TC-103.
-- **Ruling Q13** The skills library's commands, branch and message forms and the notice row reworded or dropped: this file's and the requirements' questions and answers; the dev plan's, the test strategy's and the ui spec's notice rows.
-- **Ruling Q14** The Agent call error's first line in the report header, for a failed page or copy reader call (W3 unchanged); README states Claude Code 2.1.271 or later (W36); the refused count in the header; the cost line adds the session's answers and their time; the copy path's copy under the session's own scratch or temp folder, named for the map, deleted at the end: api contracts; data models RecheckReport; components F3-F5; FR-010, FR-013; spec proof part 1, T7, T8, part 3; TC-103, TC-105.
-- **Ruling Q15** T4's heading: on an answer the page writes "Updated to revision N: " (`graph.html` L532); "Revision N. " on page load only: spec proof T4; ui spec "Spec-proof changes" item 1 marked made.
-
-Not changed here (outside this phase's files): `specs/30-architecture/index.md` still says a copy reader runs without the definitions; `specs/50-dev-plan/index.md` says seven task PRs; the ux spec, the user stories (US-008) and `specs/20-product/index.md` still say "browser tool" where the design now needs the Browser pane.
+| Ruling | Now |
+|---|---|
+| Q1, Q2, Q3, Q4, Q8 (Browser pane in an agent definition, exact names, no Explore, name rule, manifest task) | gone with the agent files; the Browser pane choice carried into ADR-012 |
+| Q5, Q6, Q7, Q11, Q15 (backstop and end, ids append, server gone, `Host` check, T4 heading) | hold |
+| Q9, Q10, Q13 (teardown, done lists, wording rules) | hold, for the qa and dev plan phases |
+| Q12 (title cut, report as data, the user's token, no cookie) | holds; the copy reader part gone |
+| Q14 (error line in the header, README version, refused count, cost line, copy folder) | the refused count and cost line hold; the copy reader and README version parts gone |

@@ -6,10 +6,11 @@ created: 2026-12-11
 
 # 30-architecture
 
-The map recheck run: on yes, the session builds the reader's task with a script and starts one Sonnet reader from a shipped agent definition with no shell and no file-write tool. The page reader reads the model at its own address, then walks the page on a second port in the desktop Browser pane, where the server stamps its entries and refuses all but "Explain this" and "Ask / comment". Without the Browser pane, the copy reader reads the read-only copy; with no reader definition installed, no recheck is offered. `graph.html` does not change.
+The map recheck run, revised 2026-12-13: on yes, the session builds the reader's task with a script, lists the map folder, and starts one general-purpose Sonnet subagent with the task as its prompt. The reader uses only the desktop Browser pane, in a tab of its own on a second port: it looks at each step's first view and each flow's full map in screenshots and asks through "Explain this" and "Ask / comment"; the server stamps its entries and refuses the rest. At the end the session checks the map folder for changes not its own or the server's. No agent files, no copy path; `graph.html` does not change.
 
 | File | What |
 |---|---|
-| [map-recheck-components.md](map-recheck-components.md) | Recheck of a new map: components, boundaries, data flows, answers to the phase 5 questions, Claude Code facts with their status, requirements trace, questions and answers |
-| [map-recheck-data-models.md](map-recheck-data-models.md) | Recheck of a new map: the feedback entry's stamp, the ids file, the report, the reader's address, counts, task, agent definitions, server output |
-| [map-recheck-api-contracts.md](map-recheck-api-contracts.md) | Recheck of a new map: HTTP on the two listeners, the scripts' command lines, the Agent call |
+| [map-recheck-components.md](map-recheck-components.md) | Recheck of a new map: what goes, stays and is new; components, boundaries, data flows, answers to the phase 5 questions, facts with their status, requirements trace, spec proof edits, questions and answers |
+| [map-recheck-data-models.md](map-recheck-data-models.md) | Recheck of a new map: the feedback entry's stamp, the ids file, the folder list, the report, the reader's address, counts, task, server output |
+| [map-recheck-api-contracts.md](map-recheck-api-contracts.md) | Recheck of a new map: HTTP on the two listeners, the scripts' command lines, the folder check, the Agent call |
+| [map-recheck-reader-task-draft.md](map-recheck-reader-task-draft.md) | Recheck of a new map: the reader's task as phase 6 ships it, with its placeholders; the probe walk runs it |

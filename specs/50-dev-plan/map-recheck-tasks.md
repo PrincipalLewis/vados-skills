@@ -2,11 +2,14 @@
 title: "Tasks: recheck of a new map by a reader with no context"
 status: draft
 created: 2026-12-11
+revised: 2026-12-13 (requirement change 2026-12-12: tasks T-009 to T-013; phase 5 panel; phase 5 probe 2)
 source: specs/30-architecture/map-recheck-components.md
 confidence: Low
 ---
 
 # Task Breakdown
+
+Two parts. **First pass**, T-001 to T-008: done, merged into `feature/map-recheck` (issues in the table below); its sections are kept as written, and the table's last column says which later task changes each. **Requirement change 2026-12-12**, T-009 to T-013: the second part, [below](#requirement-change-2026-12-12-tasks-t-009-to-t-013). Where the two parts differ, the second wins.
 
 Inputs: [`../20-product/map-recheck-requirements.md`](../20-product/map-recheck-requirements.md) (each criterion tagged CI, phase 7 run or Phase 9), [`../20-product/map-recheck-spec-proof.md`](../20-product/map-recheck-spec-proof.md) (wordings W1-W39, Q1-Q4, outputs T0-T11, pinned tests), [`../20-product/map-recheck-ux-spec.md`](../20-product/map-recheck-ux-spec.md), [`../20-product/map-recheck-ui-spec.md`](../20-product/map-recheck-ui-spec.md) (the chat outputs' form), [`../30-architecture/`](../30-architecture/index.md), ADR-006 to ADR-010, [`../70-qa/map-recheck-test-strategy.md`](../70-qa/map-recheck-test-strategy.md) (the TC cases each task's done names).
 
@@ -17,7 +20,7 @@ Rules for every task:
 - Each task's test checks its own files' imports and paths: a `.mjs` file imports only `node:` modules and files in the skill folder, and each path a file names resolves inside the skill folder. T-007's test is the first skill-wide gate: it runs those checks over the whole skill folder, which is whole only then.
 - `live/graph.html`, `live/feedback.mjs`, `live/publish.mjs`, `live/model.mjs`, `live/snapshot.mjs`, `live/page.mjs` and `.github/workflows/test.yml` stay unchanged. No dependency, no `package.json`.
 - Examples and fixtures use only the cart model (`references/example-model.json`) and made-up ids, as T9 and T11 do.
-- **The owner's pre-merge check.** Before the owner merges the item PR into `main`, the owner installs the plugin from the branch and sees the skill and both agents load (test strategy, TC-120). It is not a task's done; phase 8 carries it to the item PR.
+- **The owner's pre-merge check.** Before the owner merges the item PR into `main`, the owner installs the plugin from the branch and sees the skill and both agents load. It is not a task's done; phase 8 carries it to the item PR. Removed 2026-12-12 with TC-120: the manifest goes back to `main`'s (TC-017, TC-117), so no install check is left.
 
 ## Summary
 
@@ -41,16 +44,16 @@ The phases below follow the skill's rule (critical path first); this table is th
 | G4 | T-007 | T-006 merged | none |
 | G5 | T-008, the last PR | T-007 merged | none |
 
-| Task | Issue | Files (skill paths under `skills/design-flow-walkthrough/`, tests under `tests/design-flow-walkthrough/`) | Test strategy cases |
-|---|---|---|---|
-| T-001 | #43 | `live/server.mjs` (changed); `scripts.test.mjs` (changed: one line); `recheck-server.test.mjs` (new) | TC-001 to TC-005 |
-| T-002 | #44 | `live/recheck-ids.mjs` (new); `recheck-ids.test.mjs` (new) | TC-006, TC-007 |
-| T-003 | #45 | `references/recheck-task.md` (new); `recheck-task-text.test.mjs` (new) | TC-015 |
-| T-004 | #47 | `live/recheck-task.mjs` (new); `recheck-task-script.test.mjs` (new) | TC-008, TC-009 |
-| T-005 | #46 | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md` (new); `README.md` (changed); `recheck-agents.test.mjs` (new) | TC-012, TC-013 |
-| T-006 | #48 | `references/recheck.md` (new); `recheck-session.test.mjs` (new) | TC-011, TC-016 |
-| T-007 | #49 | `SKILL.md` (changed: step 3 item 4); `recheck-skill.test.mjs` (new) | TC-010, TC-014 |
-| T-008 | #50 | `.claude-plugin/marketplace.json` (changed); `recheck-manifest.test.mjs` (new) | TC-017 |
+| Task | Issue | Files (skill paths under `skills/design-flow-walkthrough/`, tests under `tests/design-flow-walkthrough/`) | Test strategy cases | Status |
+|---|---|---|---|---|
+| T-001 | #43 | `live/server.mjs` (changed); `scripts.test.mjs` (changed: one line); `recheck-server.test.mjs` (new) | TC-001 to TC-005 | done; unchanged by the change |
+| T-002 | #44 | `live/recheck-ids.mjs` (new); `recheck-ids.test.mjs` (new) | TC-006, TC-007 | done; unchanged by the change |
+| T-003 | #45 | `references/recheck-task.md` (new); `recheck-task-text.test.mjs` (new) | TC-015 | done; changed by T-009 |
+| T-004 | #47 | `live/recheck-task.mjs` (new); `recheck-task-script.test.mjs` (new) | TC-008, TC-009 | done; changed by T-009 |
+| T-005 | #46 | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md` (new); `README.md` (changed); `recheck-agents.test.mjs` (new) | TC-012, TC-013 | done; superseded by T-012 (files removed) and T-013 (README cell) |
+| T-006 | #48 | `references/recheck.md` (new); `recheck-session.test.mjs` (new) | TC-011, TC-016 | done; changed by T-011 |
+| T-007 | #49 | `SKILL.md` (changed: step 3 item 4); `recheck-skill.test.mjs` (new) | TC-010, TC-014 | done; changed by T-013 (item 4) and, in its test file, by T-009, T-011, T-012 |
+| T-008 | #50 | `.claude-plugin/marketplace.json` (changed); `recheck-manifest.test.mjs` (new) | TC-017 | done; superseded by T-012 |
 
 ## Phase A — MVP
 
@@ -203,9 +206,9 @@ Measurement plan: no instrumentation task. Its sources are the stamp and the ids
 | Task | Risk | Mitigation |
 |---|---|---|
 | T-001 | UNCERTAIN: the second listener is provisional (ADR-006). Phase 3 tested the stamp on one port, by HTTP only. The end signal is phase 6's pick | CI tests both listeners, the backstop and the close by HTTP; FR-009 AC 3 (a browser at the reader's address) is a phase 7 ship gate |
-| T-005 | EXTERNAL: the Browser pane's tool names come from one host's lists, not the docs, and four are not yet checked. Exact names in `tools` are not shown in the docs; an allowlisted Browser pane in a subagent has not been run | the PR records each name from the developer's session; TC-101 decides; if exact names do not resolve, no page path ships (fail closed), never a wildcard; at run time an Agent call error runs the copy path (T-006) |
-| T-003 | EXTERNAL: the tab and URL limits hold by task text only; the Browser pane's own sign-ins, if the user imported cookies into it, are reachable | only the pane's tools, by name; rules 1 and 3-6; Security review of the text; phase 7's navigate to an address other than 127.0.0.1 (TC-101) |
-| T-008 | EXTERNAL: CI checks the manifest's shape only; a bad `agents` entry fails the whole plugin's load | its own last PR, so a revert is the rollback; the owner's pre-merge install check (TC-120) |
+| T-005 | EXTERNAL: the Browser pane's tool names come from one host's lists, not the docs, and four are not yet checked. Exact names in `tools` are not shown in the docs; an allowlisted Browser pane in a subagent has not been run | the PR records each name from the developer's session; the record check (TC-122) decides (TC-101 removed 2026-12-12); if exact names do not resolve, no page path ships (fail closed), never a wildcard; at run time an Agent call error runs the copy path (T-006) |
+| T-003 | EXTERNAL: the tab and URL limits hold by task text only; the Browser pane's own sign-ins, if the user imported cookies into it, are reachable | only the pane's tools, by name; rules 1 and 3-6; Security review of the text; phase 7's record check of every `navigate` address (TC-122) |
+| T-008 | EXTERNAL: CI checks the manifest's shape only; a bad `agents` entry fails the whole plugin's load | its own last PR, so a revert is the rollback; TC-017 and TC-117 (TC-120 removed 2026-12-12) |
 | T-003, T-004 | A placeholder renamed in one file and not the other (ADR-009) | the script refuses an unknown placeholder or a missing block, with a test in T-004 |
 | T-006, T-003 | UNCERTAIN: a wording or a test name changed in one of this plan, the qa strategy and the spec proof and not the others | each task names its test file and TC cases (table above), the same as the strategy's; a changed wording lands in the task that owns its pinned test (trace above); phase 6 reads the qa strategy before T-003 and T-006 |
 | T-007 | T0 is 5 bytes under its cap; another run may edit step 2 of `SKILL.md` | measure on content after every reword; pin only the re-read paragraph; if another run changes it, rebase and settle with that run's owner |
@@ -244,4 +247,244 @@ Automatic mode: no one was asked. Each question a step of the dev-plan skill ask
 | 4 | What counts as done? | CI-tagged criteria passing in the workflow on the task PR, the strategy's named cases included; phase 7 run criteria never | the run's task; requirements, tags |
 | 4 | `graph.html` and `SKILL.md`? | `graph.html` unchanged by every task. `SKILL.md` gets T0 only (2 lines, 595 bytes, 148.75 tokens), in T-007 | the run's task; spec proof T0 |
 | 5 | Commit and push to the skill's default branch? | Skipped: the qa and ui skills share this worktree, so the orchestrator commits each skill's files apart | the run's task |
+| 6 | Approval? | Reported to the session that started this run; no human approval in this run | Automatic mode |
+
+# Requirement change 2026-12-12: tasks T-009 to T-013
+
+Inputs: requirements, "Requirement change 2026-12-12" and "Review changes" (rerun R1-R11, the probe line); spec proof (W1-W49 less the removed, Q1-Q6, T0-T11, part 3's pinned tests); ux spec, "Interaction design"; [`../30-architecture/`](../30-architecture/index.md) (components, "What goes, what stays, what is new"; data models; API contracts; [`map-recheck-reader-task-draft.md`](../30-architecture/map-recheck-reader-task-draft.md)); ADR-011 to ADR-015, with ADR-006, ADR-009 and ADR-010 kept; the skill's code and tests on `feature/map-recheck`. The plants (`../70-qa/map-recheck-plants/`) and the gate are phase 7's: no task here.
+
+## Rules for the change's tasks
+
+- One task, one PR into `feature/map-recheck`, reviewed alone by an Architect and a Security reviewer.
+- **Done** means the task's CI criteria pass in the repo's `test` workflow (Node 22) on its PR, with the whole suite green: the workflow runs every test on every PR, so each task leaves every test file passing. Tests never run on a laptop. Phase 7 run criteria are never a task's done ("Requirements trace").
+- Tasks share a file only in a chain, merged one after another, never in parallel: `recheck-skill.test.mjs` (T-009, T-010, T-011, T-012, T-013) and `README.md` (T-012, T-013). Each edits only the checks its task names, rebased on the last merged one.
+- Unchanged: `live/graph.html` (ADR-013; the hand checks H1-H18 are not triggered), `live/server.mjs`, `live/recheck-ids.mjs`, `live/feedback.mjs`, `live/publish.mjs`, `live/model.mjs`, `live/snapshot.mjs`, `live/page.mjs`, `.github/workflows/test.yml`, and the tests `recheck-server.test.mjs`, `recheck-ids.test.mjs`, `scripts.test.mjs`. No dependency, no `package.json`.
+- Examples and fixtures use only the cart model (`references/example-model.json`) and made-up ids.
+- Between T-009 and T-013 the feature branch's recheck does not run end to end (the session file and the task script change in different PRs). Phase 7 starts after T-013.
+- TC ids are the test strategy's, revised beside this plan with these test file names (table below). Done criteria also name the spec proof's pinned rows and FR criteria.
+- The owner's pre-merge install check (first part's rules) has no agent file to load now; the test strategy removes it with TC-120: the manifest goes back to `main`'s (TC-017, TC-117).
+
+## Summary
+
+| Metric | Value |
+|---|---|
+| Total tasks | 5 (S 2, M 1, L 2, XL 0) |
+| Critical path length | 4 tasks: T-009 → T-011 → T-012 → T-013 |
+| Phase A (MVP) | 4 tasks: P0 on the critical path |
+| Phase B (Full) | 1 task: T-010, P0 off the critical path |
+| Phase C (Polish) | 0 tasks: FR-016 and FR-017 (P2) are lines of T-011 |
+
+## What goes
+
+| What goes | Where today | Pins that go with it | Task |
+|---|---|---|---|
+| The page reader's agent file | `agents/recheck-reader.md` | W31; its tools, model and name checks (`recheck-agents.test.mjs`) | T-012 |
+| The copy reader's agent file | `agents/recheck-copy-reader.md` | W32; its `Read` check | T-012 |
+| The manifest's `agents` entry | `.claude-plugin/marketplace.json` | "lists both reader files under `agents`", "name is its file stem" (`recheck-manifest.test.mjs`) | T-012 |
+| The W33 install line | `README.md`, under the copy install | W33 (`recheck-agents.test.mjs`) | T-012 |
+| The "Needs" cell's Claude Code version (W36) | `README.md`, skills table | W36 (`recheck-agents.test.mjs`, deleted by T-012) | T-013 writes the new cell |
+| The check that `agents/` holds the two files | `recheck-skill.test.mjs` | that check | T-012 |
+| The agent and README tests | `recheck-agents.test.mjs` | the whole file | T-012 |
+| `--copy`, its inside check (W30), its control-character refusal and usage form | `live/recheck-task.mjs` | W30 and the copy tests (`recheck-task-script.test.mjs`); the `LINES_OK` line of the inside check (`recheck-skill.test.mjs`) | T-009 |
+| The state address, `{stateAddress}` | `live/recheck-task.mjs`, `references/recheck-task.md` | "holds the two reader addresses" | T-009 |
+| Pass 1, the `recheck-copy` block, W7's and W10's copy forms | `references/recheck-task.md` | the two-block and copy-block tests (`recheck-task-text.test.mjs`) | T-009 |
+| The copy path (section 3), its report and summary forms, the cloud note, W3 and its 5 reasons, W17, W11 running the copy path | `references/recheck.md` | W3, W17, copy delete, W11 copy run (`recheck-session.test.mjs`) | T-011 |
+| The reader type rules, W37, W38, the Claude Code version line | `references/recheck.md` | the type, tools-line, W37, W38 tests; the four names in `TYPES` (`recheck-skill.test.mjs`) | T-011 |
+| W1b's swap, the `recheck-copy-reader` condition, the shell line | `SKILL.md` step 3 item 4 | W1b, swap, condition and shell tests (`recheck-skill.test.mjs`) | T-013 |
+
+## Merge order and parallel groups
+
+The phases below follow the skill's rule (critical path first); this table is the order phase 6 runs them.
+
+| Group | Tasks | Starts after | Files shared with another task |
+|---|---|---|---|
+| G6 | T-009, then T-010 (built beside T-009, merged after it) | - | `recheck-skill.test.mjs` (allowlist lines: T-009's two, T-010's one) |
+| G7 | T-011 | T-009, T-010 merged | `recheck-skill.test.mjs` (T-009, T-010, T-012, T-013) |
+| G8 | T-012 | T-011 merged | `recheck-skill.test.mjs`; `README.md` (T-013) |
+| G9 | T-013, the last PR | T-012 merged | `recheck-skill.test.mjs`; `README.md` |
+
+| Task | Issue | Files (skill paths under `skills/design-flow-walkthrough/`, tests under `tests/design-flow-walkthrough/`) | Pinned rows (spec proof part 3) | Test strategy cases |
+|---|---|---|---|---|
+| T-009 | - | `references/recheck-task.md`, `live/recheck-task.mjs` (changed); `recheck-task-text.test.mjs`, `recheck-task-script.test.mjs` (changed); `recheck-skill.test.mjs` (changed: two allowlist lines) | W4, W45, W46; W6-W8; W9, W10, W18; W11 (task part); Q1-Q6; W42, F form; W43, W44; E form; re-reads, press call; cap; W29 | TC-008, TC-009, TC-015 |
+| T-010 | - | `live/recheck-folder.mjs` (new); `recheck-folder.test.mjs` (new); `recheck-skill.test.mjs` (changed: one allowlist line) | W48 (the script's part) | TC-018 |
+| T-011 | - | `references/recheck.md` (changed); `recheck-session.test.mjs` (changed); `recheck-skill.test.mjs` (changed: the `subagent_type` check) | W2, W5, W12, W13, W14, W15, W16, W19, W20, W22-W25, W35, W39, W41 (session part), W47, W48 (session form), W49; list heads; header and cost forms | TC-011, TC-020; TC-014's `subagent_type` row |
+| T-012 | - | `agents/recheck-reader.md`, `agents/recheck-copy-reader.md`, `recheck-agents.test.mjs` (deleted); `.claude-plugin/marketplace.json`, `README.md`, `recheck-manifest.test.mjs`, `recheck-skill.test.mjs` (changed) | manifest | TC-017; TC-013's "no line copies agent files"; TC-014's "no `agents/` folder" |
+| T-013 | - | `SKILL.md` (changed: step 3 item 4); `README.md` (changed: the "Needs" cell, the recheck line); `recheck-skill.test.mjs` (changed) | W1, W40; Removed 2026-12-12 | TC-010, TC-019; TC-013's "Needs" cell and recheck line; TC-014's other rows, as today |
+
+Issues: opened when phase 6 starts the task, as in the first part.
+
+## Phase A — MVP
+
+### T-009: Replace the reader's task with the draft's one block, and fill its new values
+**Requirements:** FR-002 (AC 2 by construction), FR-003 AC 6, FR-004 AC 6 (task side), FR-005, FR-006, FR-007 AC 1, FR-008, FR-013 (the report form A-F), FR-019 AC 2 (the F form); US-002 to US-005, US-016, US-018
+**Component:** `references/recheck-task.md`, `live/recheck-task.mjs` (ADR-009 with one block, ADR-011, ADR-012, ADR-014; data models, ReaderTask and Counts; API contracts, "CLI: `live/recheck-task.mjs`")
+**Complexity:** L
+**Dependencies:** none (G6)
+**Description:** One task, since the script refuses a template it does not know (`blocks()` exits 1 on a missing block or an unknown placeholder) and `recheck-task-script.test.mjs` runs the real script on the real template.
+- Template: one fenced block, `recheck-page`, holding the block under "The task" in `specs/30-architecture/map-recheck-reader-task-draft.md` word for word. It already holds the nine changes listed there under "Changed after the probe": changes 1-6 run by phase 5's second probe (ADR-014's amendment), among them walk step 3 reads each other arrow a step lights, a loop by its line, with its change detail; walk step 5 zooms in first and clicks each group by its header name and each unnumbered arrow's line; "Asking" asks a layout problem on a box or arrow with "Ask / comment" and `layout: `, within the cap. Changes 7-9 came after probe 2 and no probe ran them (ADR-014, "Amendment after probe 2"): "Asking" asks about each point within the cap, and lists one in C as `not asked` only when it cannot be tied to one box or arrow, or past the cap; the opening count sentence says an arrow that only lights up beside a step's own arrow counts among the elements no step shows; C's mark list ends `No other mark is used.` The `recheck-copy` block, pass 1 and the state address go. Text outside the block names no script, folder or file.
+- Script: fills `{pageAddress}`, `{flowAddresses}`, `{title}`, `{mode}`, `{flows}`, `{steps}`, `{elements}`, `{cap}`, `{details}`, `{unshown}`, `{views}`, once each; keeps `{what happened}` (W11) as written. `{flowAddresses}`: one line a flow, in model order, `- {flow title}: {pageAddress}#flow={flow id}`, the id URL-encoded, the flow title cleaned and cut as `{title}` but not quoted. `counts()` gains `views` = steps + flows. `cap()` stays (ADR-014 rule 3). `--copy`, `{stateAddress}`, W30, the control-character refusal and the inside check go; the usage line names only `<review-folder> <reader-address>`. The template path line stays as the skill-wide check reads it.
+- `recheck-skill.test.mjs`: one `ABSOLUTE_OK` line for `references/recheck-task.md`'s `/api/` (a banned address in W44, not a file); the `LINES_OK` line of the removed inside check goes.
+**Done (CI):**
+- `recheck-task-text.test.mjs`, pinned rows: W4, W45 (the entry form and its layout form; `layout: ` after the place in A, B and C); W46 in A, C and F with the place `Only this flow (`, and not asked, C's mark `not asked: page layout`; W6, W7, W8; W9, W10 in its 4 forms (`: page layout` added), W18; W11; Q1-Q6 in order, Q1-Q4 at each place, Q5-Q6 at each view; W42 and the F form (`F. Layout`, `<flow title> <step number>`, `<flow title> at Fit (zoom <z>%)`, `clear`, `not seen: `, `Views looked at: `); W43 and W44 word for word, in the rules; rule 3's tool names as the block gives them; the E form (`- Tools used: `, each tool with its count); the B line names the press's call after the button and ends `Re-reads: <n>.`, its layout form holds `Looked again: `, and the wait is two `wait` calls of 10 s, one after the other, before each re-read, at most 10 re-reads.
+- `recheck-task-text.test.mjs`: the file holds one block, `recheck-page`, and no `recheck-copy`; its placeholders are exactly the eleven filled ones and `{what happened}`; the block's text for each change the draft lists under "Changed after the probe", word for word; no `/api/state`, no `.mjs`, `.json`, `live/`, `references/` or `recaps/`.
+- `recheck-task-script.test.mjs`, the cap row and FR-007 AC 1: `cap()` gives 8, 8, 9, 10, 19, 20, 20, 20 for E = 1, 16, 17, 19, 38, 39, 40, 115; on the cart `counts()` gives flows 2, steps 10, E 19, cap 10, F 9, U 5, V 12, and the printed task holds those values and the two lines `- Open the cart: {address}#flow=main` and `- Tax unavailable: {address}#flow=degraded`.
+- `recheck-task-script.test.mjs`, W29: the `REVIEW_URL` form, a `localhost` address and a short token exit 2 with W29; the output holds the reader's page address and its `#flow=` forms and no other address or path; `<folder> --copy <path>` exits 2 with the usage line.
+- `recheck-task-script.test.mjs`, the title and flow titles: `{cap}` and `$&` print as typed; a line break or a fence line prints on one line, cut at 80 characters; format characters are removed before the cut; a double quote cannot end the quoted title early; a flow id that needs it is URL-encoded.
+- `recheck-task-script.test.mjs`, contract errors: a missing block, a second block, an unknown or a missing placeholder exit 1 with the layout line (a temp folder holding copies of the script, `model.mjs` and a damaged template); a model with faults exits 1. Own files: imports only `node:` modules and `./model.mjs`.
+- The whole suite green, `recheck-skill.test.mjs` with its two allowlist lines.
+**Review notes:** the reviewer diffs the shipped block against the draft's: no change. Security reads rules 1-7 against ADR-011, "What nothing catches".
+
+### T-011: Rewrite the session's procedure for one general-purpose reader on the live page
+**Requirements:** FR-001 AC 2-4, AC 6 (a yes or later request), FR-002, FR-003 AC 2 (when the check runs), FR-004 AC 3, AC 4, FR-007 AC 3, FR-011, FR-012 AC 5, AC 6, FR-013, FR-015, FR-016, FR-017, NFR-009 (the shipped check); US-001 to US-004, US-006, US-007, US-010, US-013 to US-015, US-017
+**Component:** `references/recheck.md` (components F1-F7; API contracts, "Agent call" and "Session to user"; ADR-011, ADR-012, ADR-015)
+**Complexity:** L
+**Dependencies:** T-009 (the script's command line; `recheck-skill.test.mjs`), T-010 (the skill-wide check resolves each `.mjs` name a doc gives under `live/`, so `recheck-folder.mjs` must exist) (G7)
+**Description:** The procedure after a yes or a later request, one path:
+- **Check** (F1, FR-016): `recheck-report.md` there: say a recheck ran, name the file, run nothing. The ask key: tools named `mcp__Claude_Browser__…` in the session's list, loaded or deferred, and not a cloud session (ADR-012); else the whole reply is W40 with its reason, and nothing runs, no file. The ids file does not decide (a failed start or W41 leaves it with no report).
+- **Start** (F2): on a server whose reader address has ended (the end mark holds for that server start: after W41 or any earlier recheck on it), first a server restart by the skill's own start step, and the new address to the user before the ask. Then `recheck-task.mjs <folder> <READER_URL>`; once it succeeds, `recheck-ids.mjs` (the empty file), `recheck-folder.mjs before <folder>` (it prints `List: <path>`, kept as a literal); from then on count each `publish.mjs` run that succeeds. The publish count, the own paths and the server's output file (the server runs with `run_in_background`) stay literals too in the session's context: no shell variable crosses calls. The Agent call as the API contracts give it: `general-purpose`, `model: "sonnet"`, `Map recheck`, the script's stdout word for word, in the background, never a fork. Then W2. A failed start (a script exits 2 or 1, the Agent call fails): no report, no `after`, the list deleted, W39 with the error cut as today.
+- **While it reads** (F3, FR-011): the user's entries first; an `explain` on the target; a text fix, or for a W45 question a layout change (boxes moved by `x`, `y`, or a text shortened); waiting reader entries in one revision; the `revisionNote` starts with W13 (the user's item first when it answers both); a note that moves a box ends `reload the page to see it on the full map; "Only this flow" does not show it` (T4); `date` after each publish; per question, text changed, `layout changed: {what moved}`, or no change. Drafts go outside the map folder, or are named to `after` as the session's own paths (components, "Risks").
+- **The page did not open** (F5, FR-004 AC 4): the reader's last message is W11: end the reader's address, close its tab, `recheck-ids.mjs`, `after`, delete the list, post W41; no report, no other reader. W41's `{what happened}` names the cause, `no browser tool` when the reader had none, within W41's cap; its "ask again" holds, since a later request starts with the restart above.
+- **The end** (F4): the end mark (the end command as today), close any tab on the reader's port (its Browser tools loaded with `ToolSearch` first when they are deferred), `recheck-ids.mjs`, `recheck-folder.mjs after <folder> <publishes> --server-output <file> <own paths>`, each a literal, delete the list at the path `before` printed, the refused count by `grep -c`, answer waiting entries, save the report (T7: the path line ends `Refused presses: {n}. Folder check: {result}.`, W48, `not run` on exit 2; the counts line ends `Views looked at: {v} of {V}.`; the cost line; W12; W5; the report word for word, addresses and `token=` values cut; `## Answers` with `layout changed` lines), then T8 (W14 with no path; W23, or W49 when the check found other changes, with no restore step after it, since the session cannot tell what changed; the three lists, a layout answer reading `answered; layout changed`; W47; W5; the cost line; report and W24; at most 27 lines).
+- **Stopped** (F6) and **server gone** (F7): as today, with `after` (F7 too: the list is found by the folder), the tab close as at the end, W19 for A, C and F, `Views looked at: not given.` and `Looked at: not given.`
+- Goes: everything in "What goes" for this file.
+**Done (CI):**
+- `recheck-session.test.mjs`, pinned rows: W2 (with `{cap}`); W5 in the report header and the summary; W12, the only model line; W13 in both forms, and the box-move note's ending (T4); W14 with no path; W15, W16, W19 (A, C and F), W20, W22, W23, W24, W25; W35 in place of the summary; W39 on the failed-start line, with the address and `token=` cut and `Agent call error: not shown.`; W41 after W11, the address ended, no report, no other reader, its `{what happened}` W11's; W47 after the three lists, and its stopped form; W48 right after `Refused presses: {n}.` with its three forms; W49 as the second line in W23's place; the list heads in order; the header and cost forms (`Refused presses: {n}.`, `Views looked at: {v} of {V}.`, `Session: {n} answer(s), {t}.`).
+- `recheck-session.test.mjs`, FR-016 AC 3, FR-001 AC 6: W40's frame and both reasons as the reply to a yes or a later request without the ask key, with nothing run. FR-007 AC 3: W2 and the header form state `{cap}`.
+- `recheck-session.test.mjs`, order: on an ended reader address, the server restart and the new address before the ask; the task script, the ids file, `before`, the Agent call; `after` once the address has ended and the ids file is rebuilt, before the report, given the publish count, the server's output file and the own paths, with no `mktemp` and no shell variable carried from one command to another; the list deleted at every end and on a failed start; before each tab close, the `ToolSearch` load of the Browser tools when deferred; no restore step after W49. The Agent call: `general-purpose`, `"sonnet"`, `Map recheck`, word for word, never a fork.
+- `recheck-session.test.mjs`, as today: the end command pulled from the file and run on a temp folder (`not taken` with no server, `ended` when the mark is taken, exit 0, no mark left); the data line; reader text that looks like file content left out; the file names only paths inside the skill folder. None of W3, W17, W37, W38, no copy form, no `agents/` path, no reader type name.
+- `recheck-skill.test.mjs`: the only `subagent_type` value in the skill is `general-purpose`, in `references/recheck.md`; outside it no file names an agent type (the check as today). The whole suite green.
+**Review notes:** Security reads the data line, the address cut and the folder check's place against ADR-011, "What nothing catches".
+
+### T-012: Remove the agent files and what they brought
+**Requirements:** FR-003 AC 5; FR-010 and FR-018 (removed); US-005
+**Component:** `agents/`, `.claude-plugin/marketplace.json`, `README.md` (ADR-011, superseding ADR-007 and ADR-008)
+**Complexity:** S
+**Dependencies:** T-011 (the old session file names `agents/…` and its test reads their tools lines; `recheck-skill.test.mjs`) (G8)
+**Description:** Delete both agent files and `recheck-agents.test.mjs`; drop the plugin entry's `agents` key, the other keys as they are; drop the README line W33. The "Needs" cell is T-013's.
+**Done (CI):**
+- `recheck-manifest.test.mjs`, the manifest row: the file parses; the entry lists `skills` as before and no `agents` key; `strict: false` and the other keys as before; the repo holds no `plugin.json`. The README names no agent file and no copy into an agents folder.
+- `recheck-skill.test.mjs`, FR-003 AC 5: the skill folder has no `agents/` folder.
+- The whole suite green.
+**Review note:** the manifest is the only plugin-load change; reverting this PR brings the files back, unused.
+
+### T-013: Put the new ask in `SKILL.md` and the README's "Needs" cell
+**Requirements:** FR-001 (W1, W40), FR-002 AC 4, FR-014 AC 1, AC 2, NFR-003, NFR-007 (the skill-wide checks); US-001, US-017
+**Component:** `SKILL.md` step 3, item 4 (T0; ADR-012); `README.md`, the skills table's "Needs" cell (components, "README "Needs" cell") and the recheck line (ADR-011, "Risks")
+**Complexity:** S
+**Dependencies:** T-012 (`README.md`, `recheck-skill.test.mjs`) (G9, the last PR)
+**Description:** Item 4 becomes T0 as the spec proof gives it: 2 lines, 578 bytes, 144.5 tokens by bytes / 4. The cell reads `Node.js; the map recheck needs the Claude desktop app's Browser pane`. The README gains one recheck line, in ADR-011's words: `the map folder's recheck files may quote your own instruction files and memory; keep them out of commits` (the reader loads both, and its report and notes land in `recheck-report.md` and `feedback.ndjson`). No doc sets its place in the README; the test finds it anywhere there. No chat wording changes. It ships last: reverting it is the rollback, since the old item 4 asks only when `recheck-copy-reader` is listed, and nothing ships one after T-012.
+**Done (CI):**
+- `recheck-skill.test.mjs`, the W1, W40 row: item 4 holds W1 word for word and W40's frame with both reasons; W1 and each filled W40 are 25 words or fewer; the item names `mcp__Claude_Browser__`, and no agent type, `recheck-copy-reader` or swap.
+- `recheck-skill.test.mjs`, as today: FR-014 AC 1, step 2's re-read paragraph unchanged; FR-014 AC 2 and NFR-003, the item at most 6 lines and 600 bytes, and no other line names the recheck; FR-002 AC 4, `references/recheck.md` named only in item 4, after the yes, no `recheck-task`, no task line.
+- `recheck-skill.test.mjs`, the "Removed 2026-12-12" row: `SKILL.md`, `references/recheck.md` and `references/recheck-task.md` hold none of W1b, W3, W17, W30-W33, W36-W38, no `recheck-copy` block, no `--copy`, no state address and none of the four reader type names (the `agents/` part is T-012's check).
+- `recheck-skill.test.mjs`: the README's "Needs" cell for the skill is the line above, word for word, with no Claude Code version; the README holds the recheck line above, word for word, on one line. The skill-wide checks as today (imports, paths, allowlists, file types, no `package.json`, 127.0.0.1 only).
+
+## Phase B — Full Feature
+
+### T-010: Build the folder check script
+**Requirements:** FR-003 AC 2, NFR-009 (the shipped check), FR-013 (W48's line); US-005
+**Component:** `live/recheck-folder.mjs` (ADR-015; data models, FolderList; API contracts, "CLI: `live/recheck-folder.mjs`")
+**Complexity:** M
+**Dependencies:** none for its build (G6); it merges after T-009, since both add a line to `recheck-skill.test.mjs`'s allowlists
+**Description:** `before <folder>` writes FolderList (every file under the folder, recursively, with size and SHA-256; a symlink as its target, never followed; `model.json`'s `revision`) to a fixed path outside the folder, found from the folder's real path: the OS temp folder, `recheck-folder-<first 12 hex of the SHA-1 of the real path>.json`; it prints `listed {n} file(s)`, then `List: <path>`. `after <folder> <publishes> [--server-output <file>] [own-path...]` finds the same list itself, so no shell variable crosses calls. It applies ADR-015's rules; with `--server-output`, each added `feedback.ndjson` line's id must appear in a `FEEDBACK <id>` line of that file, else `OTHER changed feedback.ndjson`, and the ids in `recheck-ids.txt` must equal the stamped ids among the added lines, else `OTHER changed recheck-ids.txt`. It prints one `OTHER {added|changed|removed} {path}` line per other change, in path order, then W48's line; exit 0 clear, 1 with other changes, 2 on the usage line, `{folder} is not a folder`, `The list must be outside the map folder.`, an unreadable server output file, or a missing, unreadable or foreign list (`The list is not a folder list.`), with the last line `Folder check: not run.`. It reads only the folder, the list and the server's output file; only `before` writes, the list. The session deletes the list at the path `before` printed.
+**Done (CI):**
+- `recheck-folder.test.mjs`, W48 (the script's part of its row): on a scratch copy of the cart folder, `before`, then only the session's and the server's changes (2 publishes with `revision` + 2, entries appended to `feedback.ndjson` and `--server-output` holding their `FEEDBACK <id>` lines, `recheck-ids.txt` holding the stamped ones and `recheck-report.md` written, `.watching` added and removed, a named own path changed): `Folder check: clear.`, exit 0. One file added by hand: `OTHER added {path}` and `Folder check: 1 other change(s), first {path}.`, exit 1.
+- `recheck-folder.test.mjs`, each rule alone gives an `OTHER` line and exit 1: `model.json` changed with 0 publishes, or with `revision` off by one; a `feedback.ndjson` line edited or dropped, or an added line that is not a valid entry; with `--server-output`, an added line whose id no `FEEDBACK` line holds (`OTHER changed feedback.ndjson`), or `recheck-ids.txt` not equal to the stamped ids among the added lines (`OTHER changed recheck-ids.txt`); a file removed; a file changed and not named; `.recheck-ended` or a `.model-*.tmp` left; a symlink pointed elsewhere. Lines in path order; `{k}` counts them; `first` is the first.
+- `recheck-folder.test.mjs`, the list's place: `before` prints `List: <path>`, a file in the OS temp folder named from the SHA-1 of the folder's real path; the same folder given through `..` or a symlink gives the same path; `after` finds it with no list argument.
+- `recheck-folder.test.mjs`, exit 2: no arguments; a path that is not a folder; a list that is not a folder list; `<publishes>` not a whole number; an unreadable `--server-output` file; no list (no `before`, or the list deleted) or an unreadable one, with the last line `Folder check: not run.`. `after` changes no byte of the folder or the list.
+- Own files: imports only `node:` modules and `./model.mjs`. `recheck-skill.test.mjs` gains one `LINES_OK` line for the script's one line that names the temp folder (its skill-wide check fails any other); no quoted `'..'` or `'/'` (`/` joins by `path.posix`).
+
+## Phase C — Polish
+
+No task. FR-016 (a later request) and FR-017 (the shared copy) are lines of T-011; their criteria are phase 7 runs.
+
+## Dependency Graph
+
+```
+T-009 ──┐
+        ├──> T-011 ──> T-012 ──> T-013
+T-010 ──┘
+(T-010 merges after T-009: one shared test file)
+```
+
+Critical path: T-009 (L) → T-011 (L) → T-012 (S) → T-013 (S). T-010 (M) is built beside T-009 and merges after it (one shared allowlist file). T-012 and T-013 are serial for their shared files, not for their logic.
+
+## Requirements trace
+
+Every CI criterion of the change belongs to exactly one task; the first part's owners stand for what the change leaves alone.
+
+| Requirement | CI criteria, task | Built in (phase 7 run criteria checked later) |
+|---|---|---|
+| FR-001 | - | T-013 (AC 1, 6: the ask, W40), T-011 (AC 2-4, 6: a yes or a later request) |
+| FR-002 | AC 4: T-013 | T-009, T-011 (AC 1-3, 5, 6) |
+| FR-003 | AC 5: T-012; AC 6: T-009 | T-010, T-011 (AC 2); T-009 (AC 3, 4, 7, 8, by the task text) |
+| FR-004 | AC 1: T-001 (unchanged) | T-011 (AC 3, 4), T-009 (AC 2, 5, 6) |
+| FR-005, FR-008 | - | T-009 (all ACs); depth and wait from ADR-014 |
+| FR-006 | AC 2: T-001 (unchanged); AC 6's form: T-009 | T-009 (AC 1, 3-6) |
+| FR-007 | AC 1: T-009; AC 3: T-011 | T-009 (AC 2); AC 4 is Phase 9 |
+| FR-009, NFR-005, NFR-006 | T-001 (unchanged) | - |
+| FR-010, FR-018 | removed: T-009, T-011, T-012, T-013 take their parts out ("What goes") | - |
+| FR-011, FR-015, FR-016, FR-017 | - | T-011 (all ACs) |
+| FR-012 | AC 1-4: T-002; AC 7: T-001 (both unchanged) | T-011 (AC 5, 6) |
+| FR-013 | the forms: T-011 (header, summary), T-009 (A-F) | T-011, T-009 (AC 1-10) |
+| FR-014 | AC 1, 2: T-013 | T-011 (AC 3) |
+| FR-019 | AC 2's form: T-009 | T-009 (AC 1-4) |
+| FR-020 | - | phase 7: the plants in `../70-qa/map-recheck-plants/`, the gate; no task |
+| NFR-001 | - | phase 7, against ADR-014's limits (15 min, 506 calls, 16 min end to end: the larger of the two probes', with a layout cycle estimated from measured parts) |
+| NFR-003, NFR-007 | T-013 (NFR-007 for the new script: T-010) | - |
+| NFR-009 | - | T-010, T-011 (the shipped check); phase 7 (the record) |
+| NFR-002, NFR-004, NFR-008 | - | all tasks; NFR-002 is Phase 9 |
+
+Pinned tests (spec proof part 3), one owner each: W21, W26, W27, W34 → T-001 (done, unchanged); ids script, W28 → T-002 (done, unchanged); W4, W45, W46, W6-W8, W9, W10, W18, W11 (task part), Q1-Q6, W42 and F form, W43, W44, E form, re-reads and press call, cap, W29 → T-009; W48 (script part) → T-010; W2, W5, W12, W13, W14, W15, W16, W19, W20, W22, W23, W24, W25, W35, W39, W41 (session part), W47, W48 (session form), W49, list heads, header and cost forms → T-011; manifest → T-012; W1, W40, Removed 2026-12-12 → T-013.
+
+Measurement plan: no instrumentation task. Its sources are the stamp and the ids append (T-001), `recheck-ids.txt` (T-002), and `recheck-report.md`: its answers with `layout changed` lines and its folder check line (T-011, T-010).
+
+## Risk Register
+
+| Task | Risk | Mitigation |
+|---|---|---|
+| T-009 | UNCERTAIN: of the task's nine changes after the first probe, changes 1-6 ran only in the second probe (ADR-014's amendment) and changes 7-9, after it, in no probe | each change pinned word for word; before the gate, phase 7 reads the walk depth on a probe copy (test strategy, TC-128): a shortfall is fixed in the task text and run again on a probe copy, never a gate copy; the gate is one run, no rerun to pass (FR-020) |
+| T-009 | EXTERNAL: rule 3 names the Browser pane's tools, which no doc lists (ADR-012) | the names the probe's record holds; phase 7 reads every gate run's record |
+| T-009, T-011, T-013 | UNCERTAIN: a wording or test file named differently here, in the test strategy and in the spec proof | the strategy uses these file names (checked when it landed); pinned rows by wording id; phase 6 reads the strategy before T-009 and T-011 |
+| T-009, T-010, T-011, T-012, T-013 | one shared test file, `recheck-skill.test.mjs` | the chain order; each edits only the checks it names, rebased on the last merged |
+| T-010 | the check sees only the map folder; a reader with a shell could change the list at its fixed path, or post with the user's token to the user's port, which the server logs like any user entry, so the check calls it clear | accepted (ADR-011, "What nothing catches"; ADR-015); phase 7's record check, and in gate runs any unstamped entry fails the run |
+| T-011 | the session must count its publishes and name its own writes; a miss shows as an `OTHER` line | a false alarm, never a hidden change: W49 sends the user to it; phase 7 runs the check on both gate runs |
+| T-012 | copy installs that ran W33 keep two agent files nothing calls | flagged (gaps) |
+| T-013 | a rename of the pane's tools turns every ask into W40 (ADR-012); T0 is 22 bytes under its cap; the measure-count and planned-per-variant runs edit `SKILL.md` and `README.md` | fails closed; measure on content; a conflict at the item PR into `main` is settled there |
+
+## Gaps found in the design
+
+1. **Listing tabs.** Closed after the phase 5 panel: FR-003 AC 7 and decision "Limits" name list tabs (`tabs_context`), as W43 does (ADR-012). T-009 ships W43 as the spec proof gives it.
+2. **T0's size.** FR-014 AC 2 says T0 measures 599 bytes; the spec proof's T0 is 578 after phase 5's reword. T-013 follows the spec proof; the 600 cap holds either way.
+3. **W40's first reason.** The ux spec has "no browser tool that can open the map's page"; the spec proof has "no Browser pane to open the map's page" (ADR-012). The spec proof's frozen wording wins.
+4. **"No agent type name"** in the "Removed 2026-12-12" row: the session file must name `general-purpose` (FR-002 AC 1, ADR-011). T-013 reads it as none of the four reader type names.
+5. **Rows split across two files:** W11 (task file, T-009) and W41 (session file, T-011); W48 (script, T-010; session form, T-011).
+6. **Old agent copies.** Copy installs that copied the agent files keep them in their agents folder; nothing says to remove them. Flagged, not fixed.
+7. **The "Needs" cell** is a design note, not a frozen wording; T-013 pins it so a change is seen.
+8. **TC-013 in two files.** Two tasks change `README.md`, so its "no line copies agent files" sits in `recheck-manifest.test.mjs` (T-012) and its "Needs" cell and recheck line in `recheck-skill.test.mjs` (T-013); the test strategy names both files.
+9. **W40 on a yes, with 0 tool calls.** FR-001 AC 6 and FR-016 AC 3 count 0 tool calls when a yes or a later request meets no Browser pane. T0 sends every yes to `references/recheck.md`, whose check gives W40, so reading that file is one call. T-011 puts the check first; phase 7 rules whether that read counts. T0 has 22 bytes left if it must say "W40 again" itself.
+
+## Questions and answers
+
+Automatic mode: no one was asked. Each question a step of the dev-plan skill asks, answered from the docs.
+
+| Step | Question | Answer | Source |
+|---|---|---|---|
+| 1 | Which inputs? | The revised requirements, spec proof and ux spec; the architecture files, the task draft, ADR-011 to ADR-015; the plants; the skill's code and tests | the run's task; initiative brief, Setup |
+| 1 | `requirements.md`, `components.md` and the rest are missing: run the earlier phases first? | No: they exist under the `map-recheck-` prefix | initiative brief, Setup, output paths |
+| 1 | Measurement plan? | Present, with a layout row from the answers section. No instrumentation task: T-011 writes the `layout changed` lines and the folder check line | requirements, "Measurement Plan" |
+| 1 | Does every P0 requirement have a component? Any component with no requirement? | Yes to the first (components, "Requirements trace"). `recheck-folder.mjs` traces to FR-003 AC 2 (ADR-015), the "Needs" cell to FR-001 (phase 5 question 6). Listing tabs: closed (gap 1) | components; ADR-015 |
+| 1 | Checkpoint: confirm the scope | Not asked: no human in this run | Automatic mode |
+| 2 | Is the granularity right? | One PR each, cut by what the tests tie together: the template and its script are one task (the script refuses a template it does not know); the agent files go after the session file (its test reads them); `SKILL.md` goes last, so reverting it is the rollback | the code on `feature/map-recheck`; the run's task |
+| 2 | Ordering: infrastructure, data, logic, API, UI? | No database, no page change. The reader's task and the new script first, then the session's procedure, then the removals, then the entry line | components, "Dependencies" column |
+| 2 | A DAG and a critical path? | Yes: "Dependency Graph" | this file |
+| 2 | Checkpoint: confirm the task list | Not asked: no human in this run | Automatic mode |
+| 3 | Estimates from the architecture? Any XL to split? | S/M/L from the components, contracts and the code they change; no XL | this file |
+| 3 | Phases A/B/C? | A: the critical path's P0 tasks. B: T-010. C: none; FR-016 and FR-017 are lines of T-011 | user stories, priorities |
+| 3 | Tasks needing a user decision or an outside party? | None before phase 7. A failed pass line at the gate goes to the owner (FR-020 AC 6), not a task | requirements, FR-020 |
+| 3 | Checkpoint: confirm estimates and phases | Not asked: no human in this run | Automatic mode |
+| 4 | Where to write? | This file, revised in place: the first part kept as done, this part added; its row in `index.md` | the run's task |
+| 4 | What counts as done? | CI criteria passing in the workflow on the task PR, the whole suite green; phase 7 run criteria never | the run's task; requirements, tags |
+| 4 | `graph.html`, `server.mjs`? | Unchanged (ADR-013; components, "Unchanged") | ADR-013; components |
+| 5 | Commit and push to the skill's default branch? | Skipped: other skills share this worktree, so the session commits each skill's files apart | the run's task |
 | 6 | Approval? | Reported to the session that started this run; no human approval in this run | Automatic mode |

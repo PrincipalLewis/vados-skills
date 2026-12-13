@@ -1,10 +1,12 @@
 ---
 title: "ADR-008: An install without the reader definitions gets no recheck"
-status: accepted, provisional
+status: superseded
 created: 2026-12-11
 ---
 
 # ADR-008: An install without the reader definitions gets no recheck
+
+Superseded by ADR-011 (2026-12-13).
 
 ## Context
 The README offers two installs: the plugin, and the skill folder copied alone into `~/.claude/skills/`, which must need nothing else (`README.md`, "Rules for every skill here"). FR-018 leaves to phase 5 what an install by copy gets, with three options: an agent file kept in the skill folder, the limit in the task text only, or no recheck. Claude Code loads agent definitions from managed settings, `--agents`, `.claude/agents/`, `~/.claude/agents/` and plugins, not from a skill folder (sub-agents, "Choose the subagent scope"). A skill folder that also holds `.claude-plugin/plugin.json` loads as a plugin `<name>@skills-dir` with its agents (skills, "Choose where skills load"; plugins loading reference), unless managed settings block such folders. The built-in Explore agent has Bash and MCP tools, has no Edit, Write or NotebookEdit, and starts without CLAUDE.md (sub-agents, "Built-in subagents"); no built-in lacks both a shell and a file edit tool. An owner who never wants the recheck needs a way to turn it off that costs nothing in `SKILL.md` (T0 is at 595 of 600 bytes).

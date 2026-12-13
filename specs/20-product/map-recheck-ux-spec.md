@@ -464,6 +464,8 @@ Automatic mode: no one was asked. Each question a step asks the user, answered f
 5. Who closes a stopped reader's tab: it is found by its port (ADR-006).
 6. Whether the reader loads its page address before each later flow, so that flow's first view opens at the page's own zoom, not the zoom kept from the previous flow's Fit (rule 4).
 
+Answered in phase 5 (`../30-architecture/map-recheck-components.md`, "The phase 5 questions", rows ux 1-6). D16 stays "no": the gate fixes the viewport, and in use the Fit verdict holds for the reader's window, so another window may change it: stated, not tested. D12 keeps the note; its switch condition stands.
+
 **For phase 7:** layout plants looked at in the seeded and clean renders at the recorded viewport (the reader tab's size; a plant not visible there dropped before the run, N quoted), with the clean cart's one crossing at Fit (local check 2) noted as not a plant place; both cart arrows no step shows selected in the gate run's record; the press line-up (FR-006 AC 5); W21 at a browser load of the reader's address, and a press from it stored with the stamp (FR-009 AC 3, a ship gate); the user's tab keeps its address and the reader's tab is closed; the look after a layout answer made after a load of the page address.
 
 **For phase 9:** users' questions about rings they did not cause (D1); moved boxes missed (D12); page layout points (W46) on real maps (D9).
