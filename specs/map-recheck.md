@@ -29,6 +29,8 @@ The eleven ADRs are in [40-decisions](40-decisions/index.md); 007 and 008 are su
 - the reader's **record**: the platform's transcript of its tool calls, read in tests only;
 - a **plant**: a fault made on purpose in a copy of the cart example; the **seeded copy** holds them, the clean copy none.
 
+Where an ADR names a run document (the ux spec, the dev plan, components, the test plan, a trial run R0 to R5), it is the file in the [`2047281`](https://github.com/PrincipalLewis/vados-skills/tree/2047281af936eca778e4c61c8abfefbcac79b65a/specs) tree. R5 in ADR-008 is a phase 3 trial run (a reader on a copy, with a shell, report only); "rerun ruling R5" in ADR-015 is the fifth of the owner's rulings for the 2026-12-12 rerun. T0 to T11 are the spec proof's text blocks: T0 the lines `SKILL.md` gains (the ask's prefix, 578 bytes), T6 the reader's report as saved in `recheck-report.md`.
+
 They cite these ids:
 
 ### Requirements
@@ -67,7 +69,7 @@ Frozen wordings; braces are filled at run time.
 |---|---|
 | W1 | `Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes.` |
 | W2 | `Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` Chat, on yes |
-| W3 | Removed 2026-12-12: `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` One reason was `no way to start a reader with no shell here` |
+| W3 | Removed 2026-12-12 (text from the tests and earlier history, not in the spec proof at `2047281`): `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` One reason was `no way to start a reader with no shell here` |
 | W11 | `Could not open the page: {what happened}.` The reader's last message |
 | W12 | `Reader called with model: sonnet; the run does not show which model ran.` |
 | W21 | `Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.` The reader port's 403 |
@@ -75,7 +77,7 @@ Frozen wordings; braces are filled at run time.
 | W27 | `REFUSED {type} from the reader's address` Server output, a line per refused press |
 | W29 | `Not the reader's address: pass the READER_URL line's address.` `recheck-task.mjs`, exit 2 |
 | W30 | Removed 2026-12-12: `The copy must be outside the map folder.` The task script, copy path |
-| W33 | Removed 2026-12-12: ``Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader can open any address (map content can leave the machine), with any imported Browser pane cookies.`` The README, copy install |
+| W33 | Removed 2026-12-12 (text from the tests and earlier history, not in the spec proof at `2047281`): ``Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader can open any address (map content can leave the machine), with any imported Browser pane cookies.`` The README, copy install |
 | W34 | `Not sent: the recheck reader's address takes at most 60 entries.` The 429 |
 | W39 | `Recheck not started; nothing was saved, and you can ask again. {error}` |
 | W40 | `No recheck offered: {why}.` `{why}`: `this session has no Browser pane to open the map's page`, or `a cloud session has no live page` |
@@ -115,6 +117,7 @@ So a report with few points does not show a map is clear, and the recheck is no 
 ## Known limits and risks (built this way)
 
 - The reader holds all of the session's tools (shell, files, web, MCP servers, anything that sends). Its task allows only the Browser pane; nothing blocks the rest.
+- The task allows only the reader's own addresses (rule 5); nothing blocks `navigate` to another one, and such a tab carries any sign-ins or cookies the user imported into the Browser pane, so map content can leave the machine.
 - The server's output file holds the user's address and token; a reader that reads it can post as the user, unstamped. So the stamp guardrails read "0 seen", not "0 happened".
 - On a real map nothing records a call outside the list: the completion notice gives only a count, section E is the reader's own word, the refused count sees only the reader's port.
 - `recheck-report.md` and the reader's entries may quote the user's instruction files, memory and review addresses, and stay in the map folder.
@@ -161,7 +164,7 @@ The owner watches each new map's summary and report. When a reader may have used
 
 ## The run's documents
 
-The orchestrator run behind this feature wrote 66 spec files: 55 of its own (the phase 3 trial's runs and scripts among them) and 11 index files it updated. They hold research, hypotheses, validation, product and UX spec, spec proof, architecture, dev plan, implementation log, test plan and results, and the release record, kept as released at [`2047281`](https://github.com/PrincipalLewis/vados-skills/tree/2047281af936eca778e4c61c8abfefbcac79b65a/specs).
+This trim dropped the run's 63 phase files: 53 of its own (the phase 3 trial's runs and scripts, and the gate's plants, among them) and 10 folder indexes. They hold research, hypotheses, validation, product and UX spec, spec proof, architecture, dev plan, implementation log, test plan and results, and the release record, kept as released at [`2047281`](https://github.com/PrincipalLewis/vados-skills/tree/2047281af936eca778e4c61c8abfefbcac79b65a/specs).
 
 The PRs:
 - #82, the item;
