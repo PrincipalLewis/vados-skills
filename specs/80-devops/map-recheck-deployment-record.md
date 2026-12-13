@@ -6,18 +6,18 @@ created: 2026-12-13
 
 # Deployment Record
 
-Map recheck, before the release. The owner releases by merging the item PR into `main`; the run runs no step on `main`. After the merge, a resumed run writes the post-release part here and starts phase 9.
+Map recheck. Released 2026-12-13 by the owner's merge of #82 into `main` (merge commit `632a3d2`). The part before the release was written before the merge; the post-release part is at the end.
 
 ## Overview
 
 | Field | Value |
 |---|---|
 | Feature | The optional recheck in `design-flow-walkthrough`: a Sonnet reader with no context walks the map's live page, asks through it, and reports |
-| Date | 2026-12-13 (before the release) |
+| Date | 2026-12-13: record before the release; released 13:48:34Z |
 | Strategy | Direct: skill files only; the merge is the release |
 | Environment | Production is `main` of this repo; the README's install lines read the skill from it |
 | Head | `origin/feature/map-recheck` at `14ef999` (read from origin 2026-12-13); skill tree `defa552`, the gate's (phase 7, added check 6). Read it again from origin before the release |
-| Status | Not released. The owner's decision on the failed text line (2026-12-13): ship as is. The release is the owner's merge of the item PR |
+| Status | Released: #82 merged into `main` at `632a3d2`, its tested head `75334b6`. The owner's decisions: ship as is on the failed text line; the risks at release accepted as the README states them ("Merge, fix after") |
 
 ## Readiness
 
@@ -60,11 +60,11 @@ What ships lets a reader do more than it is told. All of it is stated to users i
 |---|---|---|---|
 | 1 | Open the item PR `feature/map-recheck` → `main` as a draft | the run | after this phase merges |
 | 2 | Decide on the failed text line: ship as is, change, or stop | the owner | done 2026-12-13: "Ship as is (a)" |
-| 2a | Decide on the risks at release and the fixes not made (Readiness) | the owner | not asked in the run; before the merge |
+| 2a | Decide on the risks at release and the fixes not made (Readiness) | the owner | done 2026-12-13: "Merge, fix after"; risks accepted as the README states them; fixes in #84 |
 | 3 | Mark the item PR ready once its CI is green | the run | after 1 |
-| 3a | Merge the item PR into `main` | the owner | not the run's |
+| 3a | Merge the item PR into `main` | the owner | done: `632a3d2`, 2026-12-13T13:48:34Z |
 | 4 | Update an installed copy: the README's copy lines (they always take `main`); whether `/plugin update` takes a change with no version field in the marketplace file is not checked | each user | after 3a |
-| 5 | Resume the run with the release commit: check it is on `main`, read `main`'s CI, write the post-release part here with the release date and the Day 7 and Day 30 read dates, start phase 9 | the run | after 3a |
+| 5 | Done 2026-12-13 (this record's post-release part, phase 9's setup). Resume the run with the release commit: check it is on `main`, read `main`'s CI, write the post-release part here with the release date and the Day 7 and Day 30 read dates, start phase 9 | the run | after 3a |
 
 ## Rollback Plan
 
@@ -76,7 +76,7 @@ What ships lets a reader do more than it is told. All of it is stated to users i
 **Who watches:** the owner, at each new map, from the recheck's summary in chat and `recheck-report.md`; a trigger seen there is acted on at once, without waiting for Day 7.
 
 **Steps:**
-1. A PR on `main` that puts back the shipped paths as they were before the release, keeping the specs: `git restore --source=<release>^1 --staged --worktree -- skills/design-flow-walkthrough tests/design-flow-walkthrough README.md`. `<release>` is the merge commit, or the squash commit if the owner squashed (`^1` is the commit before it in both cases). A later commit on `main` that touched these paths is kept by hand.
+1. A PR on `main` that puts back the shipped paths as they were before the release, keeping the specs: `git restore --source=632a3d2^1 --staged --worktree -- skills/design-flow-walkthrough tests/design-flow-walkthrough README.md` (`632a3d2^1` is `37dc65b`). Before it, `git log 632a3d2..origin/main -- skills/design-flow-walkthrough tests/design-flow-walkthrough README.md` lists later commits on these paths; #84 touched only files the restore removes, so a later one is checked by hand. After it, `git diff --stat 37dc65b -- <the three paths>` is empty.
 2. CI green on that PR, then the owner merges it.
 3. Users update their copy as in step 4.
 
@@ -103,5 +103,18 @@ No dashboard or alert: the owner reads the results.
 
 ## Post-Deployment Notes
 
-- Not released; the post-release part is written by the resumed run after the owner's merge.
 - Not tested: a real map larger than the cart example (NFR-002, phase 9); a cloud session (TC-112 not run); a session with no Browser pane other than a stand-in (TC-121).
+
+### After the release (2026-12-13)
+
+| Check | Result |
+|---|---|
+| Release on `main` | `632a3d2` is on `origin/main` (`git merge-base --is-ancestor`); first parent `37dc65b`, second the tested head `75334b6` |
+| CI on `main` | Run 49117518822 on `632a3d2` (push): 335 of 335; run 49118142867 on `90464a0` (#84, push): 339 of 339 |
+| What shipped | `632a3d2` shipped the skill tree `defa552`, the one the gate ran (phase 7, added check 6). `main` at `90464a0` is `221153a`: that plus #84's wording in `references/recheck.md` and its tests, which the gate did not run (the owner agreed none was needed) |
+| The README's install lines | They read `main`, so a new install or copy now gets the recheck; installed copies get it after an update (step 4) |
+| Production smoke test | None run by the session: the skill runs only inside a user's session, and the first real use is the owner's next new map (phase 9's window) |
+
+- Release dates for phase 9: Day 7 read 2026-12-20, Day 30 read 2027-01-12, over the first 5 rechecked real maps ([measurement](../90-measurement/map-recheck-results.md)).
+- Follow-up merged after the release: #84 (S4, S6, S7, step-0 wording, depth tests; wording and tests only), `90464a0`, 2026-12-13T13:54:56Z.
+- The risks at release stand as listed above; the owner accepted them as the README states them.
