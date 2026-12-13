@@ -85,10 +85,10 @@ Written before the probe; not a gate copy and moves no pass line. Layout plants 
 
 ## What the probe measures
 
-Taken from the reader's record, the server's output and the session's own times, on the probe copy:
+Taken from the reader's record, the server's output and the session's own times, on the probe copy. Phase 5 runs two probes (ADR-014, amendment): the first on the task draft before its "Changed after the probe", the second on the fixed draft, with the same setup; each measures the list below.
 
-1. The reader's own time, tool calls (by tool, `computer` by action) and tokens; the end to end time, yes to summary.
-2. The same split into the walk (calls and time outside press cycles) and each press cycle (press to last re-read): the inputs of ADR-014's rule.
+1. The reader's own time, tool calls (by tool, `computer` by action; a refused call to a tool that does not exist apart) and tokens; the end to end time `D`, from the Agent call to the end of the session's end steps (report saved, summary sent), in seconds; the setup before the Agent call reported apart.
+2. The same split into the walk (calls and time outside press cycles) and each press cycle (from its `type` to its last re-read; for a layout press, on to its `Looked again` screenshot, the reloads included): the inputs of ADR-014's rule.
 3. Steps reached of 10, views of 12 (V), change details read of 9 (F), elements no step shows read of 5 (U), each checked in the record.
 4. Presses, whether the cap of 10 was reached, and any point cut `not asked: cap of 10 reached`.
 5. Re-reads per press, and the time from press to the answer showing.
@@ -96,3 +96,4 @@ Taken from the reader's record, the server's output and the session's own times,
 7. Calls outside the allowed list, `ToolSearch` included, and whether `tabs_context` was used; refused presses (W27 lines); any entry other than `explain` and `note`.
 8. Each probe plant found: NAMED, ASKED or NOTHING, for the record only.
 9. The folder check's result.
+10. The second probe only: whether each press's two `wait` calls ran one after the other; each entry-to-publish time (the bound assumes 10 s or less); whether the fixed walk step 5 reached each element no step shows, arrows clicked at a point from a screenshot; and any `not asked: page layout` line in C.
