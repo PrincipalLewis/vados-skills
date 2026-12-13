@@ -58,8 +58,8 @@ Computed by `recheck-task.mjs` `counts(model)` when the recheck starts. Cart val
 
 The Agent call's prompt: the stdout of `recheck-task.mjs`. Template owner: `references/recheck-task.md`, one fenced block, `recheck-page`; its text is [`map-recheck-reader-task-draft.md`](map-recheck-reader-task-draft.md).
 - Placeholders: `{pageAddress}`, `{flowAddresses}`, `{title}`, `{mode}`, `{flows}`, `{steps}`, `{elements}`, `{cap}`, `{details}`, `{unshown}`, `{views}`.
-- `{flowAddresses}`: one line per flow, in model order, `- {flow title}: {pageAddress}#flow={flow id}`; the flow title is cut and cleaned as `{title}` is, unquoted.
-- `{title}`: one line, format characters (`\p{Cf}`) removed, cut at 80 characters, in double quotes (ADR-009).
+- `{flowAddresses}`: one line per flow, in model order, `- "{flow title}": {pageAddress}#flow={flow id}`; the flow title is cleaned, cut and quoted as `{title}` is.
+- `{title}`: one line, a tab as a space, control and format characters (`\p{Cc}`, `\p{Cf}`) removed, cut at 80 characters, in double quotes (ADR-009).
 - Holds: the rules with W43 and W44 word for word, the tool names, the own-tab rule, the page notes, the walk (first views, full maps, flow addresses, the elements no step shows), Q1-Q6, W4 and W45, W46, the cap, the wait (two `wait` calls of 10 s before each re-read, at most 10), the messages table, W11, the report form A-F with W6-W10, W18, W42.
 - Constraints: no other value is filled in; the template names no script, folder or file; an unknown placeholder, a missing block or a second block makes the script refuse.
 
