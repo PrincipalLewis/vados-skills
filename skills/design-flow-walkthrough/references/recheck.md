@@ -156,7 +156,7 @@ Report: {report}. Reader's entries ({k}), listed so user questions can be counte
 - When the folder check found other changes (exit 1), the second line is `Look first at: the folder check, {k} other change(s).` in place of `Look first at: Still unclear.`, `{k}` its count; add no restore step after it: you cannot tell what changed. On `not run` the second line stays.
 - Items: A's, B's and C's lines, shortened, layout points among them; at most 5 a list, then `… and {n} more in recheck-report.md`; at most 40 words a line and 27 lines in all.
 - Empty lists: `None found by this reader; one reader finds only part of what is unclear.`, `None asked.`, `Nothing left unclear for this reader.`
-- `{how it went}`: `answered on the page; text not changed`; `answered; text changed` (or `step text changed`); `answered; layout changed` after a layout answer; `answered; still unclear after the answer`; `no answer in time; answered after it ended; text not changed`, or `no answer in time; answered after it ended; text changed`.
+- `{how it went}`: `answered on the page; text not changed`; `answered; text changed` (or `step text changed`); `answered; layout changed` after a layout answer; `answered; still unclear after the answer`; `no answer in time; answered after it ended; text not changed`, or `no answer in time; answered after it ended; text changed`; a late answer takes the other endings above too (`step text changed`, `layout changed`).
 - The look line: `{v}` is F's count, `{m}` the views not seen, `{k}` A's lines with `layout: ` after the place.
 - Last line: `{report}` is the report's path, `{path}` the ids file's, `{k}` its lines.
 - Stopped early: section 6. The server gone: section 7. The page did not open: section 5, with no summary.

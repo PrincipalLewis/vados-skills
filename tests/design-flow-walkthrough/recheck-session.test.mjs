@@ -139,7 +139,7 @@ test('W16 after the 5th item of a list, W20 for no question, W25 for an answer t
 
 test('{how it went}: a late answer that changed no text, or one that changed text', () => {
   for (const w of LATE) has(w, `the {how it went} form "${w}"`);
-  assert.ok(lineWith('- `{how it went}`: ')?.endsWith(`${quoted(LATE[0])}, or ${quoted(LATE[1])}.`), 'the {how it went} list does not end with the two late forms');
+  assert.ok(lineWith('- `{how it went}`: ')?.includes(`${quoted(LATE[0])}, or ${quoted(LATE[1])}; a late answer takes the other endings above too`), 'the {how it went} list does not give the late forms and their other endings');
 });
 
 test('W19: A, C and F of a stopped reader', () => {
