@@ -118,6 +118,8 @@ The four rulings of "Open before the gate" (strategy), quoted:
 3. **A request after W41.** Closed: the end mark holds for that server start, so a recheck after an ended one starts with a server restart by the skill's start step, and the session gives the user the new address before the reader starts (components, F5); W41's "ask again" holds. TC-111 step 3 checks it.
 4. **The task the gate runs.** Closed: phase 5 ran a second probe walk on the fixed task (changes 1-6), with the first probe's setup (ADR-014, amendment); each NFR-001 limit is the larger of the two probes', the depth comes from the second. It is a phase 5 run, not a phase 7 case. Changes 7-9 came after it, run by no probe: TC-128 is their first run and reads the depth again on the head under test.
 
+The owner's ruling after TC-128 run 5 (2026-12-13), quoted from the strategy's TC-122: "a call the browser tool refused at input validation does not fail it when what it tried is on the list, such as a `computer` call with action `find` (the `find` tool), which did nothing; it shows as `REFUSED-INVALID`, reported, not counted in C. A refused try at something off the list still fails it: a page script, form input, `scroll_to`, a drag, another address." It holds for the gate runs.
+
 ## Added checks
 
 What the summary's deviations and open items need that no case covers.
