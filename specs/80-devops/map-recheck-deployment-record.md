@@ -17,7 +17,7 @@ Map recheck, before the release. The owner releases by merging the item PR into 
 | Strategy | Direct: skill files only; the merge is the release |
 | Environment | Production is `main` of this repo; the README's install lines read the skill from it |
 | Head | `origin/feature/map-recheck` at `14ef999` (read from origin 2026-12-13); skill tree `defa552`, the gate's (phase 7, added check 6). Read it again from origin before the release |
-| Status | Not released. The owner decided to ship as is (2026-12-13); the release is the owner's merge of the item PR |
+| Status | Not released. The owner's decision on the failed text line (2026-12-13): ship as is. The release is the owner's merge of the item PR |
 
 ## Readiness
 
@@ -25,12 +25,12 @@ Map recheck, before the release. The owner releases by merging the item PR into 
 |---|---|
 | CI (`node --test` on Node 22, GitHub only) | Green: run 49114746224 on qa `5345bce`, 335 of 335 (skill tree `defa552`); the item PR's run is read on its head |
 | Phase 7 gate | **Text line failed: 2 of 4** (P2, P4 named; P1, P3 not). Layout 3 of 3, control 0, full depth; TC-122 to TC-124 and NFR-001 PASS ([results](../70-qa/map-recheck-test-results.md)). The owner's decision: "Ship as is (a)"; it no longer blocks marking the item PR ready |
-| Not made (shipped as is) | One-line procedure fixes S4, S6, S7 in `references/recheck.md`; from the architect's review of #78, the step-0 `<folder>` wording, three depth-script tests and a step-0 pin. Follow-ups after the release |
+| Not made; not put to the owner | One-line procedure fixes S4, S6, S7 in `references/recheck.md`; from the architect's review of #78, the step-0 `<folder>` wording, three depth-script tests and a step-0 pin. Follow-ups, unless the owner wants them before the merge |
 | Privacy (TC-115, TC-127) | PASS for committed files, PR and issue texts. A check of what the repo holds, not of what the reader can reach at run time (next section) |
 
 ## Risks at release
 
-What ships lets a reader do more than it is told. All of it is stated to users in the README (lines 11 and 13) and in ADR-015's Risks; the owner's ship-as-is decision covers the release with it.
+What ships lets a reader do more than it is told. All of it is stated to users in the README (lines 11 and 13) and in ADR-015's Risks; these risks were not put to the owner as a separate question: the ship-as-is answer was to the failed text line.
 
 - The reader is a subagent with all of the session's tools (shell, files, web, MCP servers, anything that sends). It is told to use only the Browser pane; nothing blocks the rest.
 - The reader's own port does not contain it: the server prints the review address with the full-rights token next to the reader's address, in an output file a reader with a shell or file tools can read, and then use the main port as the user.
@@ -59,7 +59,8 @@ What ships lets a reader do more than it is told. All of it is stated to users i
 | # | Step | Whose | Status |
 |---|---|---|---|
 | 1 | Open the item PR `feature/map-recheck` → `main` as a draft | the run | after this phase merges |
-| 2 | Decide on the failed text line and the risks at release: ship as is, change, or stop | the owner | done 2026-12-13: "Ship as is (a)" |
+| 2 | Decide on the failed text line: ship as is, change, or stop | the owner | done 2026-12-13: "Ship as is (a)" |
+| 2a | Decide on the risks at release and the fixes not made (Readiness) | the owner | not asked in the run; before the merge |
 | 3 | Mark the item PR ready once its CI is green | the run | after 1 |
 | 3a | Merge the item PR into `main` | the owner | not the run's |
 | 4 | Update an installed copy: the README's copy lines (they always take `main`); whether `/plugin update` takes a change with no version field in the marketplace file is not checked | each user | after 3a |
