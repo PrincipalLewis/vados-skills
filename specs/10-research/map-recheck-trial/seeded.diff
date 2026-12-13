@@ -1,0 +1,51 @@
+--- example-model.json
++++ seeded-model.json
+@@ -7,7 +7,7 @@
+   "nodes": [
+     {"id": "app", "label": "Mobile app", "level": "actor", "status": "existing", "description": "Opens the cart.", "x": 30, "y": 230},
+     {"id": "orders", "label": "Orders", "level": "domain", "status": "existing", "description": "Owns carts.", "x": 260, "y": 230},
+-    {"id": "cart_api", "label": "GET /cart", "level": "api", "status": "existing", "parent": "orders", "description": "Returns the cart with its items.", "x": 280, "y": 90},
++    {"id": "cart_api", "label": "GET /cart", "level": "api", "status": "existing", "parent": "orders", "description": "Returns the cart.", "x": 280, "y": 90},
+     {"id": "cart_svc", "label": "CartService", "level": "service", "status": "changed", "parent": "orders", "description": "Loads the cart for the signed-in user.",
+      "changeDetail": {
+        "why": "The cart must show tax per item; today it returns prices only, so the app cannot show tax.",
+@@ -20,7 +20,7 @@
+     {"id": "product_svc", "label": "ProductService.Get", "level": "api", "status": "existing", "parent": "catalog", "description": "Batch product lookup over gRPC.", "x": 620, "y": 90},
+     {"id": "product_db", "label": "products DB", "level": "datastore", "status": "existing", "parent": "catalog", "description": "Product storage owned by the Catalog domain.", "x": 620, "y": 250},
+     {"id": "tax", "label": "TaxService", "level": "service", "status": "uncertain", "description": "Proposed owner of tax maths. Not yet confirmed that a service is needed.", "x": 600, "y": 440},
+-    {"id": "result", "label": "Cart with tax", "level": "outcome", "status": "proposed", "description": "The cart, each item carrying its tax.",
++    {"id": "result", "label": "Cart with tax", "level": "outcome", "status": "proposed", "description": "The cart, each item with its tax.",
+      "changeDetail": {"why": "Shoppers should see what each item costs with tax before they pay.", "rows": [{"what": "shopper sees", "today": "price per item", "planned": "price and tax per item"}]},
+      "x": 280, "y": 470},
+     {"id": "partial", "label": "Cart without tax", "level": "outcome", "status": "proposed", "description": "The cart is still returned; tax is marked unavailable.",
+@@ -34,7 +34,7 @@
+      "changeDetail": {"why": "Tax depends on each product's tax class, which only the products DB holds.", "rows": [{"what": "sends", "planned": "the product ids of the cart's items"}, {"what": "gets back", "planned": "one row per product, with its tax class"}, {"what": "reads per cart", "planned": "one batch read"}]},
+      "issues": [{"rule": "Cross-domain access goes through the owning service; no shared databases.", "source": "Illustrative rule"}],
+      "alternatives": [{"id": "via_service", "title": "Call ProductService.Get", "summary": "CartService → ProductService over gRPC", "tradeoff": "One more hop, but the Catalog domain keeps ownership of its data."}]},
+-    {"id": "product_store", "from": "product_svc", "to": "product_db", "kind": "db", "status": "existing", "label": "load"},
++    {"id": "product_store", "from": "product_svc", "to": "product_db", "kind": "db", "status": "existing", "label": "getCart(user)"},
+     {"id": "calc", "from": "cart_svc", "to": "tax", "kind": "grpc", "status": "proposed", "label": "CalculateTax(products)",
+      "changeDetail": {"why": "Tax maths gets one owner instead of living inside CartService.", "rows": [{"what": "call", "planned": "CalculateTax(products), tax per product back"}], "open": ["The design does not say how long CartService waits for the answer."]}},
+     {"id": "merge", "from": "cart_svc", "to": "cart_svc", "kind": "internal", "status": "proposed", "label": "add tax per item",
+@@ -42,7 +42,7 @@
+     {"id": "respond", "from": "cart_svc", "to": "result", "kind": "internal", "status": "proposed", "label": "cart + tax",
+      "changeDetail": {"why": "Apps that do not read tax yet must keep working.", "rows": [{"what": "adds", "planned": "one tax field per item; other fields as today"}]}},
+     {"id": "degrade", "from": "cart_svc", "to": "partial", "kind": "internal", "status": "proposed", "label": "tax unavailable",
+-     "changeDetail": {"why": "A failed tax calculation must not block the cart.", "rows": [{"what": "when", "planned": "the tax call fails or times out"}, {"what": "marker", "planned": "one flag on the cart; items carry no tax"}]}},
++     "changeDetail": {"why": "A failed tax calculation must not block the cart.", "rows": [{"what": "when", "planned": "the tax call fails or times out"}, {"what": "marker", "planned": "one flag on each item; items carry no tax"}]}},
+     {"id": "show", "from": "result", "to": "app", "kind": "http", "status": "proposed", "label": "cart with tax",
+      "changeDetail": {"why": "The tax of an item is shown where its price is.", "rows": [{"what": "placed", "planned": "beside each item's price, and summed in the total"}]}}
+   ],
+@@ -50,10 +50,10 @@
+     {"id": "main", "title": "Open the cart", "description": "Happy path for one cart.", "steps": [
+       {"id": "s1", "edge": "open", "title": "App asks for the cart", "text": "The app calls the existing endpoint."},
+       {"id": "s2", "edge": "load", "title": "Load the cart", "text": "Existing handler delegates to the service."},
+-      {"id": "s3", "edge": "read_products", "title": "Fetch products", "text": "Proposed: read product rows directly. Flagged: crosses the Catalog ownership boundary."},
++      {"id": "s3", "edge": "read_products", "title": "Fetch products", "text": "Proposed: Call ProductService.Get. Flagged: crosses the Catalog ownership boundary."},
+       {"id": "s4", "edge": "calc", "title": "Calculate tax", "text": "Send the products to a tax calculator."},
+       {"id": "s6", "edge": "respond", "also": ["merge"], "title": "Return the cart", "text": "The service adds tax to each item and returns the cart."},
+-      {"id": "s8", "edge": "show", "title": "App shows tax", "text": "The person sees each item's tax in the cart."}
++      {"id": "s8", "edge": "show", "title": "App shows tax", "text": "cart + tax."}
+     ]},
+     {"id": "degraded", "title": "Tax unavailable", "description": "The calculator fails or times out.", "steps": [
+       {"id": "s1", "edge": "open", "title": "App asks for the cart", "text": "Same entry point."},
