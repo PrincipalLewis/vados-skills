@@ -34,7 +34,7 @@ The Agent call, one a recheck:
 - `model`: `"sonnet"`.
 - `description`: `Map recheck`.
 - `prompt`: the stdout of `recheck-task.mjs`, word for word, with nothing added.
-- In the background (pass `run_in_background: true` when the Agent tool has that option); never a fork.
+- In the background, the default for subagents; never a fork.
 - When the call fails, keep its error's first line as `Agent call error: {first line}.`: first replace every `http://127.0.0.1:…` address and every `token=` value in it with `<address>`, then cut it at 20 words. When a line cannot be cut so, keep `Agent call error: not shown.`
 
 ## 3. While the reader reads
@@ -51,7 +51,7 @@ Reader entries arrive as any feedback (step 4): `feedback.mjs pending` prints th
 
 ## 4. The end
 
-When the reader's last message arrives (its report, and the completion notice):
+When the reader's last message arrives (its report, and the completion notice); when it is the line that the page did not open, follow section 5 instead:
 
 1. End the reader's address, once: skip this when the server is gone (section 7) or the address is already ended, since the server takes only the first mark. This writes the end mark, which the server takes within 200 ms, and waits for it to go, at most 5 s:
    ```bash
@@ -102,7 +102,7 @@ When the server's task ends, or its output shows a new start (a new `READER_URL`
 4. Save the report as in section 6, step 3.
 5. In place of the summary, post one line: `Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: {report}.` `{report}` is the report's path.
 
-Never give a new server's reader address to a reader.
+Never give a new server's reader address to the running reader.
 
 ## 8. The report
 

@@ -71,7 +71,6 @@ function section(n) {
   assert.ok(from >= 0, `no section ${n}`);
   return text.slice(from, next > from ? next : text.length);
 }
-// Each part is looked for after the one before it.
 function inOrder(where, parts, what) {
   let at = 0;
   for (const p of parts) {
