@@ -34,6 +34,9 @@ const W48_FORMS = ['clear', '{k} other change(s), first {path}', 'not run'];
 const W49 = 'Look first at: the folder check, {k} other change(s).';
 const NO_REPORT = "Any other end of the reader with no report, an error or a completion notice alone, comes here too: in step 8 save the report in the stopped form (section 6, step 3), and give the summary section 6's heads and look line:";
 const MOVED = 'reload the page to see it on the full map; "Only this flow" does not show it';
+const STOPPED_B = 'Answer: published; not read by the reader.';
+const SERVER_B = 'Answer: not answered; the server stopped.';
+const SERVER_ANSWER = '- {place}: not answered; the server stopped before the answer.';
 // The copy path's start line, its answers line and the two agent file lines, removed with them.
 const GONE = [
   'Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.',
@@ -274,6 +277,13 @@ test("after a server restart, the report says a user entry stored after it may s
   const line = lineWith('After a restart');
   assert.ok(section(7).includes(line ?? '\0'), 'not in section 7');
   for (const p of ['a user entry stored after it', 'not in the old output', '`OTHER changed feedback.ndjson`', 'say so in the report']) assert.ok(line?.includes(p), `section 7 lacks "${p}": ${line}`);
+});
+
+test("after the server stopped, an entry never answered says so in its B line and under Answers, in place of the stopped form's answer", () => {
+  const line = lineWith(quoted(SERVER_B));
+  assert.ok(line?.startsWith('4. Save the report as in section 6, step 3') && section(7).includes(line), `not section 7, step 4: ${line}`);
+  inOrder(line, ['An entry you never answered gets', quoted(SERVER_B), "in its B line, in place of section 6, step 3's", quoted(STOPPED_B), quoted(SERVER_ANSWER), 'under `## Answers`'], 'section 7, step 4');
+  assert.ok(section(6).includes(STOPPED_B), 'section 6, step 3 has no published answer');
 });
 
 test("T8's longest form, 5 items and the more line in each list, is 27 lines or fewer", () => {
