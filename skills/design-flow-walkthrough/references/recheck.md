@@ -98,7 +98,7 @@ When the server's task ends, or its output shows a new start (a new `READER_URL`
 1. Stop the reader with TaskStop. Write no end mark.
 2. Close only the tabs on the old reader port, as in section 4, step 2.
 3. Section 4, steps 3 to 6, with the old server's output file: the ids file, the folder check (it finds its list by the folder), the list deleted, the refused count.
-4. Save the report as in section 6, step 3, or as in section 8 when the reader's last message has arrived. After a restart, a user entry stored after it is not in the old output, so the folder check may show it as `OTHER changed feedback.ndjson`: say so in the report, under its header.
+4. Save the report as in section 6, step 3, or as in section 8 when the reader's last message has arrived. An entry you never answered gets `Answer: not answered; the server stopped.` in its B line, in place of section 6, step 3's `Answer: published; not read by the reader.`, and `- {place}: not answered; the server stopped before the answer.` under `## Answers`. After a restart, a user entry stored after it is not in the old output, so the folder check may show it as `OTHER changed feedback.ndjson`: say so in the report, under its header.
 5. In place of the summary, post one line: `Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: {report}.` `{report}` is the report's path.
 
 Never give a new server's reader address to the running reader.
