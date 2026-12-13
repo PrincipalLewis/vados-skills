@@ -9,6 +9,7 @@ import {counts} from './recheck-task.mjs';
 const ARGS = 'the arguments are not place, or <review-folder> <report-file>';
 const NO_PLACE = 'no private folder could be made';
 const PREFIX = 'recheck-depth-';
+const PLACED = /^recheck-depth-[A-Za-z0-9]{6}$/;
 const TEMP = os.tmpdir();
 const NO_MODEL = "the map's model.json cannot be read";
 const NO_REPORT = 'the report file cannot be read';
@@ -43,10 +44,15 @@ function depth(args) {
   return [1, `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n${message(x, d, y, u)}`];
 }
 
-// Only a folder this script made: the report holds the reader's address until it is deleted.
+// Only what place made: a real folder of that name in the temp dir, holding nothing but the report, which holds the reader's address.
 function removePlace(file) {
-  const dir = path.dirname(path.resolve(file));
-  if (path.basename(file) === 'report.md' && path.dirname(dir) === path.resolve(TEMP) && path.basename(dir).startsWith(PREFIX)) fs.rmSync(dir, {recursive: true, force: true});
+  const report = path.resolve(file), dir = path.dirname(report);
+  try {
+    if (path.basename(report) !== 'report.md' || path.dirname(dir) !== path.resolve(TEMP) || !PLACED.test(path.basename(dir))) return;
+    if (!fs.lstatSync(dir).isDirectory() || fs.readdirSync(dir).some(n => n !== 'report.md')) return;
+    fs.rmSync(report, {force: true});
+    fs.rmdirSync(dir);
+  } catch {}
 }
 
 function place() {

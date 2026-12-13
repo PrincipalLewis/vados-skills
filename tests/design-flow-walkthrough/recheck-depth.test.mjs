@@ -206,11 +206,63 @@ test('place makes a private folder in the temp dir and prints its report path; t
   assert.ok(!fs.existsSync(dir), 'the folder place made is still there after the check');
 });
 
-test('the check deletes no report it did not place', t => {
-  const { map, file } = setup(t, report());
-  const r = run(map, file);
-  assert.equal(r.status, 0, said(r));
-  assert.ok(fs.existsSync(file), 'a report outside a placed folder was deleted');
+// A folder place made; removed after the test whatever the check did.
+function placed(t) {
+  const r = run('place');
+  const m = /^Report file: (.+)\n$/.exec(r.stdout);
+  assert.ok(r.status === 0 && m, said(r));
+  t.after(() => fs.rmSync(path.dirname(m[1]), { recursive: true, force: true }));
+  return { file: m[1], dir: path.dirname(m[1]) };
+}
+
+test('the check deletes a placed folder on every exit: full, short, not given', t => {
+  const { map } = setup(t, report());
+  for (const [text, code] of [[report(), 0], [report({ counts: ['Change details read: 3 of 9. Elements no step shows, read: 1 of 5.'] }), 1], ['no counts here\n', 2]]) {
+    const { file, dir } = placed(t);
+    fs.writeFileSync(file, text);
+    const r = run(map, file);
+    assert.equal(r.status, code, said(r));
+    assert.ok(!fs.existsSync(dir), `exit ${code} left the placed folder`);
+  }
+});
+
+test('the check deletes nothing place did not make, clause by clause', t => {
+  const { map, file: outside } = setup(t, report());
+  const keep = [];
+  // Another file name in a placed folder.
+  const a = placed(t), other = path.join(a.dir, 'notes.md');
+  fs.writeFileSync(other, report());
+  keep.push([other, other]);
+  // A placed folder that holds more than the report.
+  const b = placed(t);
+  fs.writeFileSync(b.file, report());
+  fs.writeFileSync(path.join(b.dir, 'extra.txt'), 'x');
+  keep.push([b.file, b.file]);
+  // report.md in a folder of that name one level below the temp dir.
+  const nested = path.join(scratch(t), 'recheck-depth-abcdef');
+  fs.mkdirSync(nested);
+  fs.writeFileSync(path.join(nested, 'report.md'), report());
+  keep.push([path.join(nested, 'report.md'), path.join(nested, 'report.md')]);
+  // A folder in the temp dir whose name only starts like a placed one.
+  const longer = fs.mkdtempSync(path.join(os.tmpdir(), 'recheck-depth-keep-'));
+  t.after(() => fs.rmSync(longer, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(longer, 'report.md'), report());
+  keep.push([path.join(longer, 'report.md'), path.join(longer, 'report.md')]);
+  // A report outside any such folder.
+  keep.push([outside, outside]);
+  if (process.platform !== 'win32') {
+    // A link of a placed name in the temp dir, to a folder holding a report.
+    const target = scratch(t), link = path.join(os.tmpdir(), `recheck-depth-${Math.random().toString(36).slice(2, 8).padEnd(6, 'x')}`);
+    fs.writeFileSync(path.join(target, 'report.md'), report());
+    fs.symlinkSync(target, link);
+    t.after(() => fs.rmSync(link, { force: true }));
+    keep.push([path.join(link, 'report.md'), path.join(target, 'report.md')]);
+  }
+  for (const [arg, kept] of keep) {
+    const r = run(map, arg);
+    assert.equal(r.status, 0, said(r));
+    assert.ok(fs.existsSync(kept), `${kept} was deleted`);
+  }
 });
 
 test('the counts come from counts() in recheck-task.mjs, imported, not copied', () => {

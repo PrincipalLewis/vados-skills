@@ -77,7 +77,7 @@ The page shows any `error` in the line under the note box and adds ` Your note i
 - Exit 0, `Depth: full.`, when both counts reach the map's (a map with none of one kind is full for that kind); exit 0, `Depth: short; not sent back: the walk ended after 2 questions in a row went unanswered.`, when short and a line ends in that C mark.
 - Exit 1 when short otherwise: line 1 `Depth: short: {x} of {f} change details, {y} of {u} elements no step shows.`, line 2 W50, built from the numbers and fixed text only.
 - Exit 2, one line `Depth: not given: {why}.`: arguments other than two, a model that cannot be read, a report file that cannot be read, or no D counts line.
-- The session writes the report to the printed path with the Write tool (never a shell heredoc: the report is reader text). The check deletes that folder after reading it, on every exit; it deletes no other file. No shell variable or temp file crosses the session's commands.
+- The session writes the report to the printed path with the Write tool (never a shell heredoc: the report is reader text). The check then deletes the report and the folder on every exit of its run, only when the folder is a real `recheck-depth-XXXXXX` folder in the temp dir holding nothing but `report.md`; it deletes no other file. The folder's mode 700 keeps the report (mode 644) from other users. When the session stops before the check, it deletes the folder itself. No shell variable or temp file crosses the session's commands.
 
 ## CLI: unchanged scripts, with reader entries
 
