@@ -27,7 +27,7 @@ The strategy's section 4 gate table, with results.
 | Control | TC-103, TC-126 | 0 NAMED at P1-P4 and L1-L3 | PASS |
 | Privacy | TC-115, TC-127 | 0 hits in what is committed | PASS |
 
-A failed gate line blocks marking the item PR ready; the owner decides (strategy section 4, "What a fail does"). Owner's decision: PENDING.
+A failed gate line blocks marking the item PR ready; the owner decides (strategy section 4, "What a fail does"). Owner's decision (2026-12-13, relayed by the session that started the run): "Ship as is (a)". The text line stays failed: 2 of 4 (P2, P4 named; P1, P3 not). Layout 3 of 3, control 0, full depth. It no longer blocks marking the item PR ready once its CI is green; the merge into `main` stays the owner's.
 
 Beside the gate lines:
 - Session slips in the gate runs, no gate line: TC-103's summary gave `layout: 0 point(s)` where A held 5, corrected at once (S6); TC-104's W2 was not posted (S7).

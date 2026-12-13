@@ -17,20 +17,20 @@ Map recheck, before the release. The owner releases by merging the item PR into 
 | Strategy | Direct: skill files only; the merge is the release |
 | Environment | Production is `main` of this repo; the README's install lines read the skill from it |
 | Head | `origin/feature/map-recheck` at `14ef999` (read from origin 2026-12-13); skill tree `defa552`, the gate's (phase 7, added check 6). Read it again from origin before the release |
-| Status | Not released. Blocked on the owner's decision: phase 7's text line failed |
+| Status | Not released. The owner decided to ship as is (2026-12-13); the release is the owner's merge of the item PR |
 
 ## Readiness
 
 | Check | Result |
 |---|---|
 | CI (`node --test` on Node 22, GitHub only) | Green: run 49114746224 on qa `5345bce`, 335 of 335 (skill tree `defa552`); the item PR's run is read on its head |
-| Phase 7 gate | Depth, TC-122 to TC-124, NFR-001, layout line, control: PASS. **Text line: FAIL** (P1, P3 not named). It blocks marking the item PR ready; the owner decides ([results](../70-qa/map-recheck-test-results.md)) |
-| Held for the owner | One-line procedure fixes S4, S6, S7 in `references/recheck.md`, not made after the gate |
+| Phase 7 gate | **Text line failed: 2 of 4** (P2, P4 named; P1, P3 not). Layout 3 of 3, control 0, full depth; TC-122 to TC-124 and NFR-001 PASS ([results](../70-qa/map-recheck-test-results.md)). The owner's decision: "Ship as is (a)"; it no longer blocks marking the item PR ready |
+| Not made (shipped as is) | One-line procedure fixes S4, S6, S7 in `references/recheck.md`; from the architect's review of #78, the step-0 `<folder>` wording, three depth-script tests and a step-0 pin. Follow-ups after the release |
 | Privacy (TC-115, TC-127) | PASS for committed files, PR and issue texts. A check of what the repo holds, not of what the reader can reach at run time (next section) |
 
 ## Risks at release
 
-What ships lets a reader do more than it is told. All of it is stated to users in the README (lines 11 and 13) and in ADR-015's Risks; the owner's decision on the release covers it with the text line.
+What ships lets a reader do more than it is told. All of it is stated to users in the README (lines 11 and 13) and in ADR-015's Risks; the owner's ship-as-is decision covers the release with it.
 
 - The reader is a subagent with all of the session's tools (shell, files, web, MCP servers, anything that sends). It is told to use only the Browser pane; nothing blocks the rest.
 - The reader's own port does not contain it: the server prints the review address with the full-rights token next to the reader's address, in an output file a reader with a shell or file tools can read, and then use the main port as the user.
@@ -59,10 +59,11 @@ What ships lets a reader do more than it is told. All of it is stated to users i
 | # | Step | Whose | Status |
 |---|---|---|---|
 | 1 | Open the item PR `feature/map-recheck` → `main` as a draft | the run | after this phase merges |
-| 2 | Decide on the failed text line and the risks at release: ship as is, change, or stop | the owner | asked, pending |
-| 3 | Mark the item PR ready and merge it | the owner | not the run's |
-| 4 | Update an installed copy: the README's copy lines (they always take `main`); whether `/plugin update` takes a change with no version field in the marketplace file is not checked | each user | after 3 |
-| 5 | Resume the run with the release commit: check it is on `main`, read `main`'s CI, write the post-release part here with the release date and the Day 7 and Day 30 read dates, start phase 9 | the run | after 3 |
+| 2 | Decide on the failed text line and the risks at release: ship as is, change, or stop | the owner | done 2026-12-13: "Ship as is (a)" |
+| 3 | Mark the item PR ready once its CI is green | the run | after 1 |
+| 3a | Merge the item PR into `main` | the owner | not the run's |
+| 4 | Update an installed copy: the README's copy lines (they always take `main`); whether `/plugin update` takes a change with no version field in the marketplace file is not checked | each user | after 3a |
+| 5 | Resume the run with the release commit: check it is on `main`, read `main`'s CI, write the post-release part here with the release date and the Day 7 and Day 30 read dates, start phase 9 | the run | after 3a |
 
 ## Rollback Plan
 
