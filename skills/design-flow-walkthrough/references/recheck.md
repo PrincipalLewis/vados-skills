@@ -125,9 +125,9 @@ This checks clarity, not facts: a clear text can still be wrong.
 - `{the reader's report, word for word}`: before saving it, replace every `http://127.0.0.1:…` address and every `token=` value in it with `<address>`, and any text that looks like file content with `<file content left out>`; the rest stays word for word.
 - `Folder check: {result}.`: the last line of section 4, step 4: `clear`, `{k} other change(s), first {path}`, or `not run` when it exited 2.
 - `{title}` and `{mode}` from `model.json`; `{cap}`, `{N}` (steps), `{F}` (change details), `{U}` (elements no step shows) and `{V}` (views) from the task; `{d}`, `{o}` and `{r}` from the reader's section D, `{v}` from its section F. A count of 0: `Change details: none on this map`, `Elements no step shows: none`.
-- `{asked}`: the lines of the rebuilt `recheck-ids.txt`. `{answered}`: B lines without `no answer in time`. `{late}`: answer lines that read `answered after the reader ended`. `{changed}`: answer lines that say a text changed, not `no change` and not `layout changed`.
+- `{asked}`: the lines of the rebuilt `recheck-ids.txt`. `{answered}`: B lines without `no answer in time` or `not answered`. `{late}`: answer lines that read `answered after the reader ended`. `{changed}`: answer lines that say a text changed, not `no change`, `layout changed` or `not answered`.
 - A stopped reader: `{asked}` from the stamps, `{answered}` from the stamped ids acknowledged before the stop, `{late}` from those after it, `{changed}` from your answers.
-- An answer line: `no change; explained on the page`, `{field} changed to "{new text}"`, `layout changed: {what moved}`, or `answered after the reader ended, not checked by it; no change` (or what changed). With no question: `None: no question was asked.`
+- An answer line: `no change; explained on the page`, `{field} changed to "{new text}"`, `layout changed: {what moved}`, `answered after the reader ended, not checked by it; no change` (or what changed), or `not answered; the server stopped before the answer` (section 7). With no question: `None: no question was asked.`
 
 The cost line:
 - `{duration}`: the completion notice's duration; under 120 s in whole seconds (`123 s`), else in minutes with 1 decimal (`7.8 min`); missing: `not shown`.

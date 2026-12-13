@@ -286,6 +286,12 @@ test("after the server stopped, an entry never answered says so in its B line an
   assert.ok(section(6).includes(STOPPED_B), 'section 6, step 3 has no published answer');
 });
 
+test('an answer the server stopped is not counted as answered or as a text changed, and is an answer line form', () => {
+  const counts = lineWith('`{answered}`: B lines without');
+  inOrder(counts, ['`{answered}`: B lines without `no answer in time` or `not answered`.', '`{changed}`: answer lines that say a text changed, not `no change`, `layout changed` or `not answered`.'], 'the count rules');
+  assert.ok(lineWith('- An answer line:')?.includes('`not answered; the server stopped before the answer` (section 7)'), 'the answer line forms lack the server-stopped form');
+});
+
 test("T8's longest form, 5 items and the more line in each list, is 27 lines or fewer", () => {
   const body = summary().split('\n'), items = body.filter(l => l.startsWith('- ')).length;
   const rule = lineWith(quoted(W16)), most = Number(rule?.match(/at most (\d+) a list/)?.[1]);

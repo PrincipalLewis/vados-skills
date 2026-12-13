@@ -39,7 +39,7 @@ const CHANGES = [
   'No other mark is used.',
   'left_click_drag, right_click or scroll_to;',
   'Pass that tab id on every call, each call inside a batch too.',
-  'The side panel may need a scroll to show the selected element, the note box or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.',
+  'The side panel may need a scroll to show the selected element, the note box, the line under it or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.',
   'Then click each box at either end of each arrow the step lights, and read it the same way, its change detail opened.',
 ];
 

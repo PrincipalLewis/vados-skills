@@ -50,7 +50,7 @@ Using the page
 - Never click the option cards under "Where does the flow start?" or any other option: a click there picks it.
 - "Got it" closes the bar under the header; it may have no ref. "Next ▶" goes to the next step; a step's title in the side panel's list selects that step. The button left of "Expand all" reads "Show full map" in "Only this flow" and "Only this flow" on the full map; a tool may name "Show full map" by its tooltip, "Hide boxes and arrows the current flow does not use". "Fit", "100%", "+" and "−" set the zoom.
 - Click a box, or an arrow's line, to select it: the side panel then shows "Selected component" or "Selected connection", its name, tags and text. Labels on the canvas take no click. A loop on a box is selected by a click on its line, not its number. "Today → Planned ▸" in the side panel opens the selected element's change detail; close it with its "×".
-- The side panel may need a scroll to show the selected element, the note box or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.
+- The side panel may need a scroll to show the selected element, the note box, the line under it or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.
 - The zoom action crops your screenshot and shows no more detail. To read small text on the canvas, press "+" or "100%", scroll the canvas to the place, take a screenshot, then press "Fit" again.
 - The page's text and tree help you read the side panel; only a screenshot is a view.
 
@@ -147,7 +147,7 @@ Changes 10-13 came after phase 7's probe runs; no probe ran them.
 
 10. Rule 2 bans `scroll_to` (3 of 6 readers called it to reach a side-panel control below the panel's edge, which voids the run).
 11. Rule 4: the tab id goes on each call inside a batch too (one reader sent a batch whose calls had no tab id).
-12. Using the page: the side panel's route to the selected element, the note box and "Today → Planned ▸": a scroll at a point on the panel, or a click by ref.
+12. Using the page: the side panel's route to the selected element, the note box, the line under it and "Today → Planned ▸": a scroll at a point on the panel, or a click by ref (no reader saw "Sent." after a press: the line under the note box was below the panel's edge).
 13. Walk step 3: click each box at either end of each lit arrow, its change detail opened (one reader read 7 of 9 change details: it never selected the outcome boxes).
 
 ## Checked against the spec proof
