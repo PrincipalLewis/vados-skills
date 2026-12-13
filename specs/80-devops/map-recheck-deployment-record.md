@@ -76,7 +76,7 @@ What ships lets a reader do more than it is told. All of it is stated to users i
 **Who watches:** the owner, at each new map, from the recheck's summary in chat and `recheck-report.md`; a trigger seen there is acted on at once, without waiting for Day 7.
 
 **Steps:**
-1. A PR on `main` that puts back the shipped paths as they were before the release, keeping the specs: `git restore --source=632a3d2^1 --staged --worktree -- skills/design-flow-walkthrough tests/design-flow-walkthrough README.md` (`632a3d2^1` is `37dc65b`). A later commit on `main` that touched these paths, such as #84's, is kept or undone by hand.
+1. A PR on `main` that puts back the shipped paths as they were before the release, keeping the specs: `git restore --source=632a3d2^1 --staged --worktree -- skills/design-flow-walkthrough tests/design-flow-walkthrough README.md` (`632a3d2^1` is `37dc65b`). Before it, `git log 632a3d2..origin/main -- skills/design-flow-walkthrough tests/design-flow-walkthrough README.md` lists later commits on these paths; #84 touched only files the restore removes, so a later one is checked by hand. After it, `git diff --stat 37dc65b -- <the three paths>` is empty.
 2. CI green on that PR, then the owner merges it.
 3. Users update their copy as in step 4.
 
@@ -110,11 +110,11 @@ No dashboard or alert: the owner reads the results.
 | Check | Result |
 |---|---|
 | Release on `main` | `632a3d2` is on `origin/main` (`git merge-base --is-ancestor`); first parent `37dc65b`, second the tested head `75334b6` |
-| CI on `main` | Run 49117518822 on `632a3d2` (push): 335 of 335 |
-| What shipped | The skill tree on `main` is `defa552`, the one the gate ran (phase 7, added check 6) |
+| CI on `main` | Run 49117518822 on `632a3d2` (push): 335 of 335; run 49118142867 on `90464a0` (#84, push): 339 of 339 |
+| What shipped | `632a3d2` shipped the skill tree `defa552`, the one the gate ran (phase 7, added check 6). `main` at `90464a0` is `221153a`: that plus #84's wording in `references/recheck.md` and its tests, which the gate did not run (the owner agreed none was needed) |
 | The README's install lines | They read `main`, so a new install or copy now gets the recheck; installed copies get it after an update (step 4) |
 | Production smoke test | None run by the session: the skill runs only inside a user's session, and the first real use is the owner's next new map (phase 9's window) |
 
 - Release dates for phase 9: Day 7 read 2026-12-20, Day 30 read 2027-01-12, over the first 5 rechecked real maps ([measurement](../90-measurement/map-recheck-results.md)).
-- Follow-up open at the release: #84 (S4, S6, S7, step-0 wording, depth tests; wording and tests only), for the owner to merge.
+- Follow-up merged after the release: #84 (S4, S6, S7, step-0 wording, depth tests; wording and tests only), `90464a0`, 2026-12-13T13:54:56Z.
 - The risks at release stand as listed above; the owner accepted them as the README states them.

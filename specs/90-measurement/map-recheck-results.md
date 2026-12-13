@@ -7,7 +7,7 @@ deploy-date: 2026-12-13
 
 # Measurement Results: map recheck
 
-Setup, written at the release: #82, merge commit `632a3d2`, 2026-12-13T13:48:34Z; then #84's wording and test fixes, `90464a0`, 13:54:56Z. Line references below are to `main` at `90464a0`. This file holds the whole measurement plan, so the Day 7 and Day 30 runs need no other spec file. For what the feature is, read the feature page `specs/map-recheck.md` once the specs trim adds it; for its decisions, the ADRs in [`../40-decisions/`](../40-decisions/index.md) (006 and 009 to 016).
+Setup, written at the release: #82, merge commit `632a3d2`, 2026-12-13T13:48:34Z; then #84's wording and test fixes, `90464a0`, 13:54:56Z. Line references below are to `main` at `90464a0`. This file holds the whole measurement plan, so the Day 7 and Day 30 runs need no other spec file of this run (the count also reads the change detail's `results.md` and the owner's own count script). For what the feature is, read the feature page `specs/map-recheck.md` once the specs trim adds it; for its decisions, the ADRs in [`../40-decisions/`](../40-decisions/index.md) (006 and 009 to 016).
 
 The feature: in `design-flow-walkthrough`, once a map's live page is up, the session asks the user whether to run a recheck. On yes, a Sonnet subagent with no context (the reader) walks the map's page in its own browser tab, as a user would, asks through the page's own buttons, and reports what was unclear, including layout. The session answers its questions on the page as it answers the user's.
 
@@ -83,8 +83,8 @@ No analytics service, event or dashboard exists: the skill sends nothing anywher
 
 | Metric | Current | Threshold | Alert if | Day 7 | Day 30 |
 |--------|---------|-----------|----------|-------|--------|
-| Reader entries left in the change-detail count, and user entries left out of it (H12, H31) | none (no recheck) | 0 either way | 1 or more on any map | | |
-| Reader `challenge` or `choose` entries stored (H26) | none | 0 | 1 or more | | |
+| Reader entries left in the change-detail count, and user entries left out of it (H12, H31) | none (no recheck) | 0 seen either way | 1 or more on any map; also an unstamped entry whose `createdAt` falls inside the reader's run (from the chat's `Recheck started` line to the reader's completion notice) while the owner did not use the page | | |
+| Reader `challenge` or `choose` entries stored (H26) | none | 0 seen | 1 or more; an unstamped one inside the reader's run counts too | | |
 | The step 2 re-read reported at the first revision (H10) | in the skill | every new map | a new map without it | | |
 | Reader run time (H23) | cart: up to 249 s own time without screenshots; the gate runs: 2.8 and 5.2 min | 60 min | above 60 min on any map | | |
 | Questions left unanswered, `no answer in time` (H19) | cart: 0 in every run | read, no target | more than 2 on a map (FR-008's stop) | | |
@@ -144,13 +144,13 @@ So a report with few points does not show a map is clear, and the recheck is no 
 What the guardrails cannot see. The README states these to users; the owner accepted them at the release.
 
 - The reader is a subagent with all of the session's tools. Its task tells it to use only the Browser pane; nothing blocks the rest, and on a real map nothing records a call outside its list: the completion notice gives only a call count.
-- The server's output file holds the user's address with its full token, next to the reader's. A reader that reads it can send as the user: its entries are then unstamped and count as the user's, and no file tells them apart.
+- The server's output file holds the user's address with its full token, next to the reader's. A reader that reads it can send as the user: its entries are then unstamped and count as the user's, and no file tells them apart. So the two stamp guardrails above read "0 seen", not "0 happened"; the only sign is an unstamped entry stored inside the reader's run.
 - The folder check covers only the map folder.
 - `recheck-report.md` and the reader's entries may quote the user's instruction files, memory and review addresses, and stay in the map folder.
 
 ### On an alert
 
-Read the entries or report lines it names; the owner decides to keep, change or roll back, at once, without waiting for Day 7. Also a trigger: a normal map review breaks (the server does not start, or the ask gets in the way). The rollback is a PR on `main` that restores `skills/design-flow-walkthrough`, `tests/design-flow-walkthrough` and `README.md` from `632a3d2^1` (`37dc65b`) and keeps `specs/`; later commits on those paths are kept or undone by hand. Rechecked folders keep their recheck files; the owner deletes them or keeps them out of commits and shares.
+Read the entries or report lines it names, on the owner's machine; write only counts in this file, never entries or report text. When a reader may have used the user's address: stop that map's server (a new start makes new tokens), leave that map's entries out of every count, and keep its folder out of commits and shares. Then the owner decides to keep, change or roll back, at once, without waiting for Day 7. Also a trigger: a normal map review breaks (the server does not start, or the ask gets in the way). The rollback is a PR on `main` that restores `skills/design-flow-walkthrough`, `tests/design-flow-walkthrough` and `README.md` from `632a3d2^1` (`37dc65b`) and keeps `specs/`. Before it, `git log 632a3d2..origin/main -- <the three paths>` lists later commits on them (at this setup only #84, which touched only files the restore removes); after it, `git diff --stat 37dc65b -- <the three paths>` is empty. Rechecked folders keep their recheck files; the owner deletes them or keeps them out of commits and shares.
 
 ## Learning Rate
 
@@ -158,7 +158,7 @@ Filled at Day 30. Hypotheses under measurement: 11 (H4, H6, H7, H9, H10, H12, H1
 
 ## Setup check
 
-Each source, checked against `main` at `632a3d2` (skill tree `defa552`, the one the gate ran). Paths are under `skills/design-flow-walkthrough/`. The report is saved by the session following `references/recheck.md` section 8, not by a script; the stamp, the ids file, the refusals and the folder check are code. Nothing has run on a real map yet: the only evidence is the cart gate runs, which wrote each file as this plan reads it.
+Each source, checked against `main` at `90464a0`: the gate's skill tree `defa552` plus #84's wording in `references/recheck.md`, which the gate did not run. Paths are under `skills/design-flow-walkthrough/`. The report is saved by the session following `references/recheck.md` section 8, not by a script; the stamp, the ids file, the refusals and the folder check are code. Nothing has run on a real map yet: the only evidence is the cart gate runs, which wrote each file as this plan reads it.
 
 | Metric | Source | Status | Action needed |
 |--------|--------|--------|---------------|
@@ -176,7 +176,7 @@ Each source, checked against `main` at `632a3d2` (skill tree `defa552`, the one 
 | Guardrail: the step 2 re-read | `SKILL.md` L45: the session says in chat how many of the 5 were wrong; no file holds it, and the recheck never counts it (`references/recheck.md` L7) | IN THE SKILL; seen only in the session's chat | The owner reports it per new map |
 | Guardrail: reader run time | as the H23 row, reader minutes | IN THE SKILL | A `not shown` duration is reported so |
 | Guardrail: `no answer in time` | the reader's B lines and C marks (`references/recheck-task.md` L81, L86), saved word for word (`references/recheck.md` L120); `{answered}` leaves them out (L130). A stopped reader's B lines read `published; not read by the reader` (L88), not this mark | IN THE SKILL | none |
-| Guardrail: files changed by the reader | The folder check, `before` and `after` (`live/recheck-folder.mjs` L80-94, L149-186; `references/recheck.md` L22, L68); its last line goes to the header (L113, L127) and, when not clear, to the summary's second line (L160). It names changes neither the session nor the server made, not who made them; a miscounted publish or an unnamed own path shows too ([ADR-015](../40-decisions/015-folder-check-script.md)) | FIRING: clear on both gate runs | Read each `OTHER` line; none for files outside the map folder |
+| Guardrail: files changed by the reader | The folder check, `before` and `after` (`live/recheck-folder.mjs` L80-94, L149-186; `references/recheck.md` L22, L68); its last line goes to the header (L113, L127) and, when not clear, to the summary's second line (L160). It names changes neither the session nor the server made, not who made them; a miscounted publish or an unnamed own path shows too ([ADR-015](../40-decisions/015-folder-check-script.md)) | FIRING: clear on both gate runs | Read each `OTHER` line; none for files outside the map folder. A check that did not run (exit 2, `not run`) proves nothing and counts as an alert |
 
 ## Schedule
 
@@ -192,9 +192,15 @@ Day 30 retrospective: 2027-01-12
 
 Guardrail monitoring: at each new map
   -> The report and summary: folder check, refused presses, reader time, no answer in time
-  -> The owner (lost if missed): the step 2 re-read count from chat; which new maps got the ask; marks in each report; the cost yes or no; the count with --exclude
-  -> Alert on: a reader entry in or a user entry out of the count; a stored reader challenge or choose; a new map without the re-read; a reader above 60 min; more than 2 unanswered on a map; a folder check not clear
-  -> On an alert: read the entries; the owner decides to keep, change or roll back
+  -> The owner, noted at the map in the session (lost if missed):
+     - the step 2 re-read count, from chat (blocks the H10 guardrail)
+     - which new maps got the ask, and the answer (a "no" leaves no file; blocks H28's denominator)
+     - the cost yes or no (blocks H23's "accepted on 2 of 3")
+     - whether the owner used the page while the reader ran (the stamp guardrails' only sign)
+  -> The owner, can be done late: marks in each report; the count with --exclude (the ids files stay in each folder)
+  -> Alert on: a reader entry in or a user entry out of the count; an unstamped entry inside the reader's run; a stored reader challenge or choose; a new map without the re-read; a reader above 60 min; more than 2 unanswered on a map; a folder check not clear or not run
+  -> On an alert: see "On an alert" (stop the server first if a reader may have used the user's address)
+  -> Before Day 7: the specs trim adds the feature page `specs/map-recheck.md`; the owner's dry run of the count with --exclude on a test folder
 ```
 
 These are reminders for whoever started the run. No scheduled task was made.
