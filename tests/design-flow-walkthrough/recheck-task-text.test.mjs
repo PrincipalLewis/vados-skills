@@ -26,7 +26,7 @@ const TOOLS = '3. The tools, by name: mcp__Claude_Browser__navigate; mcp__Claude
 const PLACE = ['Can I say what this does in my own words?', 'Is every word explained on the page?', 'Does it agree with what I read before?', 'Do I know which box or arrow it concerns?'];
 const VIEW = ['Can I read every text here in full: nothing cut off, covered, hidden or too small?', 'Can I follow each arrow from box to box, with nothing on top of anything else, and see what belongs together?'];
 const WAIT = 'Before each re-read, call wait for 10 seconds; when it returns, call wait for 10 seconds again: two calls, one after the other.';
-// The draft's "Changed after the probe", 1-9, as the block words them.
+// The nine rules added after the probe walks, as the block words them.
 const CHANGES = [
   'A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened.',
   'First press "100%" (or "+" until box names are easy to read), then scroll the canvas over the whole map. Click each group by the name in its header (never its "−"), each box not yet read, and the line of each arrow with no step number on it.',

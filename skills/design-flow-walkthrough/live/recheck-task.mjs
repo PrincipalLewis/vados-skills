@@ -12,7 +12,7 @@ const TEMPLATE = fileURLToPath(new URL('../references/recheck-task.md', import.m
 const READER = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/\?token=(recheck-[A-Za-z0-9_-]{32})$/;
 const BLOCK = 'recheck-page';
 const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'flows', 'steps', 'elements', 'cap', 'details', 'unshown', 'views'];
-// The slot of W11, a frozen wording the reader fills, printed as written.
+// The slot of the page-not-opened line, which the reader fills: printed as written.
 const KEEP = ['what happened'];
 const SLOT = /\{([^{}\n]*)\}/g;
 
