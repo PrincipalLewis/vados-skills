@@ -313,6 +313,7 @@ The phases below follow the skill's rule (critical path first); this table is th
 | T-014 | #72 | `references/recheck-task.md` (changed: rules 2 and 4, the side panel's scroll, walk step 3), `references/recheck.md` (changed: section 7, step 4); `recheck-task-text.test.mjs`, `recheck-session.test.mjs` (changed) | W44; W35's report (an entry never answered) | TC-011, TC-015 |
 | T-015 | #74 | `references/recheck-task.md` (changed: the placement-fault paragraph, Waiting, walk step 6), `references/recheck.md` (changed: section 9's `{how it went}`); `recheck-task-text.test.mjs`, `recheck-session.test.mjs` (changed) | none changed; the draft's changes 14-19; the summary's `{how it went}` (a late answer that changed text) | TC-011, TC-015 |
 | T-016 | #76 | `live/recheck-depth.mjs` (new), `references/recheck.md` (changed: section 4, step 0; section 6's opening; section 8's sent-back lines and cost line); `recheck-depth.test.mjs` (new), `recheck-session.test.mjs` (changed) | W50, W51, W52 | TC-011, TC-021 |
+| T-017 | #79 | `references/recheck-task.md` (changed: walk steps 3 and 5 count arrows lit beside a step), `references/recheck.md` (changed: section 8's cost line after a send-back takes the last notice); `recheck-task-text.test.mjs`, `recheck-session.test.mjs` (changed) | none changed; the draft's changes 20-21 | TC-011, TC-021 |
 
 Issues: opened when phase 6 starts the task, as in the first part.
 
