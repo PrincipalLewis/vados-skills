@@ -24,7 +24,7 @@ The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (pag
 |---|---|---|
 | W1 | `Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes.` | last line of step 3's message, in a local session with a browser tool that opens and screenshots the map's page in a tab of its own (FR-001) |
 | W1b | Removed 2026-12-12 (requirement change): the ask for the read-only-copy path. | - |
-| W2 | `Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers undo boxes you dragged. Say "stop recheck" to end it.` | chat, on yes ("Answers undo boxes you dragged": each answer revision puts boxes dragged in "Only this flow" back, `live/graph.html` L519) |
+| W2 | `Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` | chat, on yes (each answer revision puts boxes dragged in "Only this flow" back, `live/graph.html` L519) |
 | W3 | Removed 2026-12-12 (requirement change): the start line of the read-only-copy path, with its five reasons. | - |
 | W4 | `[recheck] Reason: ` | start of every reader entry's text |
 | W5 | `This checks clarity, not facts: a clear text can still be wrong.` | report header, summary |
@@ -78,7 +78,7 @@ The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (pag
 | Value | Shown in | Source | Rounding | Range edges | Label |
 |---|---|---|---|---|---|
 | E | the reader's task; sets the cap | boxes plus arrows in `model.json` when the recheck starts, any status; counted by `live/recheck-task.mjs` (`counts()`) | integer | 1 and up | - |
-| cap | W2, W14, header, the reader's task | `min(20, max(8, ceil(E / 2)))`, a guess: phase 5 may change its numbers after its probe walk, phase 9 is its first test on real maps; computed by `live/recheck-task.mjs` (`cap()`) | `ceil` | E 1 → 8; 16 → 8; 17 → 9; 19 → 10; 38 → 19; 39 → 20; 115 → 20 | `at most {cap}` |
+| cap | W2, W14, header, the reader's task | `min(20, max(8, ceil(E / 2)))`, a guess: phase 5 may change its numbers after its probe walk, phase 9 is its first test on real maps; computed by `live/recheck-task.mjs` (`cap()`) | `ceil` | E 1 → 8; 16 → 8; 17 → 9; 19 → 10; 38 → 19; 39 → 20; 115 → 20 | `at most {cap}` (W14, W15, W22, header); `up to {cap}` (W2) |
 | asked | W14, header | stamped entries in `feedback.ndjson` | integer | 0 to cap | `asked {asked}` |
 | answered | W14, W15, W22, header | B lines without W9: answers that came while the reader read | integer | 0 to asked | `answered while it read {answered}` |
 | late | W14, W15, W22, header | answers section lines that read `answered after the reader ended` | integer | 0 to asked − answered | `answered after it ended {late}` |
@@ -91,7 +91,7 @@ The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (pag
 | views looked at | header, F, W47 | v: views with a screenshot, the reader's count; V: the steps of all flows (a first view each) plus one full-map Fit view per flow, given in the task (FR-002); m = V − v, the views not seen | integer | 0 to V; 0 shows W42; a stopped reader: `not given` | `Views looked at: {v} of {V}`; in W47 `{v} views ({m} not seen)` |
 | layout points | W47 | k: lines of section A that hold W45 | integer | 0 and up; a stopped reader: W47 reads `Looked at: not given.` | `layout: {k} point(s)` |
 | flow address | the reader's task, one line a flow (FR-002) | the reader's page address with `#flow={flow id}`, one per flow, filled by `live/recheck-task.mjs`; the page opens that flow at step 1 in "Only this flow" (`live/graph.html` L148, L490). Added by the ux step: the flow list did not switch by click and type | - | one per flow; no other address | `{flow title}: {pageAddress}#flow={flow id}` |
-| zoom at Fit | F, each flow's Fit line | the page's own zoom level after "Show full map", "Expand all" and "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` | `{flow} at Fit (zoom {z}%)` |
+| zoom at Fit | F, each flow's Fit line | the page's own zoom level after "Show full map", "Expand all" and "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` (no case of part 2 renders it: M3's walk ends before a Fit look) | `{flow} at Fit (zoom {z}%)` |
 | view verdict | F, one line per view: `{flow} {n}` for a step's first view in "Only this flow", `{flow} at Fit (zoom {z}%)` for the flow's full map | the reader's judgement of the screenshot at that view (Q5, Q6) | - | `clear`; W45 and the problem; W45, W46 and the problem for a placement fault the page makes in "Only this flow"; `not seen: {what happened}` when no screenshot was taken there, never `clear` | `- {view}: {verdict}.` |
 | look after a layout answer | B, a layout press's line | the reader's screenshot of the view it saw the problem in, after the answer (FR-006) | - | `gone`, `still there`; no answer: the line has W9 and no look | `Looked again: {gone or still there}.` |
 | duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
@@ -158,7 +158,7 @@ The folder already holds `recheck-ids.txt`, or the server was restarted: neither
 
 O, X, M2, M3, M4, M5, M6:
 ```
-Recheck started: the reader opens its own tab, asks up to 10 questions, shown as waiting for Claude. Answers undo boxes you dragged. Say "stop recheck" to end it.
+Recheck started: the reader opens its own tab, asks up to 10 questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.
 ```
 M6, later, after the reader's W11 (the reader's address ended, no report saved):
 ```
@@ -316,13 +316,13 @@ B. What I asked
 C. Still unclear
 - read product rows (Open the cart, step 3): direct read or ProductService.Get. answered; still unclear after the answer
 - CalculateTax(products) (Tax unavailable, step 3): the deadline value. no answer in time
+- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked
 - load (no step): what ProductService loads. not asked: cap of 10 reached
 - cart with tax (Open the cart, step 6): the arrow's label repeats the box's. not asked: cap of 10 reached
 - Catalog (no step): what it owns besides products. not asked: cap of 10 reached
 - Terms used here: "Today", "Planned" and "uncertain". not asked: cap of 10 reached
 - GET /cart (Open the cart, step 1): which endpoint. not asked: cap of 10 reached
 - The map at Fit: layout: too small to read at 36%. not asked
-- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked
 
 D. Steps
 - Open the cart 1, App asks for the cart: mostly clear. "The existing endpoint" does not say which.
@@ -604,9 +604,9 @@ Asked (10):
 Still unclear after the answers (9):
 - read product rows (Open the cart, step 3): direct read or ProductService.Get. answered; still unclear after the answer
 - CalculateTax(products) (Tax unavailable, step 3): the deadline value. no answer in time
+- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked
 - load (no step): what ProductService loads. not asked: cap of 10 reached
 - cart with tax (Open the cart, step 6): the arrow's label repeats the box's. not asked: cap of 10 reached
-- Catalog (no step): what it owns besides products. not asked: cap of 10 reached
 … and 4 more in recheck-report.md
 Looked at: 12 views (0 not seen); layout: 3 point(s).
 This checks clarity, not facts: a clear text can still be wrong.
@@ -744,7 +744,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T0 `SKILL.md` lines | 6 lines, 600 bytes, 150 tokens by bytes / 4 (H27, a desk draft) | 2 lines, 599 bytes, 149.75 tokens (reworded 2026-12-13: W1 and W40; it was 595) | - | - | yes, 1 byte under the cap |
 | T1 ask (W1) | 25 words, 1 line, after the URL (H27, a desk draft) | W1: 25 words, 130 characters | W1: 25 | folder already rechecked: no line | yes |
 | T1 not offered (W40) | 25 words, 1 line, in W1's place | - | - | M1: 15 words, 82 characters; cloud: 10 words, 53 characters | yes |
-| T2 start (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
+| T2 start (W2) | 30 words | 30 (cap 10) | 30 (cap 20) | - | yes |
 | T2 did not run (W41) | 40 words, 1 line | - | - | M6: 32 words, 181 characters; with a 15-word `{what happened}`: 39 words | yes |
 | T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; `Agent call error: not shown.`: 16 words, 91 characters; a 20-word error line: 34 words | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters; the layout question: 16 + 11 words, 151 characters | M3: 14 + 4 words, 124 characters | yes |
