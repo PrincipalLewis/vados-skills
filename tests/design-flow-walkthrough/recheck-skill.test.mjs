@@ -13,7 +13,7 @@ const PAGE = 'It asks me on this page', COPY = 'It reads a read-only copy';
 const REREAD = "Write the change details in one pass after the rest of the model, and run `date` before the first and after the last. Then, before the first revision goes to the user, have a reader who did not write the `today` cells (a subagent) read 5 of them, spread over the `changed` elements (all of them when fewer), against the code at each element's `source` (in `explain` mode, the code before the PRs). Correct each wrong cell. When that revision goes to the user, say in chat how many of the 5 were wrong, and how long writing the change details took: minutes, and for how many elements.";
 const W4 = '[recheck] Reason: ';
 const Q = ['Can I say what this does in my own words?', 'Is every word explained on the page?', 'Does it agree with what I read before?', 'Do I know which box or arrow it concerns?'];
-const TYPES = ['design-flow-walkthrough:recheck-reader', 'design-flow-walkthrough:recheck-copy-reader', 'recheck-reader', 'recheck-copy-reader'];
+const TYPE = 'general-purpose';
 const words = s => s.split(/\s+/).filter(Boolean).length;
 const SHELL = 'no way to start a reader with no shell';
 const AGENT_WORDS = /\b(?:subagent_type|Agent call|fork|general-purpose|Explore)\b/i;
@@ -185,14 +185,15 @@ test('absolute and home paths only from a fixed allowlist, and no script names a
   }
 });
 
-test("the Agent call's subagent_type values are only the two readers' plugin and bare names", () => {
+test('the only subagent_type value in the skill is general-purpose, in references/recheck.md', () => {
   const typeLines = docs().flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(l => l.includes('`subagent_type`')).map(l => [f, l]));
-  assert.ok(typeLines.some(([f]) => rel(f) === 'references/recheck.md'), 'references/recheck.md has no subagent_type line');
+  assert.deepEqual([...new Set(typeLines.map(([f]) => rel(f)))], ['references/recheck.md'], 'subagent_type is named outside references/recheck.md, or nowhere');
   for (const [f, l] of typeLines) {
-    for (const [, v] of l.matchAll(/`([^`]+)`/g)) if (v !== 'subagent_type') assert.ok(TYPES.includes(v), `${rel(f)}: subagent_type ${v}`);
+    for (const [, v] of l.matchAll(/`([^`]+)`/g)) if (v !== 'subagent_type') assert.equal(v, `"${TYPE}"`, `${rel(f)}: subagent_type ${v}`);
   }
   const session = fs.readFileSync(path.join(skill, 'references/recheck.md'), 'utf8');
-  for (const [, v] of session.matchAll(/`([\w-]+:[\w-]+|[\w-]+-reader)`/g)) assert.ok(TYPES.includes(v), `references/recheck.md names the agent type ${v}`);
+  const named = [...session.matchAll(/`"?([\w-]+:[\w-]+|[\w-]+-reader|general-purpose|Explore)"?`/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(named)], [TYPE], 'references/recheck.md names another agent type');
 });
 
 test('outside references/recheck.md no file names an agent type, an Agent call or a fork; inside it a fork is only "never a fork"', () => {
