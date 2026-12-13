@@ -65,6 +65,14 @@ test('counts() on the cart example: flows 2, steps 10, E 19, cap 10, F 9, U 5, V
   });
 });
 
+test('counts(): an arrow lit beside one step that is another step\'s own arrow is not among the elements no step shows', () => {
+  const m = read(example);
+  m.flows[1].steps.push({ id: 'own-merge', edge: 'merge', title: 'Merge', text: 'Tax per item.' });
+  const c = counts(m);
+  assert.ok(!c.unshownIds.includes('merge'), `unshown: ${c.unshownIds}`);
+  assert.equal(c.unshown, 4);
+});
+
 test('the task on the cart example is the block with its values, and nothing else', t => {
   const dir = map(t), before = fs.readdirSync(dir);
   const r = run([dir, READER]);

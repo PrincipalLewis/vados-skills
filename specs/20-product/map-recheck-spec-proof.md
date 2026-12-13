@@ -19,7 +19,7 @@ The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (pag
 
 Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec proof edits"): T0 names the Browser pane's tool prefix and W40's first reason is reworded (ADR-012); W43 gains `list tabs` (ADR-012); W48 (the folder check in the report header) and W49 (the summary's second line when it finds other changes) are new (ADR-015); O's Fit zoom is the measured 66%. The phase 5 panel (2026-12-13) adds W10's form `: page layout`, the C mark of a W46 line (X's report and summary).
 
-T-016 (2026-12-13, ADR-016): W50 (the message that sends a short reader back once), W51 (the report's line when it was sent back) and W52 (when the send failed) are new; after a send-back the cost line sums both parts.
+T-016 (2026-12-13, ADR-016): W50 (the message that sends a short reader back once), W51 (the report's line when it was sent back) and W52 (when the send failed) are new; after a send-back the cost line is the last completion notice's, which covers both parts (T-017).
 
 ## Frozen wordings
 
@@ -104,9 +104,9 @@ T-016 (2026-12-13, ADR-016): W50 (the message that sends a short reader back onc
 | zoom at Fit | F, each flow's Fit line | the page's own zoom level after "Show full map", "Expand all" and "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` (no case of part 2 renders it: M3's walk ends before a Fit look) | `{flow} at Fit (zoom {z}%)` |
 | view verdict | F, one line per view: `{flow} {n}` for a step's first view in "Only this flow", `{flow} at Fit (zoom {z}%)` for the flow's full map | the reader's judgement of the screenshot at that view (Q5, Q6) | - | `clear`; W45 and the problem; W45, W46 and the problem for a placement fault the page makes in "Only this flow"; `not seen: {what happened}` when no screenshot was taken there, never `clear` | `- {view}: {verdict}.` |
 | look after a layout answer | B, a layout press's line | the reader's screenshot of the view it saw the problem in, after the answer (FR-006) | - | `gone`, `still there`; no answer: the line has W9 and no look | `Looked again: {gone or still there}.` |
-| duration | cost line | the reader's completion notice; both parts' summed after a send-back (W50) | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
-| tool calls | cost line | completion notice; both parts' summed after a send-back | integer | missing: `tool calls not shown` | `tool calls {n}` |
-| tokens | cost line | completion notice; both parts' summed after a send-back | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
+| duration | cost line | the reader's completion notice; after a send-back the last one, which covers both parts, or with none after it the first one's after `at least ` (W50) | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
+| tool calls | cost line | completion notice; after a send-back the last one's (W50) | integer | missing: `tool calls not shown` | `tool calls {n}` |
+| tokens | cost line | completion notice; after a send-back the last one's (W50) | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
 | model | W12 | fixed text | - | never a model name from the reader or the notice | W12 |
 | path | header | FR-004 | - | `live page` only (the copy path removed 2026-12-12; dropped from W14 2026-12-13) | `Read on the live page.` |
 | mode | header | `mode` in `model.json`, default `design` | - | `design`, `explain` | `Mode: {mode}.` |
@@ -833,5 +833,5 @@ One test for each id (W1, W2, W4 … W52 less the removed ones, Q1-Q6, the cap),
 | W48 | the session file's header form holds W48 right after `Refused presses: {n}.`, with its three forms; `recheck-folder.mjs after` prints `Folder check: clear.` on a scratch folder with only the session's and the server's changes, and `Folder check: 1 other change(s), first {path}.` with one file added by hand |
 | W49 | the session file holds W49 as the summary's second line, in W23's place, when the folder check found other changes, and after W39 when the folder check after a failed Agent call found other changes |
 | W50 | `recheck-depth.mjs` prints W50 word for word from line 2 and exits 1 when a count is short, `{f}` and `{u}` from the map's `model.json`, not the report's; `Depth: full.` (exit 0) when both counts are met, a none form full on a map with none of that kind; the not-sent-back line (exit 0) when C ends a line with the 2-in-a-row mark; `Depth: not given: {why}.` (exit 2) with no D counts line or bad arguments; the session file's section 4, step 0 sends lines 2 on with SendMessage, once, before the end mark |
-| W51, W52 | the session file holds both after the `Steps:` line, W51 with the first report's numbers, W52 with its two reasons; after a send-back its cost line sums both parts |
+| W51, W52 | the session file holds both after the `Steps:` line, W51 with the first report's numbers, W52 with its two reasons; after a send-back its cost line is the last notice's, which covers both parts |
 | manifest | the marketplace entry lists `skills` as before and no `agents` |
