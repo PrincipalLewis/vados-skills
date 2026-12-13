@@ -98,7 +98,7 @@ When the server's task ends, or its output shows a new start (a new `READER_URL`
 1. Stop the reader with TaskStop. Write no end mark.
 2. Close only the tabs on the old reader port, as in section 4, step 2.
 3. Section 4, steps 3 to 6, with the old server's output file: the ids file, the folder check (it finds its list by the folder), the list deleted, the refused count.
-4. Save the report as in section 6, step 3, or as in section 8 when the reader's last message has arrived. After a restart, a user entry stored after it is not in the old output, so the folder check may show it as `OTHER changed feedback.ndjson`: say so in the report, under its header.
+4. Save the report as in section 6, step 3, or as in section 8 when the reader's last message has arrived. An entry you never answered gets `Answer: not answered; the server stopped.` in its B line, in place of section 6, step 3's `Answer: published; not read by the reader.`, and `- {place}: not answered; the server stopped before the answer.` under `## Answers`. After a restart, a user entry stored after it is not in the old output, so the folder check may show it as `OTHER changed feedback.ndjson`: say so in the report, under its header.
 5. In place of the summary, post one line: `Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: {report}.` `{report}` is the report's path.
 
 Never give a new server's reader address to the running reader.
@@ -125,9 +125,9 @@ This checks clarity, not facts: a clear text can still be wrong.
 - `{the reader's report, word for word}`: before saving it, replace every `http://127.0.0.1:…` address and every `token=` value in it with `<address>`, and any text that looks like file content with `<file content left out>`; the rest stays word for word.
 - `Folder check: {result}.`: the last line of section 4, step 4: `clear`, `{k} other change(s), first {path}`, or `not run` when it exited 2.
 - `{title}` and `{mode}` from `model.json`; `{cap}`, `{N}` (steps), `{F}` (change details), `{U}` (elements no step shows) and `{V}` (views) from the task; `{d}`, `{o}` and `{r}` from the reader's section D, `{v}` from its section F. A count of 0: `Change details: none on this map`, `Elements no step shows: none`.
-- `{asked}`: the lines of the rebuilt `recheck-ids.txt`. `{answered}`: B lines without `no answer in time`. `{late}`: answer lines that read `answered after the reader ended`. `{changed}`: answer lines that say a text changed, not `no change` and not `layout changed`.
+- `{asked}`: the lines of the rebuilt `recheck-ids.txt`. `{answered}`: B lines without `no answer in time` or `not answered`. `{late}`: answer lines that read `answered after the reader ended`. `{changed}`: answer lines that say a text changed, not `no change`, `layout changed` or `not answered`.
 - A stopped reader: `{asked}` from the stamps, `{answered}` from the stamped ids acknowledged before the stop, `{late}` from those after it, `{changed}` from your answers.
-- An answer line: `no change; explained on the page`, `{field} changed to "{new text}"`, `layout changed: {what moved}`, or `answered after the reader ended, not checked by it; no change` (or what changed). With no question: `None: no question was asked.`
+- An answer line: `no change; explained on the page`, `{field} changed to "{new text}"`, `layout changed: {what moved}`, `answered after the reader ended, not checked by it; no change` (or what changed), or `not answered; the server stopped before the answer` (section 7). With no question: `None: no question was asked.`
 
 The cost line:
 - `{duration}`: the completion notice's duration; under 120 s in whole seconds (`123 s`), else in minutes with 1 decimal (`7.8 min`); missing: `not shown`.

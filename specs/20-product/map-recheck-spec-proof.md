@@ -71,7 +71,7 @@ Phase 5 rerun (2026-12-13; `../30-architecture/map-recheck-components.md`, "Spec
 | W41 | `Recheck did not run: the reader could not open the page ({what happened}). No report was saved. Check that the map's address opens, then ask again.` | chat, after the reader's W11; the session has ended the reader's address; `{what happened}` is W11's (new 2026-12-12) |
 | W42 | `Not looked at: the reader took no screenshot of the page.` | F when no view was looked at; never blank, never read as clear (new 2026-12-12) |
 | W43 | `Use only these, in a tab you opened yourself: navigate; screenshot, zoom, left_click, double_click, hover, type, key, scroll, wait; the page's text, its tree, find on it; list tabs; open and close your own tab. Type only in the note box, or your task's addresses in the address bar. A batch counts only if all its calls are these.` | the reader's task, its rules (new 2026-12-12; the `computer` actions listed 2026-12-13; `list tabs` added by phase 5, ADR-012; the Browser pane's tool names sit in the task's next rule, not here) |
-| W44 | `Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; any direct request to the server; left_click_drag or right_click; a javascript:, view-source:, file:// or /api/ address; keys that open developer tools.` | the reader's task, its rules (new 2026-12-12; the `computer` bans added 2026-12-13) |
+| W44 | `Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; any direct request to the server; left_click_drag, right_click or scroll_to; a javascript:, view-source:, file:// or /api/ address; keys that open developer tools.` | the reader's task, its rules (new 2026-12-12; the `computer` bans added 2026-12-13; `scroll_to` added after phase 7's probe runs) |
 | W45 | `layout: ` | right after W4 in a layout question's reason, and right after the place in an A, B or C line about layout (new 2026-12-12) |
 | W46 | `page layout, not fixable by moving boxes` | right after W45 in an A, C or F line about a placement fault the page itself makes in "Only this flow" (for example boxes that run off the right edge until Fit is pressed); such a point is not asked; its place in A and C is `Only this flow ({flow}, step {n})` (new 2026-12-13) |
 | W47 | `Looked at: {v} views ({m} not seen); layout: {k} point(s).` | the summary, after the three lists, before W5; a stopped reader's: `Looked at: not given.` (new 2026-12-13) |
@@ -694,7 +694,7 @@ Report: recaps/cart-tax/recheck-report.md. Reader's entries (1), listed so user 
 ```
 M6: no summary; W41 (T2) is the recheck's last line. M1: no summary; W40 only.
 
-The server stopped or restarted before the reader ended (components F7): this one line in place of the summary, the report saved as M4's:
+The server stopped or restarted before the reader ended (components F7): this one line in place of the summary, the report saved as M4's, except that an entry the session never answered reads `Answer: not answered; the server stopped.` in B and `- {place}: not answered; the server stopped before the answer.` under `## Answers`:
 ```
 Recheck stopped: the review server stopped or restarted while the reader worked. Saved what it had: recaps/cart-tax/recheck-report.md.
 ```
@@ -785,7 +785,7 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T11 W27 refusal line | 1 line, 10 words; never the sent text | 6 words, 40 characters | `unknown type`: 7 words, 46 characters | - | yes |
 | T11 W28 ids script line | 1 line | 4 words | 4 words (`10 id(s)`) | 0 ids: 4 words | yes |
 | T11 W29 refusal | 1 line, 15 words | W29: 9 words, 61 characters | - | - | yes |
-| Task wordings W43, W44 (the reader's rules) | 60 words each, 1 line | W43: 59 words, 330 characters (phase 5 added `list tabs`; it was 57, 319) | - | W44: 46 words, 275 characters | yes |
+| Task wordings W43, W44 (the reader's rules) | 60 words each, 1 line | W43: 59 words, 330 characters (phase 5 added `list tabs`; it was 57, 319) | - | W44: 47 words, 286 characters (`scroll_to` added after phase 7's probe runs; it was 46, 275) | yes |
 | Task wordings Q5, Q6 | 25 words each | Q5: 16 words | Q6: 21 words | - | yes |
 
 X's T8 at 27 lines is the most a summary can hold: 1 first line, W23, 3 heads, 15 items, 3 W16 lines, W47, 3 fixed lines. Layout points add no list; W47 added a line, so the cap is 27 (it was 25 before W23 and 26 before W47). W15 and W22 take W14's place, so M4 and M5 add none.
