@@ -30,7 +30,7 @@ Wordings W1-W49 (less those removed 2026-12-12) and renders T0-T11: [`map-rechec
 ### The reader's stored view (ADR-006, changed by ADR-012)
 The reader's address has its own port, so its stored view and intro bar never reach the user's tab. It is not always a first visit: the Browser pane keeps each address's stored view, so on a reused port the reader may start on the full map or without the intro bar. The task checks the button's text and closes "Got it" only when shown.
 
-## Visual hierarchy
+## Visual Hierarchy
 
 ### Chat: the summary (T8)
 - **Primary:** "Still unclear after the answers", which the owner acts on. It is third in the list order (D3), so line 2 names it (W23). When the folder check found other changes, W49 takes line 2: a reader that changed files comes before unclear text.
@@ -112,9 +112,11 @@ The page uses fixed pixel values (4-20 px; for example `.status` 5 px by 20 px, 
 └──────────────────────────────────────┴──────────────┘
 ```
 
-## Colour
+## Design Tokens
 
-### The page's colours these signals use (no new colour)
+### Colors
+
+#### The page's colours these signals use (no new colour)
 | Variable | Light | Dark | Role here | Used at |
 |---|---|---|---|---|
 | `--pending` | `#b0308f` | `#e070cc` | ring, halo, legend swatch ring | L48, L55, L197 |
@@ -128,7 +130,39 @@ The page uses fixed pixel values (4-20 px; for example `.status` 5 px by 20 px, 
 
 No reader signal uses `--issue` (`#d22f2f`, rule marks). W21 is not a rule break, and the line under the note box shows every server error in `--muted` (L480). A red W21 would add a meaning and change `graph.html`.
 
-### Contrast (WCAG formula on the hex values; recomputed 2026-12-13, the same as the first pass)
+### Borders & Shadows (surfaces)
+Background `--bg` (L7). Panels are `--panel` with a 1 px `--line` border and a 12 px radius (L25). The status bar, intro strip and watching line are `--soft` strips (L18, L79, L71). No signal adds a surface; the ring is a box shadow (L48).
+
+### Typography
+
+The font is `ui-sans-serif, system-ui, -apple-system, sans-serif` (L7), no web font.
+
+#### On the user's page
+| Text | Size / weight | At |
+|---|---|---|
+| status bar note (W13) | 12 px / 400, wraps | L18 |
+| line under the note box (W21, "Sent. …", "Claude handled …") | 13 px, wraps, at least 18 px high | L74 |
+| panel lines ("Claude is writing an answer…", "Feedback on this is waiting for Claude.") | 12 px | L67 |
+| "Claude explains" label / answer (T5) | 12 px bold / 14 px, line height 1.45 | L81 |
+| legend " waiting for Claude" | 12 px | L28 |
+
+Nothing is cut: `.status` and `.notice` have no overflow rule, so long text wraps. W21 with " Your note is still here." is 118 characters, about 3 lines in the panel's 368 px text width at 13 px (an estimate, not rendered). A 30-word W13 note (T4 cap) wraps in the status bar.
+
+#### In the reader's screenshots
+The canvas is scaled by a CSS transform (`scale(zoom)`, L319); Fit sets the zoom to fit the whole canvas, at most 100% (L325). One CSS pixel shows as 0.78 screenshot pixels (800 / 1024). So, in screenshot pixels (computed):
+
+| Text | CSS size | 100% | Fit 66% (clean) | 41% (gate) | 35% (probe) |
+|---|---|---|---|---|---|
+| box name (`.node strong`, L41) | 14 px | 10.9 | 7.2 | 4.5 | 3.8 |
+| arrow label (`.wire-label`, L56) | 11 px | 8.6 | 5.7 | 3.5 | 3.0 |
+| box kind (`.node small`, L41) | 10 px | 7.8 | 5.2 | 3.2 | 2.7 |
+
+Seen: at 66% box names were readable and the lit arrow's label small but readable (ux local check 2); at 35% the probe's reader wrote "text is unreadable at this zoom". Between those lies "too small at Fit" (D13), a finding. The `zoom` action returns a crop with no more detail (plants, "Viewport"), so the reader reads small text with the page's "+" or "100%" and a scroll.
+
+#### In chat and the report
+No type control: Markdown in the host's own font. See "The chat outputs and the report".
+
+## Contrast Verification (WCAG formula on the hex values; recomputed 2026-12-13, the same as the first pass)
 | Pair | Light | Dark | Need | Pass |
 |---|---|---|---|---|
 | `--muted` on `--panel`: W21, "Claude handled …", panel lines, legend | 5.48 | 7.47 | 4.5 | yes |
@@ -144,42 +178,13 @@ No reader signal uses `--issue` (`#d22f2f`, rule marks). W21 is not a rule break
 
 **`--pending` and `--uncertain` are one hex** (L4, L9, L11). Shape tells them apart: the ring is solid, 3 px wide, outside a 3 px gap (L48); the uncertain border is dotted, on the box itself (L47). The text says it too ("Feedback on this is waiting for Claude.", L473; the box's `uncertain` badge).
 
-### Surfaces
-Background `--bg` (L7). Panels are `--panel` with a 1 px `--line` border and a 12 px radius (L25). The status bar, intro strip and watching line are `--soft` strips (L18, L79, L71). No signal adds a surface; the ring is a box shadow (L48).
+## Responsive Behavior
+No change: the page's own layout, one column at 900 px and below (L77); the reader's tab is 1024 px wide, two columns (Constraints; "Responsive" under Patterns).
 
-### Dark mode
+## Dark Mode
 Built (L8-11). Every pair above was measured in both themes. The Browser pane sets its tabs' colour scheme from the app's theme (its tool notes; not seen), so the reader's screenshots may be dark; nothing changes.
 
-## Typography
-
-The font is `ui-sans-serif, system-ui, -apple-system, sans-serif` (L7), no web font.
-
-### On the user's page
-| Text | Size / weight | At |
-|---|---|---|
-| status bar note (W13) | 12 px / 400, wraps | L18 |
-| line under the note box (W21, "Sent. …", "Claude handled …") | 13 px, wraps, at least 18 px high | L74 |
-| panel lines ("Claude is writing an answer…", "Feedback on this is waiting for Claude.") | 12 px | L67 |
-| "Claude explains" label / answer (T5) | 12 px bold / 14 px, line height 1.45 | L81 |
-| legend " waiting for Claude" | 12 px | L28 |
-
-Nothing is cut: `.status` and `.notice` have no overflow rule, so long text wraps. W21 with " Your note is still here." is 118 characters, about 3 lines in the panel's 368 px text width at 13 px (an estimate, not rendered). A 30-word W13 note (T4 cap) wraps in the status bar.
-
-### In the reader's screenshots
-The canvas is scaled by a CSS transform (`scale(zoom)`, L319); Fit sets the zoom to fit the whole canvas, at most 100% (L325). One CSS pixel shows as 0.78 screenshot pixels (800 / 1024). So, in screenshot pixels (computed):
-
-| Text | CSS size | 100% | Fit 66% (clean) | 41% (gate) | 35% (probe) |
-|---|---|---|---|---|---|
-| box name (`.node strong`, L41) | 14 px | 10.9 | 7.2 | 4.5 | 3.8 |
-| arrow label (`.wire-label`, L56) | 11 px | 8.6 | 5.7 | 3.5 | 3.0 |
-| box kind (`.node small`, L41) | 10 px | 7.8 | 5.2 | 3.2 | 2.7 |
-
-Seen: at 66% box names were readable and the lit arrow's label small but readable (ux local check 2); at 35% the probe's reader wrote "text is unreadable at this zoom". Between those lies "too small at Fit" (D13), a finding. The `zoom` action returns a crop with no more detail (plants, "Viewport"), so the reader reads small text with the page's "+" or "100%" and a scroll.
-
-### In chat and the report
-No type control: Markdown in the host's own font. See "The chat outputs and the report".
-
-## Components
+## Component Specs
 
 ### Inventory (all existing)
 | Element | Where | What a reader entry does to it |
@@ -226,6 +231,9 @@ The page adds the suffix itself (L480). The server sends only W21 or W34.
 - **Motion:** none added. The step packet hides under reduced motion (L78).
 - **Screen readers:** each answer's status bar note is announced politely (L110).
 - **Responsive:** at 900 px and below the panel moves under the map (L77). The reader's tab is 1024 px wide, two columns; its clicks at a point need a screenshot taken after the last navigate (plants, "What the walk needed").
+
+## View Compositions
+None new: nothing new is drawn and `live/graph.html` does not change; the user's page layout is the weight map under Visual hierarchy.
 
 ## The chat outputs and the report
 
@@ -305,7 +313,7 @@ Automatic mode: no one was asked. Each question a step asks, answered from the d
 | 6 | A tokens file (6.2)? | Not written: no token changes, and the run allows this file and the index row only | the run's task |
 | 6 | Branch, staging, commit, push (6.3)? | Not run: other skills write in this worktree at the same time, and the session commits each skill's files apart | the run's task |
 
-## Next steps
+## Next Steps
 
 - Phase 6: `references/recheck.md` holds T8's 27-line order as above. The task's report form says each layout point in F also goes in A with W45 (W47's `{k}`). The task keeps rule 7 (rings may be the user's).
 - Phase 7: T8 X and T1 in the desktop app's chat, and the saved report as the owner opens it (lines joined?); the user's tab during a press on an element no step shows (legend only) and during a layout answer (a moved box after a reload; "Only this flow" unchanged); resets of dragged boxes per answer revision; word caps of B and F lines on the gate run; W21 at a browser load of the reader's address (FR-009 AC 3).
