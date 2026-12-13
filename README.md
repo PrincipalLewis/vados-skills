@@ -6,7 +6,11 @@ Skills for [Claude Code](https://claude.com/claude-code). Each one is a folder w
 
 | Skill | What it does | Needs |
 |---|---|---|
-| [design-flow-walkthrough](skills/design-flow-walkthrough) | Designs a feature, or explains existing PRs, as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc. | Node.js; Claude Code 2.1.271 or later for the map recheck |
+| [design-flow-walkthrough](skills/design-flow-walkthrough) | Designs a feature, or explains existing PRs, as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc. | Node.js; the map recheck needs the Claude desktop app's Browser pane |
+
+Map recheck: the reader is a subagent with your session's tools (shell, files, web, MCP servers); nothing limits it but the map page's own limits and the map folder check after the run.
+
+Map recheck: the map folder's recheck files may quote your own instruction files and memory; keep them out of commits.
 
 ## Install only one skill
 

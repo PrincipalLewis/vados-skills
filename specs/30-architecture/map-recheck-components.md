@@ -46,14 +46,14 @@ When the session holds the desktop Browser pane's tools, step 3's message ends w
 | `live/recheck-folder.mjs` (new) | Lists the map folder before the reader; after, names every change not from the session or the server | `<folder>`, the publish count, the server's output file, the session's own paths; its list at a fixed path outside the folder | FolderList, `OTHER` lines, W48 | `model.mjs` (`readFeedback`) |
 | `live/server.mjs` (unchanged) | Two listeners; stamps reader entries and appends their ids; refuses reader types other than `explain` and `note`; at most 60 reader entries a start; closes the reader's listener at the end mark | HTTP from both tabs; the end mark | FeedbackEntry lines, IdsFile lines, W21, W26, W27, W34 | `model.mjs`, `graph.html` |
 | `.claude-plugin/marketplace.json` (changed) | Lists `skills` only | - | - | - |
-| `README.md` (changed) | The "Needs" cell for the recheck (design note below); no copy line | - | - | - |
+| `README.md` (changed) | The "Needs" cell and two recheck lines (design note below); no copy line | - | - | - |
 | Tests (new and changed) | CI checks of `recheck-folder.mjs`, the one-block task, the T0 name check, every frozen wording; the removed files' tests go | the files above | pass or fail | Node 22 runner (ADR-005) |
 
 Actors, not components: the **session**, the **reader** (a general-purpose subagent), the **user**, the **count owner**.
 
 Unchanged: `live/graph.html`, `live/feedback.mjs`, `live/publish.mjs`, `live/model.mjs`, `live/snapshot.mjs`, `live/page.mjs`, `.github/workflows/test.yml`. So the design triggers none of the hand checks H1-H18 (`specs/change-detail-on-flagged-boxes.md` L39-75; ADR-013).
 
-**README "Needs" cell** (phase 5 question 6, a design note for phase 6): `Node.js; the map recheck needs the Claude desktop app's Browser pane`. It names what the session's check looks for (ADR-012) and no version.
+**README "Needs" cell** (phase 5 question 6, a design note for phase 6): `Node.js; the map recheck needs the Claude desktop app's Browser pane`. It names what the session's check looks for (ADR-012) and no version. Two lines follow the table (ADR-011, "Risks"): `Map recheck: the reader is a subagent with your session's tools (shell, files, web, MCP servers); nothing limits it but the map page's own limits and the map folder check after the run.` (how far the reader can reach, before any yes) and `Map recheck: the map folder's recheck files may quote your own instruction files and memory; keep them out of commits.`
 
 ## Boundaries
 
