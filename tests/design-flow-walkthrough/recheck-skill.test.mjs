@@ -55,6 +55,8 @@ const LINES_OK = [
   ['live/flow-images.mjs', "const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dfw-chrome-'));"],
   // The folder check's list, kept outside the map folder.
   ['live/recheck-folder.mjs', 'const TEMP = os.tmpdir();'],
+  // The depth check's private report folder, deleted after the check.
+  ['live/recheck-depth.mjs', 'const TEMP = os.tmpdir();'],
 ];
 const listed = (list, f, t) => list.some(([r, x]) => r === rel(f) && x === t);
 
