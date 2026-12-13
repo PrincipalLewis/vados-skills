@@ -188,6 +188,8 @@ test('W47 after the three lists and before W5, and its stopped form', () => {
   const body = summary().split('\n'), at = body.indexOf(W47);
   assert.ok(at > body.findIndex(l => l.startsWith(HEADS[2])) && at < body.indexOf(W5), `W47 at line ${at}`);
   assert.ok(section(6).includes(quoted(W47_STOPPED)), 'no stopped form of W47');
+  const after = section(9).split('```').at(-1).trimStart();
+  assert.ok(after.startsWith("- The look line: `{v}` is F's count, `{m}` the views not seen, `{k}` A's lines with `layout: ` right after the place"), 'the look line\'s {k} is not defined right under the form');
 });
 
 test('W48 right after the refused count, with its three forms', () => {
@@ -246,7 +248,7 @@ test('the start: a restart on an ended address or when unsure, then the task scr
 
 test('the Agent call: general-purpose, sonnet, "Map recheck", the task word for word, run_in_background when taken, never a fork; a call that blocks goes to the end with no start line', () => {
   for (const l of ['- `subagent_type`: `"general-purpose"`.', '- `model`: `"sonnet"`.', '- `description`: `Map recheck`.', '- `prompt`: the stdout of `recheck-task.mjs`, word for word, with nothing added.', BACKGROUND, BLOCKED]) assert.ok(lines.includes(l), `no line ${l}`);
-  assert.ok(section(2).includes(`6. The Agent call (below).\n7. Say in chat: ${quoted(W2)}`), 'step 7 is not the start line');
+  assert.ok(section(2).includes(`6. The Agent call (below). Post step 7's line as soon as it returns, before anything else.\n7. Say in chat: ${quoted(W2)}`), 'step 7 is not the start line, posted right after the call');
   assert.equal(lines.filter(l => l.includes('`subagent_type`')).length, 1, 'more than one subagent_type line');
 });
 
@@ -266,7 +268,7 @@ test('the folder check: always the server output file, the publish count and own
   const line = lineWith(quoted(AFTER));
   for (const p of ['each value a literal', '`<publishes>` is your count of `publish.mjs` runs that succeeded since `before`', '`--server-output` comes right after the count, always']) assert.ok(line?.includes(p), `the folder check lacks "${p}": ${line}`);
   assert.ok(text.includes('No shell variable crosses commands.'), 'no literal rule');
-  assert.doesNotMatch(text, /mktemp|\$[\w{(]/, 'a temp file or a shell variable');
+  assert.doesNotMatch(text, /mktemp|\$[\w{(?]/, 'a temp file or a shell variable');
 });
 
 test('every end after the start deletes the list and closes the tab as the end does', () => {
@@ -326,7 +328,7 @@ test('the depth check is step 0, before the end mark: a report not yet sent back
   const s = section(4), at = s.indexOf('\n0. ');
   assert.ok(at > s.indexOf(NO_REPORT) && at < s.indexOf('\n1. End the reader'), 'step 0 is not between the end\'s first line and step 1');
   inOrder(lineWith('0. When the last message is') ?? '', [
-    "0. When the last message is the reader's report, the reader was not sent back yet, and none of sections 5 to 7 applies (the server's task still runs with no new start, and no stop was asked)", '`node "<skill>/live/recheck-depth.mjs" place` makes a private folder and prints `Report file: <path>`', 'with the Write tool (never a shell heredoc or echo: the report is reader text)', quoted(DEPTH), 'which reads it and deletes that folder', 'when you stop before that run, delete the folder yourself',
+    "0. When the last message is the reader's report, the reader was not sent back yet, and none of sections 5 to 7 applies (the server's task still runs with no new start, and no stop was asked)", '`node "<skill>/live/recheck-depth.mjs" place` makes a private folder and prints `Report file: <path>`', 'with the Write tool (never a shell heredoc or echo: the report is reader text)', quoted(DEPTH), 'which reads it and deletes the private folder `place` made, never `<folder>`', 'when you stop before that run, delete that private folder yourself',
     "On exit 1, send the output's lines from the second on, word for word, with SendMessage to the reader's agent id from the Agent call's result", 'loading SendMessage with `ToolSearch` first when it is deferred',
     'Write no chat line', "keep the numbers of the output's first line for the report (section 8)", "handle the reader's entries as section 3 says",
     'its next last message is its report, and this section then goes on from step 1, without this step', 'On exit 0 or 2, go on with step 1; for the report (section 8), keep the reason after `not sent back: ` on exit 0, or `the depth check did not run` on exit 2.',
@@ -334,6 +336,7 @@ test('the depth check is step 0, before the end mark: a report not yet sent back
     'the first report is the report: go on from step 1 with it, and add ` The second part sent no report.` to its `Sent back once` line.',
   ], 'step 0');
   assert.equal(text.split('recheck-depth.mjs').length, 3, 'the depth check is named other than twice: place, then the check');
+  assert.doesNotMatch(lineWith('0. When the last message is') ?? '', /mktemp|\$[\w{(?]|\brc=/, 'step 0 has a temp file, a shell variable or an exit code kept in one');
 });
 
 test("W51, W52: after the Steps line, W51 with the first report's numbers, or W52 with why a short reader was not sent back", () => {
@@ -396,4 +399,8 @@ test('the file names only paths inside the skill folder', () => {
     assert.doesNotMatch(s, /(?:^|\s)(?:\/|~|\.\.\/)|https?:/, `a path or an address outside the skill folder: ${s}`);
   }
   assert.ok(fs.existsSync(path.join(skill, 'SKILL.md')));
+});
+
+test('an answer names a step by the number the page shows, never by its id', () => {
+  assert.ok(lineWith('Answer each with an `explain` on its target')?.includes('Name a step by the number the page shows, never by its id.'), 'no step-number rule in section 3');
 });
