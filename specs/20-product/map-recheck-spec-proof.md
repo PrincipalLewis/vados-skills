@@ -2,17 +2,19 @@
 title: "Spec proof: recheck of a new map by a reader with no context"
 status: draft
 created: 2026-12-11
-revised: 2026-12-12 (requirement change)
+revised: 2026-12-13 (requirement change 2026-12-12; the rerun panel's rulings)
 source: specs/20-product/map-recheck-requirements.md
 ---
 
 # Spec proof: map recheck
 
-Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask or the line that says no recheck is offered, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps, so V = 11 views with Fit; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids, zoom levels and layout verdicts are made up: the ux step's local check saw the clean cart's full map at Fit at 66% in an 800 × 600 window, not these cases, and phase 7 renders and looks before its runs (FR-020). Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
+Parts 1-3 of the skills library's spec-proof template, for what the recheck makes the user read: the ask or the line that says no recheck is offered, the chat lines, the page's entries, revision notes and refusal line, the reader's report, the saved report and the ids file. Where each shows, and why: [`map-recheck-ux-spec.md`](map-recheck-ux-spec.md). Every example uses the cart map (`skills/design-flow-walkthrough/references/example-model.json`: 10 boxes, 9 arrows, so E = 19 and cap = 10; 2 flows, 10 steps, so V = 12 views: a first view at each step and the full map at Fit once per flow; 9 flagged elements, each with a change detail; 5 elements no step shows: `orders`, `catalog`, `product_svc`, `product_store`, `merge`). Ids, zoom levels and layout verdicts are made up: the ux step's local check saw the clean cart's full map at Fit at 66% in an 800 × 600 window, not these cases, and phase 7 renders and looks before its runs (FR-020). Requirements: [`map-recheck-requirements.md`](map-recheck-requirements.md).
 
 Phase 5 (the design: [`../30-architecture/`](../30-architecture/index.md), ADR-006 to ADR-010) added W26-W33 and T11: lines the session or the owner reads (the server's reader address and refusal lines, the two new scripts' lines, the two reader agents' descriptions, one README line). It reworded T0 to name the reader setup, and gave E, cap, F and U one source, `live/recheck-task.mjs`. The reference file is split in two: `references/recheck.md` (the session's procedure and forms) and `references/recheck-task.md` (the reader's task). The phase 5 review added W34-W36, reworded T0 and W33, fixed T4's heading, and added the refused count, the Agent call error and the session's answers and their time to T7 and T8. Phase 6 (T-006) added W37-W39.
 
 Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): the read-only-copy path, the agent files and the model text read go, so W1b, W3, W17, W30-W33 and W36-W38 are removed, with W7's and W10's copy forms and the copy renders. New: W40 (no recheck offered, and why), W41 (the recheck did not run), W42 (F with no view looked at), W43 and W44 (the reader's allowed and not-allowed tools), W45 (the layout reason), Q5 and Q6 (the layout questions), report section F (layout) and section E's tool counts. Case M1 is now "no browser tool": W40, nothing runs. Case M6 is new: the page did not open.
+
+The rerun panel's rulings (2026-12-13; requirements, "Review changes"): W46 (page layout, not asked) and W47 (the summary's look line) are new; W1, W2, W14, W40, W41, W43 and W44 are reworded; the step looks are first views in "Only this flow" and the full map is looked at once per flow, so V = 12 on the cart; each B line names its press's call; T8's cap is 27 lines.
 
 ## Frozen wordings
 
@@ -20,9 +22,9 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 
 | Id | Wording | Where |
 |---|---|---|
-| W1 | `Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear.` | last line of step 3's message, in a local session with a browser tool that opens and screenshots the map's page in a tab of its own (FR-001) |
+| W1 | `Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes.` | last line of step 3's message, in a local session with a browser tool that opens and screenshots the map's page in a tab of its own (FR-001) |
 | W1b | Removed 2026-12-12 (requirement change): the ask for the read-only-copy path. | - |
-| W2 | `Recheck started: the reader asks on the page, at most {cap} questions, shown as waiting for Claude. Answers may reset boxes you dragged. Say "stop recheck" to end it.` | chat, on yes |
+| W2 | `Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers undo boxes you dragged. Say "stop recheck" to end it.` | chat, on yes ("Answers undo boxes you dragged": each answer revision puts boxes dragged in "Only this flow" back, `live/graph.html` L519) |
 | W3 | Removed 2026-12-12 (requirement change): the start line of the read-only-copy path, with its five reasons. | - |
 | W4 | `[recheck] Reason: ` | start of every reader entry's text |
 | W5 | `This checks clarity, not facts: a clear text can still be wrong.` | report header, summary |
@@ -34,7 +36,7 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 | W11 | `Could not open the page: {what happened}.` | reader's last message when the page does not open, or no screenshot of it can be taken, after 3 tries |
 | W12 | `Reader called with model: sonnet; the run does not show which model ran.` | report header, summary |
 | W13 | `Recheck answer: ` | start of the `revisionNote` of a revision that answers the recheck |
-| W14 | `Recheck done ({path}): asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.` | first line of the summary |
+| W14 | `Recheck done: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.` | first line of the summary |
 | W15 | `Recheck stopped: the review closed before the reader ended. So far: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.` | first line of the summary on an early end, in place of W14 |
 | W16 | `… and {n} more in recheck-report.md` | after the 5th item of a list in the summary |
 | W17 | Removed 2026-12-12 (requirement change): the copy path's "answers not checked" line. | - |
@@ -62,12 +64,14 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 | W37 | Removed 2026-12-12 (requirement change): "the agent files it needs are not installed"; W40 takes its place. | - |
 | W38 | Removed 2026-12-12 (requirement change): a bare agent type whose tools differ. | - |
 | W39 | `Recheck not started; nothing was saved, and you can ask again. {error}` `{error}` is the script's line, or `Agent call error: {first line}.` | chat, in place of W2 when a start fails with no reader run: `recheck-task.mjs` exits 2 or 1, or the reader's Agent call fails; no report is saved, and a later request (FR-016, which goes by `recheck-report.md`) may try again |
-| W40 | `No recheck by a reader with no context: {why}.` `{why}` is `no browser tool here can open this page`, or in a cloud session `a cloud session has no live page` | last line of step 3's message in place of W1, when the session lacks a browser tool that opens and screenshots the map's page in a tab of its own, or in the cloud (the message that carries the Artifact link); also the whole reply to a yes or a later request then (FR-016 AC 3); nothing runs, no file (new 2026-12-12) |
-| W41 | `Recheck did not run: the reader could not open the page ({what happened}). No report was saved; you can ask again.` | chat, after the reader's W11; the session has ended the reader's address; `{what happened}` is W11's (new 2026-12-12) |
+| W40 | `No recheck offered: {why}.` `{why}` is `this session has no browser tool that can open the map's page`, or in a cloud session `a cloud session has no live page` | last line of step 3's message in place of W1, when the session lacks a browser tool that opens and screenshots the map's page in a tab of its own, or in the cloud (the message that carries the Artifact link); also the whole reply to a yes or a later request then (FR-016 AC 3); nothing runs, no file (new 2026-12-12) |
+| W41 | `Recheck did not run: the reader could not open the page ({what happened}). No report was saved. Check that the map's address opens, then ask again.` | chat, after the reader's W11; the session has ended the reader's address; `{what happened}` is W11's (new 2026-12-12) |
 | W42 | `Not looked at: the reader took no screenshot of the page.` | F when no view was looked at; never blank, never read as clear (new 2026-12-12) |
-| W43 | `Use only these, in a tab you opened yourself: navigate, screenshot, click and type, scroll, read the page's text, read the page's tree, find on the page, open and close your own tab. A batch of calls counts only if every call in it is one of these.` | the reader's task, its rules (new 2026-12-12; phase 5 may add the chosen browser's tool names in brackets) |
-| W44 | `Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; or any direct request to the server.` | the reader's task, its rules (new 2026-12-12) |
+| W43 | `Use only these, in a tab you opened yourself: navigate; screenshot, zoom, left_click, double_click, hover, type, key, scroll, wait; the page's text, its tree, find on it; open and close your own tab. Type only in the note box, or your task's addresses in the address bar. A batch counts only if all its calls are these.` | the reader's task, its rules (new 2026-12-12; the `computer` actions listed 2026-12-13; phase 5 may add the chosen browser's tool names in brackets) |
+| W44 | `Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; any direct request to the server; left_click_drag or right_click; a javascript:, view-source:, file:// or /api/ address; keys that open developer tools.` | the reader's task, its rules (new 2026-12-12; the `computer` bans added 2026-12-13) |
 | W45 | `layout: ` | right after W4 in a layout question's reason, and right after the place in an A, B or C line about layout (new 2026-12-12) |
+| W46 | `page layout, not fixable by moving boxes` | right after W45 in an A, C or F line about a placement fault the page itself makes in "Only this flow" (for example boxes that run off the right edge until Fit is pressed); such a point is not asked; its place in A and C is `Only this flow ({flow}, step {n})` (new 2026-12-13) |
+| W47 | `Looked at: {v} views ({m} not seen); layout: {k} point(s).` | the summary, after the three lists, before W5; a stopped reader's: `Looked at: not given.` (new 2026-12-13) |
 
 ## 1. Shown values
 
@@ -84,18 +88,20 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 | steps read | header | D lines, of the steps of all flows in `model.json` | integer | 0 to N; under N is shown as it is | `Steps: {d} of {N}` |
 | change details read | header, D | o: the reader's count; F: the boxes and arrows with status `changed`, `proposed` or `removed` and a `changeDetail` (the ones the page shows one for), counted by `live/recheck-task.mjs` and given in the reader's task | integer | 0 to F; F = 0 shows `Change details: none on this map` | `Change details read: {o} of {F}` |
 | elements no step shows | header, D | r: the reader's count; U: the boxes and arrows in `model.json` that are no step's main arrow (`edge`) and no end of one (an `also` arrow counts), counted by `live/recheck-task.mjs` and given in the reader's task (FR-002) | integer | 0 to U; U = 0 shows `Elements no step shows: none` | `Elements no step shows, read: {r} of {U}` |
-| views looked at | header, F | v: views with a screenshot, the reader's count; V: the steps of all flows plus Fit, given in the task (FR-002) | integer | 0 to V; 0 shows W42; a stopped reader: `not given` | `Views looked at: {v} of {V}` |
+| views looked at | header, F, W47 | v: views with a screenshot, the reader's count; V: the steps of all flows (a first view each) plus one full-map Fit view per flow, given in the task (FR-002); m = V − v, the views not seen | integer | 0 to V; 0 shows W42; a stopped reader: `not given` | `Views looked at: {v} of {V}`; in W47 `{v} views ({m} not seen)` |
+| layout points | W47 | k: lines of section A that hold W45 | integer | 0 and up; a stopped reader: W47 reads `Looked at: not given.` | `layout: {k} point(s)` |
 | flow address | the reader's task, one line a flow (FR-002) | the reader's page address with `#flow={flow id}`, one per flow, filled by `live/recheck-task.mjs`; the page opens that flow at step 1 in "Only this flow" (`live/graph.html` L148, L490). Added by the ux step: the flow list did not switch by click and type | - | one per flow; no other address | `{flow title}: {pageAddress}#flow={flow id}` |
-| zoom at Fit | F, the Fit line | the page's own zoom level after "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` | `Fit (zoom {z}%)` |
-| view verdict | F, one line per view | the reader's judgement of the screenshot at that view (Q5, Q6) | - | `clear`; W45 and the problem; `not seen: {what happened}` when no screenshot was taken there, never `clear` | `- {view}: {verdict}.` |
-| look after a layout answer | B, a layout press's line | the reader's screenshot of the same view after the answer (FR-006) | - | `gone`, `still there`; no answer: the line has W9 and no look | `Looked again: {gone or still there}.` |
+| zoom at Fit | F, each flow's Fit line | the page's own zoom level after "Show full map", "Expand all" and "Fit", as the page shows it, read by the reader | whole per cent, as shown | not read: `zoom not read` | `{flow} at Fit (zoom {z}%)` |
+| view verdict | F, one line per view: `{flow} {n}` for a step's first view in "Only this flow", `{flow} at Fit (zoom {z}%)` for the flow's full map | the reader's judgement of the screenshot at that view (Q5, Q6) | - | `clear`; W45 and the problem; W45, W46 and the problem for a placement fault the page makes in "Only this flow"; `not seen: {what happened}` when no screenshot was taken there, never `clear` | `- {view}: {verdict}.` |
+| look after a layout answer | B, a layout press's line | the reader's screenshot of the view it saw the problem in, after the answer (FR-006) | - | `gone`, `still there`; no answer: the line has W9 and no look | `Looked again: {gone or still there}.` |
 | duration | cost line | the reader's completion notice | under 120 s: whole seconds; else minutes, 1 decimal | missing: `not shown` | `Reader: {duration}` |
 | tool calls | cost line | completion notice | integer | missing: `tool calls not shown` | `tool calls {n}` |
 | tokens | cost line | completion notice | 1,000 and up: thousands, half up (`82k`); under 1,000: exact | missing: `tokens not shown` | `tokens {n}` |
 | model | W12 | fixed text | - | never a model name from the reader or the notice | W12 |
-| path | W14, header | FR-004 | - | `live page` only (the copy path removed 2026-12-12) | `Read on the live page.` |
+| path | header | FR-004 | - | `live page` only (the copy path removed 2026-12-12; dropped from W14 2026-12-13) | `Read on the live page.` |
 | mode | header | `mode` in `model.json`, default `design` | - | `design`, `explain` | `Mode: {mode}.` |
 | ids | summary last line (W24) | lines of `recheck-ids.txt` | integer | 0 to cap; 0: the file is empty | `Reader's entries ({k})` |
+| press call | B lines, after the button | the click that pressed the button, as the reader's record holds it (FR-006 AC 5): the button's ref from `find` or `read_page`, else the point clicked | - | a click at a point: `at {x},{y}`; a stopped reader's B, written by the session: `call not given` | `{button} ({call})`, for example `Ask / comment (ref_41)` |
 | re-reads | B lines | the reader's count of its re-reads of the panel after that press (FR-008) | integer | 0 to 10; 10 with W9; a stopped reader's B, written by the session: `not given` | `Re-reads: {n}.` |
 | opening context | report section E | the reader's own yes or no, 3 items; a yes is fine (decision d) | - | missing item: `not said`, never `no` | `User instruction file: {yes/no}.` and so on |
 | tools used | report section E | each tool the reader called, by the name it called, with its count; a tool with actions (the `computer` tool) also by action, in brackets; phase 7 checks it against the record (FR-003 AC 8) | integer counts | missing: `not said` | `Tools used: {name} {n}, …` |
@@ -112,20 +118,20 @@ Requirement change 2026-12-12 (requirements, "Requirement change 2026-12-12"): t
 | session time | cost line, after the session answers | for each of those revisions, its publish time (the session runs `date` after `publish.mjs`; neither `publish.mjs` nor `model.json` keeps a time) less the `createdAt` of the oldest stamped entry it answers, summed | under 120 s: whole seconds; else minutes, 1 decimal | 0 answers: `0 s`; a time not noted: `time not shown` | `, {t}.` |
 | report | W35 | the path of `recheck-report.md` | - | - | `Saved what it had: {report}.` |
 | error | W39 | the failed script's stderr line (`recheck-task.mjs`), or the failed Agent call's `Agent call error: {first line}.` | the script's line cut at 20 words | - | after `ask again. ` |
-| why | W40 | the session's own check before the ask: no browser tool that opens and screenshots the map's page in a tab of its own, or a cloud session | - | exactly one of the two reasons | after `no context: ` |
+| why | W40 | the session's own check before the ask: no browser tool that opens and screenshots the map's page in a tab of its own, or a cloud session | - | exactly one of the two reasons | after `offered: ` |
 | what happened | W11, W41 | the reader's words on its last try | cut at 15 words | - | in brackets in W41 |
 
-When the reader was stopped (M4, M5) it sent no report: `asked` comes from the stamps, `answered` from the stamped ids the model acknowledged before the stop, `late` from those acknowledged after it, `texts changed` from the session's answers; steps read, change details read, elements no step shows, views looked at and re-reads read `not given`; A, C and F read W19.
+When the reader was stopped (M4, M5) it sent no report: `asked` comes from the stamps, `answered` from the stamped ids the model acknowledged before the stop, `late` from those acknowledged after it, `texts changed` from the session's answers; steps read, change details read, elements no step shows, views looked at, re-reads and press calls read `not given`; A, C and F read W19; W47 reads `Looked at: not given.`
 
 ## 2. Expected outputs
 
-Eight cases. **O** ordinary: 2 questions, both answered, 1 text changed, no layout problem seen. **X** extreme: the cap reached, a re-ask, 1 unanswered, 2 user entries during the run, a layout question and a layout problem with no element (on a copy with made-up layout faults). **M1** no browser tool that opens the page: W40, nothing runs. **M2** the reader asks nothing (M2a: it lists points; M2b: it finds none). **M3** no answer comes: Monitor expired and the user is away; the walk ends after the second unanswered question; one screenshot failed; the notice shows no usage. **M4**: the user says "done" while the reader runs. **M5**: the user says "stop recheck" while the reader runs; the review stays open. **M6**: the page does not open for the reader.
+Eight cases. **O** ordinary: 2 questions, both answered, 1 text changed, no layout problem seen. **X** extreme: the cap reached, a re-ask, 1 unanswered, 2 user entries during the run, a layout question, a layout problem with no element and a page layout point in "Only this flow" (on a copy with made-up layout faults). **M1** no browser tool that opens the page: W40, nothing runs. **M2** the reader asks nothing (M2a: it lists points; M2b: it finds none). **M3** no answer comes: Monitor expired and the user is away; the walk ends after the second unanswered question; one screenshot failed; the notice shows no usage. **M4**: the user says "done" while the reader runs. **M5**: the user says "stop recheck" while the reader runs; the review stays open. **M6**: the page does not open for the reader.
 
-### T0 The lines `SKILL.md` gains (phase 6 may reword within the caps; reworded 2026-12-12: no agent list, no copy swap, W40 in the ask's place)
+### T0 The lines `SKILL.md` gains (phase 6 may reword within the caps; reworded 2026-12-12: no agent list, no copy swap, W40 in the ask's place; 2026-12-13: W1 and W40 reworded)
 
 At the end of step 3, as its item 4:
 ```
-4. Once a map, if the folder lacks `recheck-ids.txt`, end that message with "Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear." Lacking a browser tool that opens and screenshots this page in its own tab, end with "No recheck by a reader with no context: {why}." ({why}: "no browser tool here can open this page"; cloud: "a cloud session has no live page").
+4. Once a map, if the folder lacks `recheck-ids.txt`, end that message with "Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes." Lacking a browser tool that opens and screenshots this page in its own tab, end with "No recheck offered: {why}." ({why}: "this session has no browser tool that can open the map's page"; cloud: "a cloud session has no live page").
    Only a yes, then or later, starts it; unclear counts as no: follow `references/recheck.md`. It checks clarity; step 2's re-read checks facts and still runs.
 ```
 W40 is built from the frame and one of the two reasons; the session fills `{why}`. "A browser tool that opens and screenshots this page in its own tab" stands for decision "Reach"; which browsers count is phase 5's. In the cloud the message step 3 sends is the one that carries the Artifact link (FR-001 AC 6). "Then or later" is the two cases FR-001 AC 3 and FR-016. No test for a setup that waits on subagents (FR-002 AC 5).
@@ -135,16 +141,16 @@ W40 is built from the frame and one of the two reasons; the session fills `{why}
 O, X, M2, M3, M4, M5, M6:
 ```
 Saying "done" in chat ends the review.
-Run a recheck by a Sonnet subagent with no context? It asks me on this page, takes a few minutes, then reports what was unclear.
+Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes.
 ```
 M1 (a local session with no browser tool that opens the page):
 ```
 Saying "done" in chat ends the review.
-No recheck by a reader with no context: no browser tool here can open this page.
+No recheck offered: this session has no browser tool that can open the map's page.
 ```
 A cloud session, last in the message that carries the Artifact link:
 ```
-No recheck by a reader with no context: a cloud session has no live page.
+No recheck offered: a cloud session has no live page.
 ```
 The folder already holds `recheck-ids.txt`, or the server was restarted: neither line.
 
@@ -152,15 +158,15 @@ The folder already holds `recheck-ids.txt`, or the server was restarted: neither
 
 O, X, M2, M3, M4, M5, M6:
 ```
-Recheck started: the reader asks on the page, at most 10 questions, shown as waiting for Claude. Answers may reset boxes you dragged. Say "stop recheck" to end it.
+Recheck started: the reader opens its own tab, asks up to 10 questions, shown as waiting for Claude. Answers undo boxes you dragged. Say "stop recheck" to end it.
 ```
 M6, later, after the reader's W11 (the reader's address ended, no report saved):
 ```
-Recheck did not run: the reader could not open the page (the address returned "Invalid session" on 3 tries). No report was saved; you can ask again.
+Recheck did not run: the reader could not open the page (the address returned "Invalid session" on 3 tries). No report was saved. Check that the map's address opens, then ask again.
 ```
 M1, on a yes or a later request (FR-016 AC 3); nothing runs:
 ```
-No recheck by a reader with no context: no browser tool here can open this page.
+No recheck offered: this session has no browser tool that can open the map's page.
 ```
 A start that fails with no reader run (W39), the task script given the user's address:
 ```
@@ -196,9 +202,9 @@ X (three reader entries in one revision):
 ```
 Recheck answer: explained TaxService and Orders; the Return the cart step now says old fields keep their shape.
 ```
-X, a layout answer (a note that moves a box ends so: an open page's full map keeps the old place until a reload, `live/graph.html` L517; added by the ux step):
+X, a layout answer (a note that moves a box ends so: an open page's full map keeps the old place until a reload, `live/graph.html` L517, added by the ux step; and "Only this flow", the user's first view, is laid out by the page and never shows the move, L249-251, added 2026-12-13):
 ```
-Recheck answer: moved products DB left so the whole box shows; reload the page to see it on the full map.
+Recheck answer: moved products DB left so the whole box shows; reload the page to see it on the full map; "Only this flow" does not show it.
 ```
 X, a revision that answers a user entry and a reader entry (the user's item first, then W13):
 ```
@@ -222,7 +228,7 @@ TaxService is the planned owner of tax maths. It is not yet confirmed that a sep
 
 ### T6 The reader's report (its last message), saved word for word in `recheck-report.md`
 
-A line names a place: an element's label, or a step's title when the step's own text is at fault, then `({flow}, step {n})` or `(no step)`; or `Terms used here`; or `The map at Fit` for a layout problem with no element. A line about layout has W45 right after the place. Section E's instruction-file lines say what loaded with the general-purpose type; a yes is fine (decision d). The tool names in E are one browser tool set's, as an example; phase 5 names the browsers.
+A line names a place: an element's label, or a step's title when the step's own text is at fault, then `({flow}, step {n})` or `(no step)`; or `Terms used here`; or `The map at Fit` for a layout problem with no element; or `Only this flow ({flow}, step {n})` for a placement fault the page itself makes in a step's first view, with W46 after W45, not asked. A line about layout has W45 right after the place. A B line names its press's call after the button (part 1, press call). F has one line per view in walk order: each step's first view in "Only this flow", then the flow's full map at Fit. Section E's instruction-file lines say what loaded with the general-purpose type; a yes is fine (decision d). The tool names in E are one browser tool set's, as an example; phase 5 names the browsers.
 
 O:
 ```
@@ -234,8 +240,8 @@ A. What was unclear
 - add tax per item (no step): an arrow from CartService to itself; no step says when it runs.
 
 B. What I asked
-- tax unavailable (Tax unavailable, step 4), Ask / comment. Reason: no text says what the app gets back. Answer: prices as today, no tax per item, one flag for missing tax; the app shows a note. Re-reads: 1.
-- CalculateTax(products) (Tax unavailable, step 3), Explain this. Reason: the arrow is the normal call. Answer: the same call errors or runs past its deadline; the step text now says so. Re-reads: 1.
+- tax unavailable (Tax unavailable, step 4), Ask / comment (ref_41). Reason: no text says what the app gets back. Answer: prices as today, no tax per item, one flag for missing tax; the app shows a note. Re-reads: 1.
+- CalculateTax(products) (Tax unavailable, step 3), Explain this (ref_40). Reason: the arrow is the normal call. Answer: the same call errors or runs past its deadline; the step text now says so. Re-reads: 1.
 
 C. Still unclear
 - TaxService (Open the cart, step 4): what is not confirmed. not asked
@@ -256,22 +262,23 @@ D. Steps
 Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
-- Tools used: tabs_create 1, navigate 1, computer 30 (screenshot 12, left_click 14, type 2, scroll 2), get_page_text 6, find 2, tabs_close 1.
+- Tools used: tabs_create 1, navigate 1, computer 30 (screenshot 12, left_click 12, type 2, scroll 2, wait 2), get_page_text 6, find 2, tabs_close 1.
 - User instruction file: yes. Project instruction file: yes. Memory index: yes.
 
 F. Layout
-- Fit (zoom 92%): clear.
 - Open the cart 1: clear.
 - Open the cart 2: clear.
 - Open the cart 3: clear.
 - Open the cart 4: clear.
 - Open the cart 5: clear.
 - Open the cart 6: clear.
+- Open the cart at Fit (zoom 92%): clear.
 - Tax unavailable 1: clear.
 - Tax unavailable 2: clear.
 - Tax unavailable 3: clear.
 - Tax unavailable 4: clear.
-Views looked at: 11 of 11.
+- Tax unavailable at Fit (zoom 92%): clear.
+Views looked at: 12 of 12.
 ```
 X (2 user entries landed during the run; they are in no list; the layout faults are made up):
 ```
@@ -292,18 +299,19 @@ A. What was unclear
 - Terms used here: "Today", "Planned" and "uncertain" are not defined.
 - products DB (Open the cart, step 3): layout: the box is cut off at the right edge; its label reads only "products".
 - The map at Fit: layout: at 36% the boxes and their labels are too small to read.
+- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes; the boxes run off the right edge until Fit is pressed.
 
 B. What I asked
-- tax unavailable (Tax unavailable, step 4), Ask / comment. Reason: no text says what the app gets back. Answer: prices as today, no tax per item, one flag for missing tax; the app shows a note. Re-reads: 1.
-- CalculateTax(products) (Tax unavailable, step 3), Explain this. Reason: the arrow is the normal call. Answer: the same call errors or runs past its deadline; the step text now says so. Re-reads: 1.
-- TaxService (Open the cart, step 4), Explain this. Reason: marked uncertain with no reason. Answer: it is not yet confirmed that a separate service is needed. Re-reads: 2.
-- read product rows (Open the cart, step 3), Ask / comment. Reason: "Catalog ownership boundary" is not explained. Answer: Catalog owns product records; other domains read them through ProductService. Re-reads: 1.
-- read product rows (Open the cart, step 3), Ask / comment. Reason: the last answer says reads go through ProductService, but this arrow reads the DB. Answer: the plan reads the DB directly, so it is flagged. Re-reads: 1.
-- add tax per item (no step), Explain this. Reason: no step says when it runs. Answer: inside CartService, after CalculateTax returns. Re-reads: 1.
-- cart + tax (Open the cart, step 5), Explain this. Reason: the why does not say how old apps keep working. Answer: tax is an added field; the old fields keep their shape. Re-reads: 2.
-- Orders (no step), Explain this. Reason: the box joins no step's arrow. Answer: the domain that owns carts; CartService sits in it. Re-reads: 1.
-- products DB (Open the cart, step 3), Ask / comment. Reason: layout: the box is cut off at the right edge. Answer: the box was moved left. Looked again: gone. Re-reads: 2.
-- CalculateTax(products) (Tax unavailable, step 3), Ask / comment. Reason: the answer gives no deadline value. Answer: no answer in time. Re-reads: 10.
+- tax unavailable (Tax unavailable, step 4), Ask / comment (ref_41). Reason: no text says what the app gets back. Answer: prices as today, no tax per item, one flag for missing tax; the app shows a note. Re-reads: 1.
+- CalculateTax(products) (Tax unavailable, step 3), Explain this (ref_40). Reason: the arrow is the normal call. Answer: the same call errors or runs past its deadline; the step text now says so. Re-reads: 1.
+- TaxService (Open the cart, step 4), Explain this (ref_40). Reason: marked uncertain with no reason. Answer: it is not yet confirmed that a separate service is needed. Re-reads: 2.
+- products DB (Open the cart, step 3), Ask / comment (ref_41). Reason: layout: the box is cut off at the right edge. Answer: the box was moved left. Looked again: gone. Re-reads: 2.
+- read product rows (Open the cart, step 3), Ask / comment (ref_41). Reason: "Catalog ownership boundary" is not explained. Answer: Catalog owns product records; other domains read them through ProductService. Re-reads: 1.
+- read product rows (Open the cart, step 3), Ask / comment (ref_41). Reason: the answer says reads go through ProductService, but this arrow reads the DB. Answer: the plan reads the DB directly, so it is flagged. Re-reads: 1.
+- add tax per item (no step), Explain this (at 1012,433). Reason: no step says when it runs. Answer: inside CartService, after CalculateTax returns. Re-reads: 1.
+- cart + tax (Open the cart, step 5), Explain this (ref_40). Reason: the why does not say how old apps keep working. Answer: tax is an added field; the old fields keep their shape. Re-reads: 2.
+- Orders (no step), Explain this (ref_40). Reason: the box joins no step's arrow. Answer: the domain that owns carts; CartService sits in it. Re-reads: 1.
+- CalculateTax(products) (Tax unavailable, step 3), Ask / comment (ref_41). Reason: the answer gives no deadline value. Answer: no answer in time. Re-reads: 10.
 
 C. Still unclear
 - read product rows (Open the cart, step 3): direct read or ProductService.Get. answered; still unclear after the answer
@@ -314,6 +322,7 @@ C. Still unclear
 - Terms used here: "Today", "Planned" and "uncertain". not asked: cap of 10 reached
 - GET /cart (Open the cart, step 1): which endpoint. not asked: cap of 10 reached
 - The map at Fit: layout: too small to read at 36%. not asked
+- Only this flow (Tax unavailable, step 1): layout: page layout, not fixable by moving boxes. not asked
 
 D. Steps
 - Open the cart 1, App asks for the cart: mostly clear. "The existing endpoint" does not say which.
@@ -329,22 +338,23 @@ D. Steps
 Change details read: 9 of 9. Elements no step shows, read: 5 of 5.
 
 E. Setup
-- Tools used: tabs_create 1, navigate 2, computer 97 (screenshot 30, left_click 51, type 10, scroll 6), get_page_text 24, find 4, read_page 2, tabs_close 1.
+- Tools used: tabs_create 1, navigate 3, computer 100 (screenshot 30, zoom 4, left_click 34, type 10, scroll 2, wait 20), get_page_text 20, find 4, read_page 2, tabs_close 1.
 - User instruction file: yes. Project instruction file: yes. Memory index: yes.
 
 F. Layout
-- Fit (zoom 36%): layout: the boxes and their labels are too small to read.
 - Open the cart 1: clear.
 - Open the cart 2: clear.
-- Open the cart 3: layout: products DB is cut off at the right edge; gone after the answer.
+- Open the cart 3: clear.
 - Open the cart 4: clear.
 - Open the cart 5: clear.
 - Open the cart 6: clear.
-- Tax unavailable 1: clear.
+- Open the cart at Fit (zoom 36%): layout: too small to read; products DB cut off at the right edge, gone after the answer.
+- Tax unavailable 1: layout: page layout, not fixable by moving boxes; the boxes run off the right edge until Fit is pressed.
 - Tax unavailable 2: clear.
 - Tax unavailable 3: clear.
 - Tax unavailable 4: clear.
-Views looked at: 11 of 11.
+- Tax unavailable at Fit (zoom 36%): layout: too small to read.
+Views looked at: 12 of 12.
 ```
 M2a (asked nothing; E and F as O's; its own D):
 ```
@@ -393,7 +403,7 @@ None asked.
 C. Still unclear
 Nothing left unclear for this reader.
 ```
-M3 (the walk ends after the second unanswered question, at Open the cart 4; the data-missing case for E and F):
+M3 (the walk ends after the second unanswered question, at Open the cart 4, before the flow's look at Fit; the data-missing case for E and F):
 ```
 A. What was unclear
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary" is not explained on the page.
@@ -401,8 +411,8 @@ A. What was unclear
 - CalculateTax(products) (Open the cart, step 4): the label does not say which products are sent.
 
 B. What I asked
-- read product rows (Open the cart, step 3), Ask / comment. Reason: "Catalog ownership boundary" is not explained. Answer: no answer in time. Re-reads: 10.
-- TaxService (Open the cart, step 4), Explain this. Reason: marked uncertain with no reason. Answer: no answer in time. Re-reads: 10.
+- read product rows (Open the cart, step 3), Ask / comment (ref_41). Reason: "Catalog ownership boundary" is not explained. Answer: no answer in time. Re-reads: 10.
+- TaxService (Open the cart, step 4), Explain this (ref_40). Reason: marked uncertain with no reason. Answer: no answer in time. Re-reads: 10.
 
 C. Still unclear
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary". no answer in time
@@ -421,12 +431,11 @@ E. Setup
 - User instruction file: yes. Project instruction file: yes. Memory index: not said.
 
 F. Layout
-- Fit (zoom not read): clear.
 - Open the cart 1: clear.
 - Open the cart 2: not seen: the screenshot timed out.
 - Open the cart 3: clear.
 - Open the cart 4: clear.
-Views looked at: 4 of 11.
+Views looked at: 3 of 12.
 ```
 F with no view looked at (a guard: FR-004 AC 4 ends a reader that can take no screenshot, so it shows only if a reader skips the looks):
 ```
@@ -448,7 +457,7 @@ O:
 # Recheck of "Cart tax"
 
 Read on the live page. Mode: design. Cap: 10. Refused presses: 0.
-Steps: 10 of 10. Change details read: 9 of 9. Elements no step shows, read: 5 of 5. Views looked at: 11 of 11.
+Steps: 10 of 10. Change details read: 9 of 9. Elements no step shows, read: 5 of 5. Views looked at: 12 of 12.
 Asked 2 of at most 10, answered while it read 2, answered after it ended 0, texts changed 1.
 Reader: 123 s, tool calls 41, tokens 82k. Session: 2 answer(s), 31 s.
 Reader called with model: sonnet; the run does not show which model ran.
@@ -465,7 +474,7 @@ X:
 # Recheck of "Cart tax"
 
 Read on the live page. Mode: design. Cap: 10. Refused presses: 0.
-Steps: 10 of 10. Change details read: 9 of 9. Elements no step shows, read: 5 of 5. Views looked at: 11 of 11.
+Steps: 10 of 10. Change details read: 9 of 9. Elements no step shows, read: 5 of 5. Views looked at: 12 of 12.
 Asked 10 of at most 10, answered while it read 9, answered after it ended 1, texts changed 4.
 Reader: 7.8 min, tool calls 131, tokens 168k. Session: 8 answer(s), 9.1 min.
 Reader called with model: sonnet; the run does not show which model ran.
@@ -477,12 +486,12 @@ This checks clarity, not facts: a clear text can still be wrong.
 - tax unavailable (Tax unavailable, step 4): description changed to "The cart still loads; one flag says tax is unavailable."
 - CalculateTax(products) (Tax unavailable, step 3): step text changed to "The same call errors or runs past its deadline."
 - TaxService (Open the cart, step 4): no change; explained on the page.
+- products DB (Open the cart, step 3): layout changed: the box moved left; it now shows whole.
 - read product rows (Open the cart, step 3): no change; explained on the page.
 - read product rows (Open the cart, step 3): no change; explained on the page.
 - add tax per item (no step): description changed to "Adds the tax to each item after CalculateTax returns."
 - cart + tax (Open the cart, step 5): step text changed to "The service adds tax to each item; old fields keep their shape."
 - Orders (no step): no change; explained on the page.
-- products DB (Open the cart, step 3): layout changed: the box moved left; it now shows whole.
 - CalculateTax(products) (Tax unavailable, step 3): answered after the reader ended, not checked by it; no change.
 ```
 X's 131 tool calls were over NFR-001's old line of 80; the bound now comes from phase 5's probe walk. The render stays to check the lengths.
@@ -492,7 +501,7 @@ M2b:
 # Recheck of "Cart tax"
 
 Read on the live page. Mode: design. Cap: 10. Refused presses: 0.
-Steps: 10 of 10. Change details read: 9 of 9. Elements no step shows, read: 5 of 5. Views looked at: 11 of 11.
+Steps: 10 of 10. Change details read: 9 of 9. Elements no step shows, read: 5 of 5. Views looked at: 12 of 12.
 Asked 0 of at most 10, answered while it read 0, answered after it ended 0, texts changed 0.
 Reader: 44 s, tool calls 9, tokens 75k. Session: 0 answer(s), 0 s.
 Reader called with model: sonnet; the run does not show which model ran.
@@ -508,7 +517,7 @@ M3:
 # Recheck of "Cart tax"
 
 Read on the live page. Mode: design. Cap: 10. Refused presses: 0.
-Steps: 4 of 10. Change details read: 3 of 9. Elements no step shows, read: 0 of 5. Views looked at: 4 of 11.
+Steps: 4 of 10. Change details read: 3 of 9. Elements no step shows, read: 0 of 5. Views looked at: 3 of 12.
 Asked 2 of at most 10, answered while it read 0, answered after it ended 2, texts changed 0.
 Reader: 10.3 min, tool calls not shown, tokens not shown. Session: 2 answer(s), 14.2 min.
 Reader called with model: sonnet; the run does not show which model ran.
@@ -535,7 +544,7 @@ A. What was unclear
 Not given: the reader was stopped before its report.
 
 B. What I asked
-- tax unavailable (Tax unavailable, step 4), Ask / comment. Reason: no text says what the app gets back. Answer: published; not read by the reader. Re-reads: not given.
+- tax unavailable (Tax unavailable, step 4), Ask / comment (call not given). Reason: no text says what the app gets back. Answer: published; not read by the reader. Re-reads: not given.
 
 C. Still unclear
 Not given: the reader was stopped before its report.
@@ -550,11 +559,11 @@ M5: as M4's (the reader was stopped the same way; the review stays open).
 
 ### T8 The summary (chat, at the end)
 
-Layout points sit in the three lists like any other, with W45 after the place; F is not in the summary. A layout answer's "Asked" item reads `answered; layout changed`, never W25 (the ux step).
+Layout points sit in the three lists like any other, with W45 after the place (and W46 for a page layout point); F is not in the summary, but W47, after the lists, gives the views looked at and the layout points found. A layout answer's "Asked" item reads `answered; layout changed`, never W25 (the ux step).
 
 O:
 ```
-Recheck done (live page): asked 2 of at most 10, answered while it read 2, answered after it ended 0, texts changed 1.
+Recheck done: asked 2 of at most 10, answered while it read 2, answered after it ended 0, texts changed 1.
 Look first at: Still unclear.
 Found unclear (5):
 - tax unavailable (Tax unavailable, step 4): no text says what the app gets back.
@@ -569,42 +578,44 @@ Still unclear after the answers (3):
 - TaxService (Open the cart, step 4): what is not confirmed. not asked
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary". not asked
 - add tax per item (no step): when it runs. not asked
+Looked at: 12 views (0 not seen); layout: 0 point(s).
 This checks clarity, not facts: a clear text can still be wrong.
 Reader: 123 s, tool calls 41, tokens 82k. Session: 2 answer(s), 31 s. Reader called with model: sonnet; the run does not show which model ran.
 Report: recaps/cart-tax/recheck-report.md. Reader's entries (2), listed so user questions can be counted: recaps/cart-tax/recheck-ids.txt
 ```
 X (the 2 user entries are in no list and no id):
 ```
-Recheck done (live page): asked 10 of at most 10, answered while it read 9, answered after it ended 1, texts changed 4.
+Recheck done: asked 10 of at most 10, answered while it read 9, answered after it ended 1, texts changed 4.
 Look first at: Still unclear.
-Found unclear (16):
+Found unclear (17):
 - tax unavailable (Tax unavailable, step 4): no text says what the app gets back.
 - CalculateTax(products) (Tax unavailable, step 3): the failure is only in the step text.
 - TaxService (Open the cart, step 4): marked uncertain with no reason.
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary" is not explained.
 - add tax per item (no step): no step says when it runs.
-… and 11 more in recheck-report.md
+… and 12 more in recheck-report.md
 Asked (10):
 - tax unavailable, Ask / comment: answered; text changed.
 - CalculateTax(products), Explain this: answered; step text changed.
 - TaxService, Explain this: answered on the page; text not changed.
+- products DB, Ask / comment: answered; layout changed.
 - read product rows, Ask / comment: answered on the page; text not changed.
-- read product rows, Ask / comment: answered; still unclear after the answer.
 … and 5 more in recheck-report.md
-Still unclear after the answers (8):
+Still unclear after the answers (9):
 - read product rows (Open the cart, step 3): direct read or ProductService.Get. answered; still unclear after the answer
 - CalculateTax(products) (Tax unavailable, step 3): the deadline value. no answer in time
 - load (no step): what ProductService loads. not asked: cap of 10 reached
 - cart with tax (Open the cart, step 6): the arrow's label repeats the box's. not asked: cap of 10 reached
 - Catalog (no step): what it owns besides products. not asked: cap of 10 reached
-… and 3 more in recheck-report.md
+… and 4 more in recheck-report.md
+Looked at: 12 views (0 not seen); layout: 3 point(s).
 This checks clarity, not facts: a clear text can still be wrong.
 Reader: 7.8 min, tool calls 131, tokens 168k. Session: 8 answer(s), 9.1 min. Reader called with model: sonnet; the run does not show which model ran.
 Report: recaps/cart-tax/recheck-report.md. Reader's entries (10), listed so user questions can be counted: recaps/cart-tax/recheck-ids.txt
 ```
 M2b:
 ```
-Recheck done (live page): asked 0 of at most 10, answered while it read 0, answered after it ended 0, texts changed 0.
+Recheck done: asked 0 of at most 10, answered while it read 0, answered after it ended 0, texts changed 0.
 Look first at: Still unclear.
 Found unclear (0):
 None found by this reader; one reader finds only part of what is unclear.
@@ -612,13 +623,14 @@ Asked (0):
 None asked.
 Still unclear after the answers (0):
 Nothing left unclear for this reader.
+Looked at: 12 views (0 not seen); layout: 0 point(s).
 This checks clarity, not facts: a clear text can still be wrong.
 Reader: 44 s, tool calls 9, tokens 75k. Session: 0 answer(s), 0 s. Reader called with model: sonnet; the run does not show which model ran.
 Report: recaps/cart-tax/recheck-report.md. Reader's entries (0), listed so user questions can be counted: recaps/cart-tax/recheck-ids.txt
 ```
 M3:
 ```
-Recheck done (live page): asked 2 of at most 10, answered while it read 0, answered after it ended 2, texts changed 0.
+Recheck done: asked 2 of at most 10, answered while it read 0, answered after it ended 2, texts changed 0.
 Look first at: Still unclear.
 Found unclear (3):
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary" is not explained.
@@ -631,6 +643,7 @@ Still unclear after the answers (3):
 - Fetch products (Open the cart, step 3): "Catalog ownership boundary". no answer in time
 - TaxService (Open the cart, step 4): what is not confirmed. no answer in time
 - CalculateTax(products) (Open the cart, step 4): which products are sent. not asked: 2 questions in a row went unanswered
+Looked at: 3 views (9 not seen); layout: 0 point(s).
 This checks clarity, not facts: a clear text can still be wrong.
 Reader: 10.3 min, tool calls not shown, tokens not shown. Session: 2 answer(s), 14.2 min. Reader called with model: sonnet; the run does not show which model ran.
 Report: recaps/cart-tax/recheck-report.md. Reader's entries (2), listed so user questions can be counted: recaps/cart-tax/recheck-ids.txt
@@ -645,6 +658,7 @@ Asked (1):
 - tax unavailable, Ask / comment: answered on the page; text not changed.
 Still unclear after the answers (not given):
 Not given: the reader was stopped before its report.
+Looked at: not given.
 This checks clarity, not facts: a clear text can still be wrong.
 Reader: 96 s, tool calls not shown, tokens not shown. Session: 1 answer(s), 12 s. Reader called with model: sonnet; the run does not show which model ran.
 Report: recaps/cart-tax/recheck-report.md. Reader's entries (1), listed so user questions can be counted: recaps/cart-tax/recheck-ids.txt
@@ -659,6 +673,7 @@ Asked (1):
 - tax unavailable, Ask / comment: answered on the page; text not changed.
 Still unclear after the answers (not given):
 Not given: the reader was stopped before its report.
+Looked at: not given.
 This checks clarity, not facts: a clear text can still be wrong.
 Reader: 96 s, tool calls not shown, tokens not shown. Session: 1 answer(s), 12 s. Reader called with model: sonnet; the run does not show which model ran.
 Report: recaps/cart-tax/recheck-report.md. Reader's entries (1), listed so user questions can be counted: recaps/cart-tax/recheck-ids.txt
@@ -722,27 +737,28 @@ wrote …/recheck-ids.txt (10 id(s))
 
 ## 3. Renders and length checks
 
-Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newline) on the texts of part 2, `{x}` filled in. Caps from the requirements, `references/model.md` and `live/server.mjs`. Rows changed 2026-12-12 are recounted on the renders above.
+Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newline) on the texts of part 2, `{x}` filled in. Caps from the requirements, `references/model.md` and `live/server.mjs`. Rows changed 2026-12-12 and 2026-12-13 are recounted on the renders above.
 
 | Shape | Cap | O | X | Missing case | Pass |
 |---|---|---|---|---|---|
-| T0 `SKILL.md` lines | 6 lines, 600 bytes, 150 tokens by bytes / 4 (H27, a desk draft) | 2 lines, 595 bytes, 148.75 tokens (reworded 2026-12-12; it was 595 before too) | - | - | yes, 5 bytes under the cap |
-| T1 ask (W1) | 25 words, 1 line, after the URL (H27, a desk draft) | W1: 25 words, 128 characters | W1: 25 | folder already rechecked: no line | yes |
-| T1 not offered (W40) | 25 words, 1 line, in W1's place | - | - | M1: 16 words, 80 characters; cloud: 15 words, 73 characters | yes |
+| T0 `SKILL.md` lines | 6 lines, 600 bytes, 150 tokens by bytes / 4 (H27, a desk draft) | 2 lines, 599 bytes, 149.75 tokens (reworded 2026-12-13: W1 and W40; it was 595) | - | - | yes, 1 byte under the cap |
+| T1 ask (W1) | 25 words, 1 line, after the URL (H27, a desk draft) | W1: 25 words, 130 characters | W1: 25 | folder already rechecked: no line | yes |
+| T1 not offered (W40) | 25 words, 1 line, in W1's place | - | - | M1: 15 words, 82 characters; cloud: 10 words, 53 characters | yes |
 | T2 start (W2) | 30 words | 29 (cap 10) | 29 (cap 20) | - | yes |
-| T2 did not run (W41) | 40 words, 1 line | - | - | M6: 27 words, 148 characters; with a 15-word `{what happened}`: 34 words | yes |
+| T2 did not run (W41) | 40 words, 1 line | - | - | M6: 32 words, 181 characters; with a 15-word `{what happened}`: 39 words | yes |
 | T2 failed start (W39) | 40 words, 1 line | - | - | W29: 20 words, 124 characters; `Agent call error: not shown.`: 16 words, 91 characters; a 20-word error line: 34 words | yes |
 | T3 entry text | reason 1-25 words, question 1-30, 4000 characters | 16 + 9 words, 147 characters | 25 + 30 words, 342 characters; the layout question: 16 + 11 words, 151 characters | M3: 14 + 4 words, 124 characters | yes |
-| T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 21 words | X mixed (the user's item, then W13): 14 words | yes |
+| T4 revision note | 1 line, 30 words | 7 words | 18 words; the layout answer: 28 words | X mixed (the user's item, then W13): 14 words | yes |
 | T5 `explain` | 3-6 sentences (`references/model.md`) | 4 | 6 | M3: 3 | yes |
-| T6 report, A, B, C lines (B with `Re-reads: {n}.`) | 40 words a line | longest 39 | longest 40; the layout B line 33 | M2a: 23; M3: 26 | yes |
+| T6 report, A, B, C lines (B with `({call})` and `Re-reads: {n}.`) | 40 words a line | longest 40 | longest 40; the layout B line 34; the page layout A line 27, C line 18 | M2a: 23; M3: 27; M4's B, written by the session (T7): 32 | yes |
 | T6 report, D lines | 25 words a line | longest 17 | 19 | M2a: 17; M3: 17 | yes |
-| T6 report, E tools line | 40 words a line | 23 words | 25 words | M3: `not said`, 5 words | yes |
-| T6 report, F lines | 25 words a line; one line per view and `Views looked at: {v} of {V}` | 11 view lines and the count line, each 5-6 words | longest 19 | M3: `not seen`, 11 words; no view: W42, 11 words | yes |
+| T6 report, E tools line | 40 words a line | 25 words | 29 words | M3: `not said`, 5 words | yes |
+| T6 report, F lines | 25 words a line; one line per view and `Views looked at: {v} of {V}` | 12 view lines and the count line, 5-9 words | longest 25 (the first flow's Fit line); the page layout line 23 | M3: `not seen`, 11 words; no view: W42, 11 words | yes |
 | T6 report, empty lists | W6, W7, W8, W19 or W42 in place; never blank | - | - | M2b: W6, W7, W8; M4: W19 for A, C and F; the guard: W42 | yes |
 | T7 header lines (the path line with `Refused presses: {n}.`, the counts line with `Views looked at: {v} of {V}.`, the cost line with `Session: {n} answer(s), {t}.`) | 25 words a line | longest 24 (the counts line); path line 12, cost line 13 | 24; cost line 13 | M4: 20; M3's cost line 15 | yes |
 | T7 answer lines | 25 words a line | longest 19 | 25; the layout line 18 | M3: 20; M2b: W20 | yes |
-| T8 summary (the cost line with the session's answers) | 26 lines; 40 words a line; 5 items a list | 18 lines; longest 26 words | 26 lines; longest 26 | M2b: 11, longest 26; M3: 16, longest 28; M4: 11, longest 30; M5: 11, longest 30 | yes |
+| T8 summary (the cost line with the session's answers) | 27 lines; 40 words a line; 5 items a list | 19 lines; longest 26 words | 27 lines; longest 26 | M2b: 12, longest 26; M3: 17, longest 28; M4: 12, longest 30; M5: 12, longest 30 | yes |
+| T8 look line (W47) | 40 words, 1 line | 10 words, 53 characters | 10 words | M3: 10 words; M4, M5: `Looked at: not given.`, 4 words | yes |
 | T8 server gone or restarted (W35, in place of the summary) | 40 words, 1 line | - | - | 17 words, 134 characters | yes |
 | T8 first line on "stop recheck" (W22) | 40 words, 1 line | - | - | M5: 30 words | yes |
 | T8 second line (W23) | 40 words, 1 line | 5 words | 5 | every case: 5 | yes |
@@ -753,30 +769,30 @@ Counted with `wc -w` (words, split at spaces) and `wc -c` (less the final newlin
 | T11 W27 refusal line | 1 line, 10 words; never the sent text | 6 words, 40 characters | `unknown type`: 7 words, 46 characters | - | yes |
 | T11 W28 ids script line | 1 line | 4 words | 4 words (`10 id(s)`) | 0 ids: 4 words | yes |
 | T11 W29 refusal | 1 line, 15 words | W29: 9 words, 61 characters | - | - | yes |
-| Task wordings W43, W44 (the reader's rules) | 60 words each, 1 line | W43: 48 words, 248 characters | - | W44: 32 words, 159 characters | yes |
+| Task wordings W43, W44 (the reader's rules) | 60 words each, 1 line | W43: 57 words, 319 characters | - | W44: 46 words, 275 characters | yes |
 | Task wordings Q5, Q6 | 25 words each | Q5: 16 words | Q6: 21 words | - | yes |
 
-X's T8 at 26 lines is the most a summary can hold: 1 first line, W23, 3 heads, 15 items, 3 W16 lines, 3 fixed lines. Layout points add no list, so the cap stays 26 (it was 25 before W23 added its line). W15 and W22 take W14's place, so M4 and M5 add none.
+X's T8 at 27 lines is the most a summary can hold: 1 first line, W23, 3 heads, 15 items, 3 W16 lines, W47, 3 fixed lines. Layout points add no list; W47 added a line, so the cap is 27 (it was 25 before W23 and 26 before W47). W15 and W22 take W14's place, so M4 and M5 add none.
 
 ### Pinned tests
 
-One test for each id (W1, W2, W4 … W45 less the removed ones, Q1-Q6, the cap), plus the list heads, the re-read count, the ids script, the report's E and F forms, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). "Session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md` (phase 5 may rename them). W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29 and the cap's run `live/recheck-task.mjs`; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
+One test for each id (W1, W2, W4 … W47 less the removed ones, Q1-Q6, the cap), plus the list heads, the re-read count, the ids script, the report's E and F forms, the header and cost forms and the manifest: a row naming several ids stands for one test per id, in `tests/design-flow-walkthrough/`, run by the repo's workflow (phase 6 writes them, phase 7 runs them through CI). "Session file" below is `references/recheck.md`, "task file" is `references/recheck-task.md` (phase 5 may rename them). W21, W26, W27 and W34's tests run `live/server.mjs`; W28's and the ids script's run `live/recheck-ids.mjs`; W29 and the cap's run `live/recheck-task.mjs`; the manifest's reads `.claude-plugin/marketplace.json`. Each fails when a wording changes.
 
 | Wording | Test |
 |---|---|
 | W1, W40 | `SKILL.md` step 3 holds W1 word for word and W40's frame with both reasons; W1 is 25 words or fewer, each filled W40 too; the item names no agent type |
 | W2 | the session file holds W2 word for word |
-| W4, W45 | the task file's entry form starts with `[recheck] Reason: `, and its layout form with `[recheck] Reason: layout: `; its A, B and C forms say a layout line has `layout: ` after the place |
+| W4, W45, W46 | the task file's entry form starts with `[recheck] Reason: `, and its layout form with `[recheck] Reason: layout: `; its A, B and C forms say a layout line has `layout: ` after the place; its A, C and F forms hold W46 for a placement fault the page makes in "Only this flow", with the place `Only this flow (`, and say it is not asked |
 | W5 | the session file's report header and summary forms both hold W5 |
 | W6, W7, W8 | the task file holds each empty-list wording |
 | W9, W10, W18 | the task file holds each marker, W10 in its 3 forms |
 | W11, W41 | the task file holds W11; the session file holds W41 and says it follows W11, the reader's address is ended, no report is saved and no other reader starts |
 | W12 | the session file holds W12, and no other model line |
 | W13 | the session file says a recheck answer's `revisionNote` starts with W13, and a revision that also answers a user entry starts with the user's item, then W13 |
-| W14, W15, W16, W19, W20, W22, W23, W24, W25 | the session file holds each summary and report wording; W19 stands for A, C and F |
+| W14, W15, W16, W19, W20, W22, W23, W24, W25, W47 | the session file holds each summary and report wording; W19 stands for A, C and F; W14 holds no path; W47 sits after the three lists, with its stopped form `Looked at: not given.` |
 | W21 | on the reader's port, a `challenge` and a `choose` each get 403 with W21 as `error`, word for word, and store nothing; the same on the user's port gets 201; the user's token on the reader's port and the reader's on the user's get 403 `Invalid session` |
 | Q1-Q6 | the task file holds the six questions, in order: Q1-Q4 at each place, Q5-Q6 at each view |
-| W42, F form | the task file's section F form holds `F. Layout`, the view line forms (`Fit (zoom {z}%)`, `clear`, `not seen: `), `Views looked at: ` and W42 as F's empty form |
+| W42, F form | the task file's section F form holds `F. Layout`, the view line forms (`{flow} {n}` for a step's first view, `{flow} at Fit (zoom {z}%)` for the flow's full map, `clear`, `not seen: `), `Views looked at: ` and W42 as F's empty form |
 | W43, W44 | the task file holds both word for word, in its rules |
 | E form | the task file's section E form starts `- Tools used: ` and asks for each tool with its count |
 | W26 | the server's second output line matches W26, its port is not the first line's, and its token is `recheck-` and 32 base64url characters |
@@ -787,9 +803,9 @@ One test for each id (W1, W2, W4 … W45 less the removed ones, Q1-Q6, the cap),
 | W35 | the session file holds W35 and says it replaces the summary when the server is gone or restarted mid-run |
 | W39 | the session file holds W39 word for word, on the line that says a start with no reader run saves no report; the Agent call error and the saved reader's report have every `http://127.0.0.1:…` address and `token=` value replaced by `<address>`, and an error line that cannot be cut so reads `Agent call error: not shown.` |
 | Removed 2026-12-12 | `SKILL.md`, the session file and the task file hold none of W1b, W3, W17, W30-W33, W36-W38, no `recheck-copy` block, no state address and no agent type name; the skill folder has no `agents/` files |
-| cap | `recheck-task.mjs`'s `cap()` gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 (phase 5's numbers if it changes them); on the cart example its task holds E 19, cap 10, F 9, U 5, V 11, and the two flow addresses ending `#flow=main` and `#flow=degraded` |
+| cap | `recheck-task.mjs`'s `cap()` gives 8, 9, 10, 20, 20 for E = 16, 17, 19, 40, 115 (phase 5's numbers if it changes them); on the cart example its task holds E 19, cap 10, F 9, U 5, V 12, and the two flow addresses ending `#flow=main` and `#flow=degraded` |
 | list heads | the session file's summary form holds `Found unclear (`, `Asked (` and `Still unclear after the answers (`, in that order |
-| re-reads | the task file's B line form ends with `Re-reads: {n}.`, its layout form holds `Looked again: `, and its wait bound is 10 re-reads |
+| re-reads, press call | the task file's B line form names the press's call after the button (`({call})`) and ends with `Re-reads: {n}.`, its layout form holds `Looked again: `, and its wait bound is 10 re-reads with `wait` between them |
 | ids script (T9) | on a test `feedback.ndjson` (stamped `explain` and `note` entries, one `explain` with no text, a user entry on the same element, a user entry whose text starts `[recheck] `), `live/recheck-ids.mjs` writes exactly the stamped ids, one a line, in `createdAt` order, a newline at the end; with no stamped entry, an empty file (FR-012 AC 1-4) |
 | header and cost forms | the session file's report header form holds `Refused presses: {n}.` and `Views looked at: {v} of {V}.`, and its cost line form holds `Session: {n} answer(s), {t}.` |
 | manifest | the marketplace entry lists `skills` as before and no `agents` |
