@@ -49,7 +49,7 @@ Printed by `server.mjs` as `READER_URL http://127.0.0.1:{port}/?token=recheck-{r
 
 Computed by `recheck-task.mjs` `counts(model)` when the recheck starts. Cart values in brackets.
 - `flows` [2]; `steps`, of all flows [10].
-- `elements` (E): boxes plus arrows, any status [19]; `cap`: `min(20, max(8, ceil(E / 2)))` [10] (ADR-014 may change it after the probe).
+- `elements` (E): boxes plus arrows, any status [19]; `cap`: `min(20, max(8, ceil(E / 2)))` [10] (kept after the probe walk, ADR-014).
 - `details` (F): boxes and arrows whose status is `changed`, `proposed` or `removed` and that have a `changeDetail` [9].
 - `unshown` (U): boxes that are no end of any step's `edge`, plus arrows that are no step's `edge` [5: `orders`, `catalog`, `product_svc`, `product_store`, `merge`].
 - `views` (V), new: `steps` plus `flows`, a first view per step and a full map per flow [12].

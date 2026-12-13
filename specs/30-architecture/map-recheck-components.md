@@ -90,7 +90,7 @@ Nothing is queued or cached beyond what exists: the log is the queue, Monitor th
 |---|---|---|---|
 | 1 | Which browsers count, and how the session tells before the ask | The desktop Browser pane only. The session looks for tools named `mcp__Claude_Browser__…` in its own list, loaded or deferred; none, W40; a cloud session, W40's cloud reason. Claude in Chrome left out: the user's own signed-in browser, deferred tools that need `ToolSearch`, nothing measured | ADR-012; T0 |
 | 2 | The real-click option | Not taken: it blocks only a script's `.click()`, not a direct request, and costs a page change with H1-H18; the exact change is kept in the ADR. TC-117 stays | ADR-013 |
-| 3 | The probe: its copy, walk depth, cap, NFR-001's bound, W1's "in minutes" | Probe copy with plants on other elements; the rule from probe numbers to depth, cap, bound and W1, written before the probe; numbers blank until it runs | ADR-014; plants |
+| 3 | The probe: its copy, walk depth, cap, NFR-001's bound, W1's "in minutes" | Probe copy with plants on other elements; the rule from probe numbers to depth, cap, bound and W1, written before the probe; the probe (2026-12-13) gave NFR-001 11 min, 296 calls, 12 min end to end; depth 10, 12, 9, 5; cap unchanged; W1 holds | ADR-014; plants |
 | 4 | Layout plants: which, where, scorer packet | Gate N = 3 (L1 arrow on an arrow and behind a box, L2 too tall at Fit, L3 a long label cut off); two candidates dropped as not plantable, one tried and dropped as not scorable. The scorer packet: the entries and the report only, plant places unlabelled and shuffled with unplanted places (FR-020 AC 3); its place list is the plants file's "Place" column plus the clean faults | plants |
 | 5 | Whether listing tabs is allowed | Allowed; W43 gains `list tabs` (59 words) | ADR-012 |
 | 6 | README "Needs" cell | `Node.js; the map recheck needs the Claude desktop app's Browser pane` | above |
@@ -131,7 +131,7 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 | FR-011, FR-013, FR-015, FR-016 | `recheck.md` (FR-013 AC 8: F7) |
 | FR-012 | `recheck-ids.mjs`; `server.mjs` |
 | FR-020 | plants (gate and probe copies, viewport, N); ADR-014 |
-| NFR-001 | ADR-014 rule 1 (numbers after the probe) |
+| NFR-001 | ADR-014 rule 1: reader 11 min and 296 calls, 12 min end to end |
 | NFR-003 | T0: 2 lines, 578 bytes, 144.5 tokens by bytes / 4 |
 | NFR-007 | no dependency; tests in the workflow (ADR-005) |
 | NFR-009 | the record (phase 7); the folder check |
@@ -150,7 +150,7 @@ Not Claude Code: browser storage is kept per origin, and the port is part of the
 ## Risks and open items
 
 - **Listing tabs**: W43 now allows it, but FR-003's allowed list does not name it, so FR-003 AC 7 as written would void a run that lists tabs. The requirements need the same word before the gate.
-- **The probe** (ADR-014): numbers blank until it runs; the gate does not run before.
+- **The probe** (ADR-014, 2026-12-13): the gate runs three task fixes the probe did not run (task draft, "Changed after the probe"). The probe's reader sent its two `wait` calls together, so it waited 10 s, not 20.
 - **Probe and gate plants share the move kind** (a box moved far to make a map too big at Fit), on different boxes and axes (gate: tall; probe: wide). PL1 lies on the arrows of the gate's P2 and P3 (plants file, "Probe copy").
 - **A reused port** keeps its stored view in the pane's profile: the task checks the button text and "Got it" is closed only when shown.
 - **Draft files in the map folder**: SKILL.md does not say where drafts go; the session names any it keeps in the folder to `recheck-folder.mjs after`, or keeps them outside (a design note for phase 6's `recheck.md`).
@@ -185,7 +185,7 @@ Automatic mode: no one was asked. Each question a step of the architect skill as
 |---|---|---|---|
 | 1 | Which inputs? | The requirements (requirement change, rerun rulings, "For phase 5"), ux spec, spec proof; the change brief and rulings; the shakedown facts; the skill's code; ADR-006 to ADR-010 | the run's task |
 | 1 | The architecture research file the skill expects is missing: run research first? | No: this run has none; the shakedown and this phase's render stand in | the run's task |
-| 1 | Confidence ceiling? | Low; ADR-014 proposed until the probe | requirements header |
+| 1 | Confidence ceiling? | Low; ADR-014 accepted after the probe walk | requirements header |
 | 1 | Does the direction meet every FR; conflicts? | Yes (trace); one gap: FR-003's list and listing tabs (Not changed here) | requirements |
 | 1 | Checkpoint: confirm the direction | Not asked: no human in this run | Automatic mode |
 | 2 | Components, boundaries, flows, consider the opposite? | Tables above | this file |
@@ -196,7 +196,7 @@ Automatic mode: no one was asked. Each question a step of the architect skill as
 | 4 | Which decisions need an ADR; numbering? | Five, ADR-011 to ADR-015; ADR-007 and ADR-008 superseded by a status line; next number 016 | the run's task; `specs/index.md` |
 | 4 | Checkpoint | Not asked | Automatic mode |
 | 5 | Where to write? | `specs/30-architecture/map-recheck-*.md` revised in place, the task draft new; ADRs in `specs/40-decisions/`; plants in `specs/70-qa/map-recheck-plants/`; index rows added | the run's task |
-| 5 | Front matter `status`? | `draft` for the architecture files; ADRs `accepted`, ADR-014 `proposed`, ADR-007 and ADR-008 `superseded` | step 5; existing ADRs |
+| 5 | Front matter `status`? | `draft` for the architecture files; ADRs `accepted` (ADR-014 after the probe walk), ADR-007 and ADR-008 `superseded` | step 5; existing ADRs |
 | 6 | Branch, staging, message? | This run's branch, files staged by path, in place of the skill's default branch and `git add -A` | the run's task; run rules |
 | 7 | Approval? | Reported to the session that started this run | Automatic mode |
 
