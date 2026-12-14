@@ -10,9 +10,9 @@
     {
       "name": "design-flow-walkthrough",
       "description": "Design a feature or explain existing PRs as a live local graph you step through and comment on; Claude reworks the graph from your clicks, then writes the design doc.",
-      "source": "./",
+      "source": "./skills/design-flow-walkthrough",
       "strict": false,
-      "skills": ["./skills/design-flow-walkthrough"],
+      "skills": ["./"],
       "license": "MIT",
       "homepage": "https://github.com/PrincipalLewis/vados-skills",
       "repository": "https://github.com/PrincipalLewis/vados-skills",

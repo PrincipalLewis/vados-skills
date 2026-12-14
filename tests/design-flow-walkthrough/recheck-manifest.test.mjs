@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = path.join(import.meta.dirname, '../..');
 const MANIFEST = path.join(root, '.claude-plugin/marketplace.json');
-const SKILL = './skills/design-flow-walkthrough';
+const SOURCE = './skills/design-flow-walkthrough';
 const KEYS = ['name', 'description', 'source', 'strict', 'skills', 'license', 'homepage', 'repository', 'category', 'keywords'];
 const ABSENT = ['agents', 'hooks', 'mcpServers', 'commands', 'lspServers', 'outputStyles'];
 const REMOVED_READERS = ['recheck-reader', 'recheck-copy-reader'];
@@ -31,9 +31,11 @@ test('the marketplace file parses', () => {
   assert.doesNotThrow(manifest);
 });
 
-test('the entry lists its skill as before and no agents key', () => {
+test('the entry installs only the skill folder, lists it as the plugin root, and has no agents key', () => {
   const plugin = entry();
-  assert.deepEqual(plugin.skills, [SKILL]);
+  assert.equal(plugin.source, SOURCE);
+  assert.deepEqual(plugin.skills, ['./']);
+  assert.ok(fs.existsSync(path.join(root, SOURCE, 'SKILL.md')), 'no SKILL.md at the source root');
   assert.ok(!('agents' in plugin), 'the entry holds agents');
 });
 
