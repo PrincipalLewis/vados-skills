@@ -47,7 +47,7 @@ Reader entries arrive as any feedback (step 4): `feedback.mjs pending` prints th
 - Answer all reader entries waiting at once in one revision where you can: each revision moves boxes the user dragged back.
 - A revision that answers the recheck has a `revisionNote` that starts with `Recheck answer: `. One that also answers a user entry starts with the user's item, then `Recheck answer: `. A note that moves a box ends with `reload the page to see it on the full map; "Only this flow" does not show it`.
 - Right after each such publish, run `date -u +%Y-%m-%dT%H:%M:%SZ` and note the time and the ids it answered, for the cost line.
-- Note per question what text changed, `layout changed: {what moved}`, or no change, for the report's answers.
+- Note per question its line for the report's answers, in a form of section 8: `{field} changed to "{new text}"`, `{field}` naming the element and the field (a change-detail row's Today or Planned cell, a description, a step's text, a term), one such part for each field changed; `layout changed: {what moved}`; or `no change; explained on the page`.
 - Keep drafts outside the map folder. A file you write in it yourself (`design-notes.md`, the shared copy's `snapshot.html`, a draft kept there) is one of your own paths for the folder check.
 - A shared copy that exists is rebuilt after each such revision (step 4.6).
 

@@ -419,6 +419,11 @@ test('one reader per flow: offered by the plan line, asked once, one after anoth
   ], 'section 10');
 });
 
+test("section 3: each answer is noted in section 8's answer-line form, naming the field, so Today and Planned changes can be counted", () => {
+  assert.ok(section(3).includes("- Note per question its line for the report's answers, in a form of section 8: `{field} changed to \"{new text}\"`, `{field}` naming the element and the field (a change-detail row's Today or Planned cell, a description, a step's text, a term)"), 'section 3 lacks the answer-line form');
+  assert.ok(section(8).includes('`{field} changed to "{new text}"`'), 'section 8 lost the form');
+});
+
 test('section 3: an answer on an element more than one flow shows reads right in each, with no change history in it', () => {
   assert.ok(section(3).includes('- An element more than one flow shows: write its text so it reads right in each of them. Name no flow\'s steps or variant in it, and never write what you changed (a moved box, a shortened label) into it: that goes in the `revisionNote`.'), 'section 3 lacks the shared-element rule');
 });
