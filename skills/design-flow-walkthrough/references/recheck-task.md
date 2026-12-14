@@ -35,7 +35,7 @@ The walk
 3. At each step, in order (step 1, then "Next ▶"): if the button left of "Expand all" reads "Only this flow", press it. Then take a screenshot: the step's first view; no other action at that step comes before it ("Got it" only, at the very first step). Then read the step's title and text and the selected box or arrow in the side panel, with its change detail opened. A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Each such other arrow is one of the {unshown} elements no step shows, unless a step opens with it selected: count it there, once. Then click each box at either end of each arrow the step lights, and read it the same way, its change detail opened. Ask questions 1-4 of each place and 5-6 of the view.
 4. After the flow's last step: press "Show full map", then "Expand all", then "Fit", and take a screenshot: the flow's full map. Note the zoom the page shows. If the canvas's bottom is cut by your screenshot, scroll the page down and take another. Ask questions 5-6 of the whole map.
 5. After the last flow's full map, read the {unshown} elements no step shows, on the full map: {unshownNames}. First press "100%" (or "+" until box names are easy to read), then scroll the canvas over the whole map. Click each group by the name in its header (never its "−"), each box not yet read, and the line of each arrow with no step number on it. The side panel names each one; open its change detail when it has one. Count only the elements named above. Keep count, with the arrows step 3 counted; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.
-6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below or 2 `no answer in time` in a row ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows, and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then close your tab and send your report.
+6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows, and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then read the answers, as "Reading the answers" below says, close your tab and send your report.
 
 At each place, ask yourself:
 1. Can I say what this does in my own words?
@@ -52,20 +52,23 @@ Asking
 When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap. A point on a step's own text is tied to the arrow the step opens with: ask it there. A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap; only a placement fault the page makes in "Only this flow" and a layout problem with no element are listed, not asked. To ask, select the box or arrow concerned, type one line in the note box, `[recheck] Reason: <why you ask, 1-25 words> <your question, 1-30 words>`, or for a layout point `[recheck] Reason: layout: <why you ask> <your question>`, and press one button by its ref: "Explain this" to have the element explained, or "Ask / comment" for a specific question. One press a question. Never press "This is wrong" or "Use this instead", and never pick an option on the page.
 At most {cap} presses in all; a re-ask counts too. A press counts when the line under the note box starts with "Sent." or "Claude handled"; any other line means nothing was stored. Past the cap, list each point in C as `not asked: cap of {cap} reached`.
 
-Waiting
-Right after each press, before the first wait, read the line under the note box with find or the page's text: once the answer comes, "Sent." gives way to "Claude handled", which counts the press too. After each press, re-read that element's panel at most 10 times: a re-read is one screenshot of the side panel, or the page's text. Before each re-read, call wait for 10 seconds; when it returns, call wait for 10 seconds again: two calls, one after the other. The answer has come when the panel shows "Claude explains" with text and "waiting for Claude" is gone. Write the count of re-reads in that press's B line. After a layout question is answered, navigate to your page address, then to the flow's address, go back to the view you asked about, take a screenshot, and write `Looked again: gone.` or `Looked again: still there.` after the answer. After 10 re-reads with no answer, mark the question `no answer in time` and go on. After 2 questions in a row marked `no answer in time`, stop asking and end the walk; mark each point left `not asked: 2 questions in a row went unanswered`. Read each answer: if it does not settle your question, ask again, or list it in C as `answered; still unclear after the answer`. A press never ends the walk by itself: after its answer or `no answer in time`, go on from where you pressed; only a stop row of the table below or 2 `no answer in time` in a row end it.
+After a press
+Right after each press, read the line under the note box with find or the page's text: "Sent." counts the press, and so does "Claude handled", which replaces it once the answer has come. Then go on with the walk from where you pressed: never wait for an answer. Claude checks before it answers, and answers on the page in its own time. When the page shows "Updated to revision" while you walk, an answer was published and boxes may have moved: take a new screenshot, select again what you had selected, and go on. A press never ends the walk by itself; only a stop row of the table below ends it.
+
+Reading the answers
+Once, at the very end, before you close your tab: for each press in B, in the order you made them, navigate to your page address, then to its flow's address, go to the step where you asked (for a press on a full map, that full map), select that box or arrow, and read its side panel. The answer has come when the panel shows "Claude explains" with text and "waiting for Claude" is gone: write its gist in that press's B line. When it has not come, write `no answer in time` there, and list the point in C with that mark. After a layout question's answer, take a screenshot of that view and write `Looked again: gone.` or `Looked again: still there.` after the answer. Read each answer: if it does not settle your question, list it in C as `answered; still unclear after the answer`. Ask nothing in this part: never wait, never press again.
 
 What the page shows, and what you do
 | The page shows | You |
 |---|---|
-| "Sent. Claude is watching and will answer here." or "Sent. Claude is not watching right now: …" | count the press; re-read as above |
+| "Sent. Claude is watching and will answer here." or "Sent. Claude is not watching right now: …" | count the press; go on with the walk |
 | "Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.", with or without " Your note is still here." | do not press again; the press is not counted and not in B |
 | "Not sent: the recheck reader's address takes at most 400 entries." | stop, and send your report |
 | "Write a note before sending" | type the `[recheck] Reason: ` line, and press again |
 | "The diagram changed: …" | re-read the step and the element; ask again only if the point still stands |
 | "This review is closed." or "Review closed at revision …" | stop, and send your report |
-| "Local session unavailable. …" | wait 2 re-reads; if it stays, send your report |
-| "Claude is not watching right now: …" | wait as above; write nowhere else |
+| "Local session unavailable. …" | take a screenshot again after your next step; if it stays, send your report |
+| "Claude is not watching right now: …" | go on with the walk; write nowhere else |
 
 If your page does not open after 3 tries (no browser tool, an error page, "Invalid session"), or no screenshot of it can be taken, close your tab if you opened one and send only this line as your last message:
 `Could not open the page: {what happened}.`
@@ -78,12 +81,12 @@ A. What was unclear
 When A has none: `None found by this reader; one reader finds only part of what is unclear.`
 
 B. What I asked
-- <place>, <Explain this or Ask / comment> (<the button's ref, or at x,y>). Reason: <your reason>. Answer: <the gist of the answer, or no answer in time>. Re-reads: <n>.
+- <place>, <Explain this or Ask / comment> (<the button's ref, or at x,y>). Reason: <your reason>. Answer: <the gist of the answer, or no answer in time>.
 One line for each press that showed "Sent.". When B has none: `None asked.`
 
 C. Still unclear
 - <place>: <the point>. <its mark>
-The mark is one of `not asked`, `not asked: cap of {cap} reached`, `not asked: 2 questions in a row went unanswered`, `not asked: page layout`, `no answer in time`, `answered; still unclear after the answer`. No other mark is used.
+The mark is one of `not asked`, `not asked: cap of {cap} reached`, `not asked: page layout`, `no answer in time`, `answered; still unclear after the answer`. No other mark is used.
 When C has none: `Nothing left unclear for this reader.`
 
 D. Steps

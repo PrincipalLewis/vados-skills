@@ -43,7 +43,7 @@ They cite these ids:
 | FR-005 | The walk, as above; the aim is every change detail opened and every element no step shows read. AC 2, AC 3: those two counts, checked in the record |
 | FR-006 | Asking: select the element, type one `[recheck] Reason: …` line, press "Explain this" or "Ask / comment"; layout points too, within the cap. AC 5: each stored entry lines up with a press in the record |
 | FR-007 | The cap: at most `min(20, max(8, ceil(E / 2)))` presses; with one reader per flow, each reader's own, E being its flow's boxes and arrows, and the map's cap their sum. AC 1: its arithmetic, in CI. AC 2: stamped entries never above the cap |
-| FR-008 | Waiting: after a press, at most 10 re-reads of the panel, 20 s apart; then `no answer in time`; 2 unanswered in a row end the walk |
+| FR-008 | No waiting (2026-12-14): after a press the reader goes on; it reads every answer once, at the end of its walk, and marks one not there yet `no answer in time`. Before: at most 10 re-reads, 20 s apart, and 2 unanswered in a row ended the walk |
 | FR-009 | The reader's own address, the stamp, and 403 on its `challenge` and `choose`; no page change. AC 3: in a browser, the reader's tab's press is stamped, the user's is not |
 | FR-012 | The ids file: `recheck-ids.txt`, the stamped ids one a line, appended by the server and rebuilt from the stamps by `live/recheck-ids.mjs` |
 | FR-018 | Removed 2026-12-12: the page path only where the reader's setup (agent definitions) left out a shell and file tools; else the read-only-copy path |
@@ -85,9 +85,9 @@ Frozen wordings; braces are filled at run time.
 | W44 | `Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; any direct request to the server; left_click_drag, right_click or scroll_to; a javascript:, view-source:, file:// or /api/ address; keys that open developer tools.` |
 | W48 | `Folder check: {result}.` `{result}`: `clear`, `{k} other change(s), first {path}`, or `not run` |
 | W49 | `Look first at: the folder check, {k} other change(s).` In W23's place |
-| W50 | `Your report reads {x} of {f} change details and {y} of {u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.` The send-back |
+| W50 | `Your report reads {x} of {f} change details and {y} of {u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.` The send-back |
 | W51 | `Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.` |
-| W52 | `Not sent back: {why}.` `{why}`: `the send failed`, `this session has no SendMessage`, `the walk ended after 2 questions in a row went unanswered` or `the depth check did not run` |
+| W52 | `Not sent back: {why}.` `{why}`: `the send failed`, `this session has no SendMessage` or `the depth check did not run` |
 | W53 | `This map has {views} views in {flows} flows; one reader may stop early on a map this big. Recheck with one reader per flow ({flows} readers, one after another), or one reader for the whole map?` Asked when the plan line says `Offer one reader per flow: yes.` (above 20 views, 2+ flows) |
 | W54 | `Recheck started: {n} readers, one a flow, one after another; each opens its own tab, and they ask up to {cap} questions in all, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W2 for one reader per flow |
 | W55 | `Recheck: reader {i} of {n} started.` |
@@ -99,7 +99,7 @@ Frozen wordings; braces are filled at run time.
 | Id | What it says |
 |---|---|
 | TC-101 | Removed 2026-12-12 with the agent files: the probe that checked each reader agent type's setup blocked a shell, file writes and banned browser tools. ADR-006's tab-list question went to TC-122 |
-| TC-110 | The session never answers (exploratory): the reader asks at most 2 questions and 20 re-reads, and still reports. Passed; it read 9 of 9 change details |
+| TC-110 | The session never answers (exploratory): the reader asks at most 2 questions and 20 re-reads, and still reports. Passed; it read 9 of 9 change details. Ran under the old wait (FR-008 before 2026-12-14) |
 | TC-117 | `live/graph.html` and the marketplace file unchanged against `main`, so no hand check runs. Passed |
 | TC-122 | The record check, every reader run: each call on the allowed list, one tab of its own, only the task's addresses, every tab list checked for an unhidden token. A call outside the list fails the run |
 | TC-128 | The depth check on a probe copy before the gate, by the record: steps 10 of 10, views 12 of 12, change details 9 of 9, elements no step shows 5 of 5. Runs 1 to 4 failed on depth; run 5 passed |

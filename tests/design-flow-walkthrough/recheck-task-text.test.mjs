@@ -15,7 +15,7 @@ const W6 = 'None found by this reader; one reader finds only part of what is unc
 const W7 = 'None asked.';
 const W8 = 'Nothing left unclear for this reader.';
 const W9 = 'no answer in time';
-const W10 = ['not asked', 'not asked: cap of {cap} reached', 'not asked: 2 questions in a row went unanswered', 'not asked: page layout'];
+const W10 = ['not asked', 'not asked: cap of {cap} reached', 'not asked: page layout'];
 const W11 = 'Could not open the page: {what happened}.';
 const W18 = 'answered; still unclear after the answer';
 const W34 = "Not sent: the recheck reader's address takes at most 400 entries.";
@@ -25,13 +25,13 @@ const W44 = 'Never use: a script in the page, in any form; form input (type inst
 const TOOLS = '3. The tools, by name: mcp__Claude_Browser__navigate; mcp__Claude_Browser__computer, with the actions in rule 1 only; mcp__Claude_Browser__get_page_text, mcp__Claude_Browser__read_page, mcp__Claude_Browser__find; mcp__Claude_Browser__tabs_context; mcp__Claude_Browser__tabs_create, mcp__Claude_Browser__tabs_close; mcp__Claude_Browser__browser_batch holding only these.';
 const PLACE = ['Can I say what this does in my own words?', 'Is every word explained on the page?', 'Does it agree with what I read before?', 'Do I know which box or arrow it concerns?'];
 const VIEW = ['Can I read every text here in full: nothing cut off, covered, hidden or too small?', 'Can I follow each arrow from box to box, with nothing on top of anything else, and see what belongs together?'];
-const WAIT = 'Before each re-read, call wait for 10 seconds; when it returns, call wait for 10 seconds again: two calls, one after the other.';
+const NO_WAIT = 'Then go on with the walk from where you pressed: never wait for an answer.';
 // Rules the block holds word for word.
 const CHANGES = [
   'A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Each such other arrow is one of the {unshown} elements no step shows, unless a step opens with it selected: count it there, once.',
   'First press "100%" (or "+" until box names are easy to read), then scroll the canvas over the whole map. Click each group by the name in its header (never its "−"), each box not yet read, and the line of each arrow with no step number on it.',
   'A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap;',
-  WAIT,
+  NO_WAIT,
   'if the button left of "Expand all" reads "Only this flow", press it. Then take a screenshot: the step\'s first view; no other action at that step comes before it',
   '`not asked: page layout`, `no answer in time`',
   'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap. A point on a step\'s own text is tied to the arrow the step opens with: ask it there.',
@@ -42,11 +42,11 @@ const CHANGES = [
   'The side panel may need a scroll to show the selected element, the note box, the line under it or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.',
   'Then click each box at either end of each arrow the step lights, and read it the same way, its change detail opened.',
   'On the flow\'s full map, a label or box covered by another, or an arrow under a box, is a layout point on that element; so is a text cut off inside its box, in any view. Ask such a point with `layout: `, never as page layout.',
-  'Right after each press, before the first wait, read the line under the note box with find or the page\'s text: once the answer comes, "Sent." gives way to "Claude handled", which counts the press too.',
-  'After 2 questions in a row marked `no answer in time`, stop asking and end the walk;',
-  'A press never ends the walk by itself: after its answer or `no answer in time`, go on from where you pressed; only a stop row of the table below or 2 `no answer in time` in a row end it.',
-  '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below or 2 `no answer in time` in a row ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
-  'and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then close your tab and send your report.',
+  'Right after each press, read the line under the note box with find or the page\'s text: "Sent." counts the press, and so does "Claude handled", which replaces it once the answer has come.',
+  'A press never ends the walk by itself; only a stop row of the table below ends it.',
+  'When the page shows "Updated to revision" while you walk, an answer was published and boxes may have moved: take a new screenshot, select again what you had selected, and go on.',
+  '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
+  'and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then read the answers, as "Reading the answers" below says, close your tab and send your report.',
   "Keep count, with the arrows step 3 counted; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.",
   "For each flow, the first too, navigate to your page address, then to that flow's address, then take a screenshot;",
   'read the {unshown} elements no step shows, on the full map: {unshownNames}.',
@@ -111,11 +111,11 @@ test('W6, W7, W8: the empty A, B and C', () => {
   assert.ok(section('C. Still unclear').includes(`When C has none: ${quoted(W8)}`), 'no W8');
 });
 
-test('W9, W10 in its 4 forms, W18: C\'s marks, and no other', () => {
+test('W9, W10 in its 3 forms, W18: C\'s marks, and no other', () => {
   const c = section('C. Still unclear');
   const marks = `The mark is one of ${[...W10, W9, W18].map(quoted).join(', ')}. No other mark is used.`;
   assert.ok(c.includes(marks), `C's mark list: ${c}`);
-  assert.ok(page().includes(`After 10 re-reads with no answer, mark the question ${quoted(W9)}`), 'W9 is not the mark after the 10th re-read');
+  assert.ok(page().includes(`When it has not come, write ${quoted(W9)} there, and list the point in C with that mark.`), 'W9 is not the mark of an answer not there at the end');
   assert.ok(page().includes(`list it in C as ${quoted(W18)}`), 'no W18 after an answer');
 });
 
@@ -159,17 +159,20 @@ test('the E form: each tool used, with its count', () => {
   assert.equal(e[1], '- Tools used: <each tool you called, by the name you called it, with its count; the computer tool also by action, in brackets>.');
 });
 
-test('the B line names the press\'s call and ends with its re-reads; a layout answer is looked at again', () => {
+test('the B line names the press\'s call and ends with its answer; a layout answer is looked at again', () => {
   const b = lines().filter(l => l.startsWith('- ') && l.includes('Reason:'));
   assert.equal(b.length, 1, 'B line forms in the block');
   assert.ok(b[0].startsWith('- <place>, <Explain this or Ask / comment> (<the button\'s ref, or at x,y>). '), b[0]);
-  assert.ok(b[0].endsWith(' Re-reads: <n>.'), b[0]);
+  assert.ok(b[0].endsWith(' Answer: <the gist of the answer, or no answer in time>.'), b[0]);
   assert.ok(page().includes('write `Looked again: gone.` or `Looked again: still there.` after the answer'), 'no Looked again form');
 });
 
-test('the wait: two wait calls of 10 s, one after the other, before each re-read, at most 10 re-reads', () => {
-  assert.ok(page().includes("re-read that element's panel at most 10 times"), 'no bound of 10 re-reads');
-  assert.ok(page().includes(WAIT), 'no two wait calls');
+test('no waiting: the reader goes on after a press and reads the answers once, at the very end, asking nothing then', () => {
+  const body = page();
+  for (const gone of ['re-read that element\'s panel', 'call wait for 10 seconds', 're-read as above', 'wait as above', 'wait 2 re-reads', 'Re-reads:']) assert.ok(!body.includes(gone), `the old wait is still there: ${gone}`);
+  const from = body.indexOf('Reading the answers\nOnce, at the very end, before you close your tab: for each press in B, in the order you made them,');
+  assert.ok(from > 0 && body.indexOf('Ask nothing in this part: never wait, never press again.') > from, 'the end pass');
+  assert.ok(body.indexOf('6. Take the time the walk needs') < body.indexOf('Reading the answers\n'), 'the end pass comes after walk step 6');
 });
 
 for (const [i, change] of CHANGES.entries()) test(`change ${i + 1} after the probe, word for word`, () => {

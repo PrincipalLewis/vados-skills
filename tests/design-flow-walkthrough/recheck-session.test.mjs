@@ -65,7 +65,7 @@ const DELETE = 'rm -f "<list>"';
 const DEPTH = 'node "<skill>/live/recheck-depth.mjs" "<folder>" "<path>"';
 const W51 = 'Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.';
 const W52 = 'Not sent back: {why}.';
-const W52_WHY = ['the send failed', 'this session has no SendMessage', 'the walk ended after 2 questions in a row went unanswered', 'the depth check did not run'];
+const W52_WHY = ['the send failed', 'this session has no SendMessage', 'the depth check did not run'];
 
 function block(name) {
   const found = [...text.matchAll(new RegExp(`^\`\`\`${name}\\n([\\s\\S]*?)\\n\`\`\`$`, 'gm'))];
@@ -421,4 +421,8 @@ test('rule breaks: on both forms\' reader line, right after the session answers,
   const rule = lineWith('- `Rule breaks: {breaks}.`:');
   inOrder(rule, ["from the reader's E", "each tool not named in the task's rule 3 (one that does not exist too)", 'each computer action not in rule 1', 'each thing rule 2 bans', '`none` when there is none', '`not given`', 'a break is reported, never sent back.'], 'the rule breaks rule');
   assert.ok(section(10).includes('`reader {i}: {breaks}`'), 'section 10 has no rule breaks per reader');
+});
+
+test('section 3: the session checks each answer before it publishes, and a late answer is fine', () => {
+  assert.ok(section(3).includes('- Check each answer before you publish it, as step 4 says: read the code it concerns. The reader never waits for an answer; it reads them once, at the end of its walk, so a late answer is fine and a wrong one is not.'), 'section 3 lacks the check-first line');
 });

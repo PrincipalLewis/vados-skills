@@ -14,9 +14,8 @@ const run = (...args) => spawnSync(process.execPath, [script, ...args], { encodi
 const said = r => `actual ${JSON.stringify({ status: r.status, stdout: r.stdout, stderr: r.stderr })}`;
 
 const FULL = 'Depth: full.\n';
-const UNANSWERED = 'Depth: short; not sent back: the walk ended after 2 questions in a row went unanswered.\n';
 const SHORT = (x, d, y, u) => `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n`;
-const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
+const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
 const NOT_GIVEN = why => `Depth: not given: ${why}.\n`;
 const ARGS = 'the arguments are not place, or <review-folder> <report-file> [<flow-number>]';
 const NO_FLOW = 'the map has no flow of that number';
@@ -24,7 +23,6 @@ const NO_MODEL = "the map's model.json cannot be read";
 const NO_REPORT = 'the report file cannot be read';
 const NO_COUNTS = 'the report has no D counts line';
 const NO_PLACE = 'no private folder could be made';
-const MARK = 'not asked: 2 questions in a row went unanswered';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 // The example's 9 change details gone; its 5 elements no step shows stay.
@@ -87,8 +85,8 @@ test('full: both counts at the map\'s exits 0 with one line', t => {
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, FULL, ''], said(r));
 });
 
-test('full: a count over the map\'s is full too, and the 2-in-a-row mark changes nothing when full', t => {
-  const { map, file } = setup(t, report({ counts: ['Change details read: 11 of 9. Elements no step shows, read: 5 of 5.'], c: [`- merge (no step): what it merges. ${MARK}`] }));
+test('full: a count over the map\'s is full too', t => {
+  const { map, file } = setup(t, report({ counts: ['Change details read: 11 of 9. Elements no step shows, read: 5 of 5.'] }));
   const r = run(map, file);
   assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
 });
@@ -118,20 +116,6 @@ test('the two counts on two lines, and Windows line ends, read the same', t => {
   const text = report({ counts: ['Change details read: 3 of 9.', 'Elements no step shows, read: 1 of 5.'] }).replaceAll('\n', '\r\n');
   const { map, file } = setup(t, text), r = run(map, file);
   assert.deepEqual([r.status, r.stdout], [1, SHORT(3, 9, 1, 5) + MESSAGE(3, 9, 1, 5)], said(r));
-});
-
-test('short with a C line ending in the 2-in-a-row mark: exit 0, not sent back', t => {
-  for (const end of ['', '.', ' ']) {
-    const c = ['- tax (Tax unavailable, step 2): which rate the fallback uses. no answer in time', `- merge (no step): what it merges. ${MARK}${end}`];
-    const { map, file } = setup(t, report({ counts: ['Change details read: 1 of 9. Elements no step shows, read: 1 of 5.'], c })), r = run(map, file);
-    assert.deepEqual([r.status, r.stdout], [0, UNANSWERED], said(r));
-  }
-});
-
-test('the mark inside a line, not at its end, does not stop the send-back', t => {
-  const c = [`- merge (no step): I read that "${MARK}" is a mark, then asked.`];
-  const { map, file } = setup(t, report({ counts: ['Change details read: 1 of 9. Elements no step shows, read: 1 of 5.'], c })), r = run(map, file);
-  assert.equal(r.status, 1, said(r));
 });
 
 test('none forms: a map with no change details is full on that kind', t => {
@@ -307,7 +291,7 @@ test('the counts come from counts() in recheck-task.mjs, imported, not copied', 
 const ASK = k => `ask the ${k} point(s) your C marks plain not asked that name a box, an arrow or a step: go back to its view, select that box or arrow (for a step's own text, the arrow the step opens with) and ask it`;
 const LAYOUT = m => `ask the ${m} layout point(s) on a box or an arrow that your F lists and neither B nor C holds: go back to that view, select that box or arrow and ask it with "layout: "`;
 const TODO = (k, m, r) => `${[k && ASK(k), m && LAYOUT(m)].filter(Boolean).join('; then ')}, as far as your ${r} press(es) left go`;
-const ASKED = (k, m, r) => `Your report leaves points unasked while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${TODO(k, m, r)}, as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
+const ASKED = (k, m, r) => `Your report leaves points unasked while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${TODO(k, m, r)}, as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
 const LEFT = (k, m, b, c) => ` Not asked: ${k} point(s) in C, ${m} layout point(s) in F, ${b} of ${c} presses used.`;
 const TIED = '- tax (Tax unavailable, step 2): which rate the fallback uses. not asked';
 const PRESS = '- tax (Tax unavailable, step 2), Ask / comment (ref_12). Reason: the rate is unnamed. Answer: the saved rate. Re-reads: 2.';
@@ -329,11 +313,6 @@ test('not counted as left: places with no box or arrow, the other marks, and a C
   assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
   const full = setup(t, report({ c: [TIED], b: Array(10).fill(PRESS) })), f = run(full.map, full.file);
   assert.deepEqual([f.status, f.stdout], [0, FULL], said(f));
-});
-
-test('full counts, a point left not asked and the 2-in-a-row mark: exit 0, not sent back', t => {
-  const { map, file } = setup(t, report({ c: [TIED, `- merge (no step): what it merges. ${MARK}`] })), r = run(map, file);
-  assert.deepEqual([r.status, r.stdout], [0, 'Depth: full; not sent back: the walk ended after 2 questions in a row went unanswered.\n'], said(r));
 });
 
 test("a flow number compares with that flow's counts and cap, and still deletes a placed folder", t => {
