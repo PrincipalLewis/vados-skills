@@ -23,6 +23,7 @@ created: 2026-12-10
 | [013](013-real-click-not-taken.md) | No real-click check; `graph.html` stays unchanged | accepted |
 | [014](014-numbers-from-the-probe.md) | The rule that turns the probe walk into the walk depth, the cap and NFR-001's bound | accepted (probe walk 2026-12-13); amended after the phase 5 panel: a second probe; amended after probe 2: 15 min, 506 calls, 16 min |
 | [015](015-folder-check-script.md) | The folder check is a script the session runs before and after the reader | accepted |
-| [016](016-send-back-once.md) | The session sends a short reader back once, by the reader's own D counts | accepted |
+| [016](016-send-back-once.md) | The session sends a short reader back once, by the reader's own D counts | accepted; amended 2026-12-14: the cost line after a send-back |
+| [017](017-readers-at-once.md) | On a big map the user picks per-flow readers one after another or all at once | accepted |
 
-The requirement ids ADR-001 to ADR-005 cite (FR-001 and others) are listed in `../change-detail-on-flagged-boxes.md`, "Decisions"; ADR-006 to ADR-016 cite the map recheck's, in [`../map-recheck.md`](../map-recheck.md), "Decisions".
+The requirement ids ADR-001 to ADR-005 cite (FR-001 and others) are listed in `../change-detail-on-flagged-boxes.md`, "Decisions"; ADR-006 to ADR-017 cite the map recheck's, in [`../map-recheck.md`](../map-recheck.md), "Decisions".

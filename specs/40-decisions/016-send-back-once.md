@@ -32,3 +32,7 @@ Option B, the owner's decision (2026-12-13).
 - **Bound:** NFR-001's limits came from one-part probe walks (ADR-014); a sent-back run is held to them over both parts and may exceed them. Phase 7 reports each run against them; a sent-back run over the bound is reported, not blocked.
 - **Cap reached:** a short reader that used its cap is still sent back: it can read the rest, and its own cap refuses more presses. Intended.
 - **Risks:** the check trusts D's counts: a reader that claims more than it opened is not sent back (run 3 claimed 1 and opened 0). The gate and TC-128 still measure depth by the record, as the test plan says; D's count stays a cross-check there. A second part that ends with no report, or with W11, or is stopped by the user or a server stop, leaves the first report as the report, its W51 line marked that the second part sent none.
+
+## Amendment (2026-12-14): the cost line after a send-back
+
+The cost rule above no longer holds as written. In the first real run of one reader per flow, one reader's second notice showed 44 tool calls after 254 in its first: that notice covered only its own part, while TC-128 run 4's covered both. So the second notice's tool calls or duration being less than the first's now marks it as covering its own part only, and the two are added for the duration and the tool calls; else its figures are taken, each after `at least `. Tokens are the larger of the two notices', after `at least `: no run showed whether they cover a part or both.

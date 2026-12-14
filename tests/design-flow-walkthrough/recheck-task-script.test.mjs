@@ -13,7 +13,7 @@ const template = fs.readFileSync(path.join(skill, 'references/recheck-task.md'),
 const READER = 'http://127.0.0.1:53211/?token=recheck-AbCdEfGhIjKlMnOpQrStUvWxYz012345';
 const REVIEW = 'http://127.0.0.1:47800/?token=Zx81rTq0LmN4vB7cY2dF6gH9jK3sW5pA';
 const W29 = "Not the reader's address: pass the READER_URL line's address.";
-const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address> [<flow-number>], or plan <review-folder>';
+const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address> [<flow-number> [at-once]], or plan <review-folder>';
 const NO_FLOW = 'No such flow: pass its number in the map, from 1.';
 const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.mjs';
 // The rules name these banned addresses; they are no address or path of the task.
@@ -111,7 +111,7 @@ test('W29: the REVIEW_URL address, a localhost one and a short token exit 2', t 
 
 test('a wrong command line, --copy with a path among them, exits 2 with the usage line', t => {
   const dir = map(t);
-  for (const args of [[], [dir], [dir, '--copy', path.join(path.dirname(dir), 'cart-tax.html')], [dir, READER, 'extra'], [dir, READER, '0'], [dir, READER, '1', 'more'], ['', READER], ['plan'], ['plan', dir, 'more']]) refused(run(args), 2, USAGE);
+  for (const args of [[], [dir], [dir, '--copy', path.join(path.dirname(dir), 'cart-tax.html')], [dir, READER, 'extra'], [dir, READER, '0'], [dir, READER, '1', 'more'], [dir, READER, 'at-once'], [dir, READER, '1', 'at-once', 'more'], ['', READER], ['plan'], ['plan', dir, 'more']]) refused(run(args), 2, USAGE);
 });
 
 test('a map title holding {cap} or $& prints as typed', t => {
@@ -270,6 +270,13 @@ test("one flow's task: that flow's address alone, its counts, and the part line 
   assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '8', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
   const two = run([dir, READER, '2']);
   assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', cap: '8', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
+});
+
+test('at-once after the flow number changes only the part line: the others read at the same time', t => {
+  const dir = map(t);
+  const once = run([dir, READER, '1', 'at-once']);
+  assert.equal(once.stdout, run([dir, READER, '1']).stdout.replace('and other readers read the others, one after another.', 'and other readers read the others, at the same time, each in its own tab.'), said(once));
+  assert.ok(once.stdout.includes('at the same time, each in its own tab.'), said(once));
 });
 
 test('a flow number past the last flow exits 2 with its line', t => {
