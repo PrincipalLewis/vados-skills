@@ -13,7 +13,7 @@ Built and released on 2026-12-13 in the design-flow-walkthrough skill (#82, merg
 - An optional step after a new map: a **reader** with no context looks at the map's page as a newcomer would, asks about what is unclear, and reports. A map is the skill's live graph of boxes and arrows (its **elements**) with flows of numbered steps; a `changed` or `proposed` element carries a **change detail**: what it is today and what is planned. The recheck checks clarity; step 2's re-read of 5 Today texts against the code still checks facts. W1, W40 and the like are frozen wordings, quoted under Decisions.
 - **The ask.** Once a map, when the folder has no `recheck-ids.txt`, the session's first message with the map's address ends with W1 (`SKILL.md` step 3, item 4). Without the desktop app's Browser pane (tools named `mcp__Claude_Browser__…`), or in the cloud, it ends with W40 and nothing runs. Only a clear yes starts it (`references/recheck.md`).
 - **The reader** is one background Agent call: the built-in general-purpose type, `model: "sonnet"`, never a fork. Its task is what `live/recheck-task.mjs` fills in from `references/recheck-task.md`: addresses, the map's title, mode and counts, the cap; no conversation, folder or code path. It holds every tool the session has; its task allows only the Browser pane (W43, W44).
-- **Its own address:** a second port on 127.0.0.1 with its own token. The server stamps its entries `sender: "recheck"`, takes only "Explain this" and "Ask / comment" (W21), stores at most 60 (W34), refuses everything once the recheck ends, and adds each stamped id to `recheck-ids.txt`, so the change-detail count (the owner's count of the user's own questions on maps) can leave them out.
+- **Its own address:** a second port on 127.0.0.1 with its own token. The server stamps its entries `sender: "recheck"`, takes only "Explain this" and "Ask / comment" (W21), stores at most 400 (W34), refuses everything once the recheck ends, and adds each stamped id to `recheck-ids.txt`, so the change-detail count (the owner's count of the user's own questions on maps) can leave them out.
 - **On the page**, in a tab of its own, the reader walks every flow: at each step a screenshot in "Only this flow" (the view of that flow alone), the step's text, the side panel and the element's change detail; after each flow the whole map zoomed to fit; then each element no step shows. On an unclear text or layout it selects the element, types a `[recheck] Reason: …` line in the note box and presses a button, at most `min(20, max(8, ceil(E / 2)))` times (the cap; E is boxes plus arrows; 10 on the skill's example map, the cart example). It re-reads the panel for the answer at most 10 times, 20 s apart. The session answers by text fixes or moved boxes.
 - **The folder check** (`live/recheck-folder.mjs`) lists the map folder before the reader and compares after: every change must come from the session or the server (W48, W49).
 - **The send-back, once.** `live/recheck-depth.mjs` compares the report's counts of change details and elements no step shows read with the map's; when short, the session sends the reader W50 with SendMessage.
@@ -78,7 +78,7 @@ Frozen wordings; braces are filled at run time.
 | W29 | `Not the reader's address: pass the READER_URL line's address.` `recheck-task.mjs`, exit 2 |
 | W30 | Removed 2026-12-12: `The copy must be outside the map folder.` The task script, copy path |
 | W33 | Removed 2026-12-12 (text from the tests and earlier history, not in the spec proof at `2047281`): ``Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader can open any address (map content can leave the machine), with any imported Browser pane cookies.`` The README, copy install |
-| W34 | `Not sent: the recheck reader's address takes at most 60 entries.` The 429 |
+| W34 | `Not sent: the recheck reader's address takes at most 400 entries.` The 429 |
 | W39 | `Recheck not started; nothing was saved, and you can ask again. {error}` |
 | W40 | `No recheck offered: {why}.` `{why}`: `this session has no Browser pane to open the map's page`, or `a cloud session has no live page` |
 | W43 | `Use only these, in a tab you opened yourself: navigate; screenshot, zoom, left_click, double_click, hover, type, key, scroll, wait; the page's text, its tree, find on it; list tabs; open and close your own tab. Type only in the note box, or your task's addresses in the address bar. A batch counts only if all its calls are these.` |
@@ -143,7 +143,7 @@ So a report with few points does not show a map is clear, and the recheck is no 
 - Other browsers: Claude in Chrome, the cloud's linked pane (ADR-012).
 - Any path without the live page: the read-only-copy and HTTP readers were removed on 2026-12-12.
 - Counting change detail opens through the page, in place of the reader's counts (ADR-016).
-- A cap in the server tied to the map: only the fixed 60 (ADR-010). A server check that an entry kept its stamp (ADR-015).
+- A cap in the server tied to the map: only the fixed 400 (ADR-010, amended). A server check that an entry kept its stamp (ADR-015).
 - A fact check; more than one recheck a map; readers that run at the same time (one reader per flow runs them one after another); a dollar figure.
 
 ## Rollback

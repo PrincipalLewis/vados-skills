@@ -15,9 +15,9 @@ const modelPath = path.join(dir, 'model.json'), feedbackPath = path.join(dir, 'f
 const idsPath = path.join(dir, 'recheck-ids.txt'), endPath = path.join(dir, '.recheck-ended');
 const htmlPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'graph.html');
 const token = crypto.randomBytes(24).toString('base64url'), readerToken = `recheck-${crypto.randomBytes(24).toString('base64url')}`;
-const READER_TYPES = ['explain', 'note'], READER_LIMIT = 60;
+const READER_TYPES = ['explain', 'note'], READER_LIMIT = 400;
 const NOT_SENT = "Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.";
-const FULL = "Not sent: the recheck reader's address takes at most 60 entries.";
+const FULL = "Not sent: the recheck reader's address takes at most 400 entries.";
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
 
 function send(res, code, data, type = 'application/json; charset=utf-8') {

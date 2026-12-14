@@ -339,7 +339,7 @@ test("a flow number compares with that flow's counts and cap, and still deletes 
   const r = run(map, file, '1');
   assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
   const short = setup(t, report({ counts: ['Change details read: 2 of 7. Elements no step shows, read: 0 of 1.'], c: [TIED] })), s = run(short.map, short.file, '1');
-  assert.equal(s.stdout.split('\n')[0], `${SHORT(2, 7, 0, 1).trimEnd()}${LEFT(1, 0, 6)}`, said(s));
+  assert.equal(s.stdout.split('\n')[0], `${SHORT(2, 7, 0, 1).trimEnd()}${LEFT(1, 0, 8)}`, said(s));
   const { file: placedFile, dir } = placed(t);
   fs.writeFileSync(placedFile, report());
   const p = run(map, placedFile, '2');

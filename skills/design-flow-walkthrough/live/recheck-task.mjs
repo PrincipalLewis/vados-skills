@@ -47,12 +47,10 @@ function part(model, flow) {
 }
 
 export function counts(model, flow) {
-  const p = part(model, flow), steps = p.flows.reduce((sum, f) => sum + f.steps.length, 0), views = steps + p.flows.length;
-  const whole = flow === undefined ? null : counts(model);
+  const p = part(model, flow), steps = p.flows.reduce((sum, f) => sum + f.steps.length, 0);
   return {
-    flows: p.flows.length, steps, elements: p.items.length,
-    cap: whole ? Math.max(1, Math.round(whole.cap * views / whole.views)) : cap(p.items.length),
-    details: p.items.filter(hasDetail).length, unshown: p.unshown.length, unshownIds: p.unshown.map(i => i.id), views,
+    flows: p.flows.length, steps, elements: p.items.length, cap: cap(p.items.length),
+    details: p.items.filter(hasDetail).length, unshown: p.unshown.length, unshownIds: p.unshown.map(i => i.id), views: steps + p.flows.length,
   };
 }
 

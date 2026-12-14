@@ -60,7 +60,7 @@ What the page shows, and what you do
 |---|---|
 | "Sent. Claude is watching and will answer here." or "Sent. Claude is not watching right now: …" | count the press; re-read as above |
 | "Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.", with or without " Your note is still here." | do not press again; the press is not counted and not in B |
-| "Not sent: the recheck reader's address takes at most 60 entries." | stop, and send your report |
+| "Not sent: the recheck reader's address takes at most 400 entries." | stop, and send your report |
 | "Write a note before sending" | type the `[recheck] Reason: ` line, and press again |
 | "The diagram changed: …" | re-read the step and the element; ask again only if the point still stands |
 | "This review is closed." or "Review closed at revision …" | stop, and send your report |

@@ -12,7 +12,7 @@ const skill = path.join(import.meta.dirname, '../../skills/design-flow-walkthrou
 const script = name => path.join(skill, 'live', name);
 const example = path.join(skill, 'references/example-model.json');
 const W21 = "Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.";
-const W34 = "Not sent: the recheck reader's address takes at most 60 entries.";
+const W34 = "Not sent: the recheck reader's address takes at most 400 entries.";
 const W27 = type => `REFUSED ${type} from the reader's address`;
 const W26 = /^READER_URL http:\/\/127\.0\.0\.1:(\d+)\/\?token=(recheck-[A-Za-z0-9_-]{32})$/;
 const USER_LINE = /^REVIEW_URL http:\/\/127\.0\.0\.1:(\d+)\/\?token=([A-Za-z0-9_-]{32})$/;
@@ -145,15 +145,15 @@ test('TC-002: reader entries are stamped after revision and before text, whateve
   await stop(s);
 });
 
-test('TC-002, W34: past 60 stamped entries the reader address answers 429 and stores and appends nothing', async t => {
+test('TC-002, W34: past 400 stamped entries the reader address answers 429 and stores and appends nothing', async t => {
   const dir = folder(t), { s, user, reader } = await start(t, dir);
-  for (let i = 1; i <= 60; i++) {
+  for (let i = 1; i <= 400; i++) {
     const r = await post(reader, entry(dir, 'explain', 'node', 'tax'));
     assert.equal(r.status, 201, `entry ${i}: ${r.text}`);
   }
   const log = text(logPath(dir)), ids = text(idsPath(dir));
   assert.equal(ids, readFeedback(logPath(dir)).map(e => `${e.id}\n`).join(''));
-  assert.equal(ids.split('\n').length - 1, 60);
+  assert.equal(ids.split('\n').length - 1, 400);
   for (const type of ['explain', 'note']) {
     assert.deepEqual(pick(await post(reader, entry(dir, type, 'node', 'tax', { text: 'one more' }))), { status: 429, body: { error: W34 } });
   }

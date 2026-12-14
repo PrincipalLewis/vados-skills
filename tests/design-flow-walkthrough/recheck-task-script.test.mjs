@@ -239,19 +239,19 @@ test('recheck-task.mjs imports only node: modules and ./model.mjs', () => {
   assert.doesNotMatch(src, /\bimport\s*\(|\brequire\s*\(/, 'a dynamic import or a require');
 });
 
-const FLOW_ONE = { flows: 1, steps: 6, elements: 13, cap: 6, details: 7, unshown: 1, unshownIds: ['merge'], views: 7 };
-const FLOW_TWO = { flows: 1, steps: 4, elements: 14, cap: 4, details: 5, unshown: 5, unshownIds: ['orders', 'catalog', 'product_svc', 'product_store', 'merge'], views: 5 };
+const FLOW_ONE = { flows: 1, steps: 6, elements: 13, cap: 8, details: 7, unshown: 1, unshownIds: ['merge'], views: 7 };
+const FLOW_TWO = { flows: 1, steps: 4, elements: 14, cap: 8, details: 5, unshown: 5, unshownIds: ['orders', 'catalog', 'product_svc', 'product_store', 'merge'], views: 5 };
 // Ten more steps in the first flow: 22 views.
 const bigger = m => ({ ...m, flows: m.flows.map((f, i) => i ? f : { ...f, steps: [...f.steps, ...Array.from({ length: 10 }, (_, k) => ({ ...f.steps[0], id: `extra-${k}` }))] }) });
 
-test('counts() for one flow: its steps and views, the boxes and arrows it reads, its share of the cap; the last flow also reads what no step shows', () => {
+test('counts() for one flow: its steps and views, the boxes and arrows it reads, its own cap by their number; the last flow also reads what no step shows', () => {
   assert.deepEqual(counts(read(example), 1), FLOW_ONE);
   assert.deepEqual(counts(read(example), 2), FLOW_TWO);
-  assert.equal(FLOW_ONE.cap + FLOW_TWO.cap, counts(read(example)).cap);
+  for (const c of [FLOW_ONE, FLOW_TWO]) assert.equal(c.cap, cap(c.elements));
 });
 
 test('plan(): one reader per flow is offered only above 20 views on a map of 2 or more flows', () => {
-  assert.equal(plan(read(example)), 'Views: 12 in 2 flows, 10 steps. Offer one reader per flow: no.\nPresses in all, one reader per flow: 10.');
+  assert.equal(plan(read(example)), 'Views: 12 in 2 flows, 10 steps. Offer one reader per flow: no.\nPresses in all, one reader per flow: 16.');
   assert.match(plan(bigger(read(example))), /^Views: 22 in 2 flows, 20 steps\. Offer one reader per flow: yes\.\nPresses in all, one reader per flow: \d+\.$/);
   const one = bigger(read(example));
   assert.match(plan({ ...one, flows: [one.flows[0]] }), /^Views: 17 in 1 flows, 16 steps\. Offer one reader per flow: no\./);
@@ -267,9 +267,9 @@ test('plan on the command line prints the two lines and writes nothing', t => {
 test("one flow's task: that flow's address alone, its counts, and the part line naming it", t => {
   const dir = map(t);
   const one = run([dir, READER, '1']);
-  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '6', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
+  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '8', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
   const two = run([dir, READER, '2']);
-  assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', cap: '4', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
+  assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', cap: '8', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
 });
 
 test('a flow number past the last flow exits 2 with its line', t => {
