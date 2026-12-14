@@ -405,3 +405,20 @@ test('the file names only paths inside the skill folder', () => {
 test('an answer names a step by the number the page shows, never by its id', () => {
   assert.ok(lineWith('Answer each with an `explain` on its target')?.includes('Name a step by the number the page shows, never by its id.'), 'no step-number rule in section 3');
 });
+
+test('one reader per flow: offered by the plan line, asked once; section 10 runs the readers one after another and keeps their counts apart', () => {
+  const ask = quoted('This map has {views} views in {flows} flows; one reader may stop early on a map this big. Recheck with one reader per flow ({flows} readers, one after another), or one reader for the whole map?');
+  inOrder(section(1), ['`node "<skill>/live/recheck-task.mjs" plan "<folder>"`', '`Offer one reader per flow: yes.`', ask, 'any other answer, unclear too, picks one reader per flow', 'On `no`, one reader, with no question.'], 'section 1');
+  inOrder(section(10), [
+    '`node "<skill>/live/recheck-task.mjs" "<folder>" "<reader-address>" {i}`', '`Map recheck {i} of {n}`', '`Recheck started: {n} readers, one a flow, one after another;', 'Steps 4 and 5 (the ids file, the folder list) run once, before the first reader.',
+    'add `{i}` after `"<path>"`', 'write no end mark, close no tab', "Section 4, steps 1 to 8, run once, after the last reader's report.",
+    '`Not started: the recheck stopped first.`', '`Readers: {n}, one a flow, one after another.`', 'Never sum change details or elements read over the readers',
+  ], 'section 10');
+});
+
+test('rule breaks: on both forms\' reader line, right after the session answers, defined from E, never a send-back', () => {
+  for (const [name, body] of forms()) assert.ok(body.includes(`${SESSION} Rule breaks: {breaks}.`), `${name} has no rule breaks after the session answers`);
+  const rule = lineWith('- `Rule breaks: {breaks}.`:');
+  inOrder(rule, ["from the reader's E", "each tool not named in the task's rule 3 (one that does not exist too)", 'each computer action not in rule 1', 'each thing rule 2 bans', '`none` when there is none', '`not given`', 'a break is reported, never sent back.'], 'the rule breaks rule');
+  assert.ok(section(10).includes('`reader {i}: {breaks}`'), 'section 10 has no rule breaks per reader');
+});

@@ -6,7 +6,7 @@ import path from 'node:path';
 const file = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough/references/recheck-task.md');
 const text = fs.readFileSync(file, 'utf8');
 // fill: what the script puts in; keep: the slot of the page-not-opened line, left for the reader.
-const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'flows', 'steps', 'elements', 'cap', 'details', 'unshown', 'views'];
+const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'unshownNames', 'views'];
 const KEEP = ['what happened'];
 const W4 = '[recheck] Reason: ';
 const W45 = 'layout: ';
@@ -18,7 +18,7 @@ const W9 = 'no answer in time';
 const W10 = ['not asked', 'not asked: cap of {cap} reached', 'not asked: 2 questions in a row went unanswered', 'not asked: page layout'];
 const W11 = 'Could not open the page: {what happened}.';
 const W18 = 'answered; still unclear after the answer';
-const W34 = "Not sent: the recheck reader's address takes at most 60 entries.";
+const W34 = "Not sent: the recheck reader's address takes at most 400 entries.";
 const W42 = 'Not looked at: the reader took no screenshot of the page.';
 const W43 = "Use only these, in a tab you opened yourself: navigate; screenshot, zoom, left_click, double_click, hover, type, key, scroll, wait; the page's text, its tree, find on it; list tabs; open and close your own tab. Type only in the note box, or your task's addresses in the address bar. A batch counts only if all its calls are these.";
 const W44 = 'Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; any direct request to the server; left_click_drag, right_click or scroll_to; a javascript:, view-source:, file:// or /api/ address; keys that open developer tools.';
@@ -34,7 +34,7 @@ const CHANGES = [
   WAIT,
   'if the button left of "Expand all" reads "Only this flow", press it. Then take a screenshot: the step\'s first view; no other action at that step comes before it',
   '`not asked: page layout`, `no answer in time`',
-  'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap.',
+  'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap. A point on a step\'s own text is tied to the arrow the step opens with: ask it there.',
   "and {unshown} are shown by no step (an arrow that only lights up beside a step's own arrow counts among them).",
   'No other mark is used.',
   'left_click_drag, right_click or scroll_to;',
@@ -48,6 +48,9 @@ const CHANGES = [
   '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below or 2 `no answer in time` in a row ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
   'and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then close your tab and send your report.',
   "Keep count, with the arrows step 3 counted; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.",
+  "For each flow, the first too, navigate to your page address, then to that flow's address, then take a screenshot;",
+  'read the {unshown} elements no step shows, on the full map: {unshownNames}.',
+  'Count only the elements named above.',
 ];
 
 function page() {

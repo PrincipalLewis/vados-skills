@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { cap, counts } from '../../skills/design-flow-walkthrough/live/recheck-task.mjs';
+import { cap, counts, plan } from '../../skills/design-flow-walkthrough/live/recheck-task.mjs';
 
 const skill = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough');
 const script = path.join(skill, 'live/recheck-task.mjs');
@@ -13,12 +13,13 @@ const template = fs.readFileSync(path.join(skill, 'references/recheck-task.md'),
 const READER = 'http://127.0.0.1:53211/?token=recheck-AbCdEfGhIjKlMnOpQrStUvWxYz012345';
 const REVIEW = 'http://127.0.0.1:47800/?token=Zx81rTq0LmN4vB7cY2dF6gH9jK3sW5pA';
 const W29 = "Not the reader's address: pass the READER_URL line's address.";
-const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address>';
+const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address> [<flow-number>], or plan <review-folder>';
+const NO_FLOW = 'No such flow: pass its number in the map, from 1.';
 const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.mjs';
 // The rules name these banned addresses; they are no address or path of the task.
 const BANNED = 'a javascript:, view-source:, file:// or /api/ address';
 const FLOWS = [`- "Open the cart": ${READER}#flow=main`, `- "Tax unavailable": ${READER}#flow=degraded`];
-const CART = { title: '"Cart tax"', mode: 'design', flows: '2', steps: '10', elements: '19', cap: '10', details: '9', unshown: '5', views: '12', flowAddresses: FLOWS.join('\n') };
+const CART = { title: '"Cart tax"', mode: 'design', part: 'The map has 2 flow(s); you read all of them.', steps: '10', elements: '19', cap: '10', details: '9', unshown: '5', unshownNames: '"Orders", "Catalog", "ProductService.Get", "ProductService.Get → products DB: load", "CartService → CartService: add tax per item"', views: '12', flowAddresses: FLOWS.join('\n') };
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const run = (args, options = {}) => spawnSync(process.execPath, [options.script ?? script, ...args], { encoding: 'utf8', timeout: 120000, cwd: options.cwd });
@@ -110,7 +111,7 @@ test('W29: the REVIEW_URL address, a localhost one and a short token exit 2', t 
 
 test('a wrong command line, --copy with a path among them, exits 2 with the usage line', t => {
   const dir = map(t);
-  for (const args of [[], [dir], [dir, '--copy', path.join(path.dirname(dir), 'cart-tax.html')], [dir, READER, 'extra'], ['', READER]]) refused(run(args), 2, USAGE);
+  for (const args of [[], [dir], [dir, '--copy', path.join(path.dirname(dir), 'cart-tax.html')], [dir, READER, 'extra'], [dir, READER, '0'], [dir, READER, '1', 'more'], ['', READER], ['plan'], ['plan', dir, 'more']]) refused(run(args), 2, USAGE);
 });
 
 test('a map title holding {cap} or $& prints as typed', t => {
@@ -236,4 +237,41 @@ test('recheck-task.mjs imports only node: modules and ./model.mjs', () => {
   assert.ok(names.length > 0, 'no import found');
   for (const name of names) assert.ok(name.startsWith('node:') || name === './model.mjs', `imports ${name}`);
   assert.doesNotMatch(src, /\bimport\s*\(|\brequire\s*\(/, 'a dynamic import or a require');
+});
+
+const FLOW_ONE = { flows: 1, steps: 6, elements: 13, cap: 8, details: 7, unshown: 1, unshownIds: ['merge'], views: 7 };
+const FLOW_TWO = { flows: 1, steps: 4, elements: 14, cap: 8, details: 5, unshown: 5, unshownIds: ['orders', 'catalog', 'product_svc', 'product_store', 'merge'], views: 5 };
+// Ten more steps in the first flow: 22 views.
+const bigger = m => ({ ...m, flows: m.flows.map((f, i) => i ? f : { ...f, steps: [...f.steps, ...Array.from({ length: 10 }, (_, k) => ({ ...f.steps[0], id: `extra-${k}` }))] }) });
+
+test('counts() for one flow: its steps and views, the boxes and arrows it reads, its own cap by their number; the last flow also reads what no step shows', () => {
+  assert.deepEqual(counts(read(example), 1), FLOW_ONE);
+  assert.deepEqual(counts(read(example), 2), FLOW_TWO);
+  for (const c of [FLOW_ONE, FLOW_TWO]) assert.equal(c.cap, cap(c.elements));
+});
+
+test('plan(): one reader per flow is offered only above 20 views on a map of 2 or more flows', () => {
+  assert.equal(plan(read(example)), 'Views: 12 in 2 flows, 10 steps. Offer one reader per flow: no.\nPresses in all, one reader per flow: 16.');
+  assert.match(plan(bigger(read(example))), /^Views: 22 in 2 flows, 20 steps\. Offer one reader per flow: yes\.\nPresses in all, one reader per flow: \d+\.$/);
+  const one = bigger(read(example));
+  assert.match(plan({ ...one, flows: [one.flows[0]] }), /^Views: 17 in 1 flows, 16 steps\. Offer one reader per flow: no\./);
+});
+
+test('plan on the command line prints the two lines and writes nothing', t => {
+  const dir = map(t), before = fs.readdirSync(dir);
+  const r = run(['plan', dir]);
+  assert.deepEqual([r.status, r.stdout, r.stderr], [0, `${plan(read(example))}\n`, ''], said(r));
+  assert.deepEqual(fs.readdirSync(dir), before, 'plan wrote into the map folder');
+});
+
+test("one flow's task: that flow's address alone, its counts, and the part line naming it", t => {
+  const dir = map(t);
+  const one = run([dir, READER, '1']);
+  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '8', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
+  const two = run([dir, READER, '2']);
+  assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', cap: '8', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
+});
+
+test('a flow number past the last flow exits 2 with its line', t => {
+  refused(run([map(t), READER, '3']), 2, NO_FLOW);
 });

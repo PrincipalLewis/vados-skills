@@ -49,3 +49,6 @@ Changed after the phase 5 review: the backstop, the ids append and the close are
 - **Positive:** old lines read as before; a session that dies leaves a correct ids file; a looping reader stops at 60 stored entries; once the recheck ends, the reader's token is worth nothing.
 - **Negative:** the server change is more than FR-009's stamp and refusals: the backstop, the ids append and the close sit in `server.mjs` too; `recheck-ids.txt` has two writers; a reader past its cap but under 60 is stored and counts against FR-007 AC 2 only in phase 7.
 - **Risks:** a server started again after the end opens a new reader listener whose token nobody holds. Accepted: the log append (`feedback.ndjson`, the same for both ports) follows a symlink, so anyone who can write into the map folder can point it elsewhere; that needs write access to the folder already.
+
+## Amended 2026-12-14
+The backstop is 400, not 60. With one reader per flow, the readers share one reader address and each has its own cap, up to 20; 400 is 20 readers at the largest cap. A looping reader is still bounded, later.
