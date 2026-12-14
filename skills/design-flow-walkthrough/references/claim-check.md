@@ -9,6 +9,7 @@ Run it once a map, after the change details are written and the model check prin
    - `subagent_type`: `"general-purpose"`;
    - `description`: `Claim check {i} of {p}`;
    - `prompt`: that part's task, word for word, with nothing added;
+   - no `model`: the checkers run on the session's own model;
    - `run_in_background: true` when the Agent tool takes it; never a fork.
 
    Keep each checker's agent id with its part. A call that fails: its part's claims and questions count as not read.
@@ -16,4 +17,4 @@ Run it once a map, after the change details are written and the model check prin
 6. Each `wrong` claim and each `missing` arrow: read the code at the line the checker gives, yourself. Correct the claim, or add the arrow, only when the code agrees; otherwise keep the map as it is and count the line as the checker's mistake. A correction follows `references/model.md` (Today and Planned, the word caps). Each `can't check` stays as written: count it.
 7. Run the model check again, `node "<skill>/live/model.mjs" "<folder>/model.json"`, until it prints `valid`.
 8. Run `date -u +%Y-%m-%dT%H:%M:%SZ` again; the minutes between the two are the re-read's.
-9. When the first revision goes to the user, say in chat: `Step 2's re-read: {n} claims in {p} part(s): {w} wrong ({f} fixed), {c} can't check, {x} not read; {q} boxes asked for missing arrows: {m} missing ({g} added); {minutes} min.` A count that is 0 is written as 0.
+9. When the first revision goes to the user, say in chat: `Step 2's re-read: {n} claims in {p} part(s): {w} wrong ({f} fixed), {c} can't check, {x} not read; {q} boxes asked for missing arrows: {m} with one or more missing ({g} arrows added); {minutes} min.` A count that is 0 is written as 0.

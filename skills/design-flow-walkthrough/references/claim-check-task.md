@@ -11,7 +11,7 @@ Each source is an https link pinned to a commit, `/blob/<sha>/<path>#L<a>-L<b>`.
 
 Each claim has a kind:
 - today: what the code does now. Find it in the code.
-- planned: not in the code yet. Check that it contradicts no today claim and no other claim of this part, and that each code name in it is in the code or is said to be new.
+- planned: in design mode, not in the code yet: check that it contradicts no today claim and no other claim of this part, and that each code name in it is in the code or is said to be new. In explain mode, the code with the PRs: find it at the source's commit.
 - mixed: check each part of it as today or planned, by what it says.
 - rule: check that the rule is written at the named place, as quoted.
 - arrows (a question): read the code at the box's source, and list each call it makes to another box, a store, a queue or an outside service that none of the map's arrows from that box shows.

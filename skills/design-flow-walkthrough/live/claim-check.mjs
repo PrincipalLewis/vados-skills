@@ -26,7 +26,8 @@ const VERDICTS = {C: ['right', 'wrong', "can't check"], A: ['none', 'missing', "
 
 const refuse = (exit, message) => Object.assign(Error(message), {exit});
 // Control and format characters go, so hidden text never reaches the checker; map text is quoted as data.
-const quoted = t => JSON.stringify(String(t).replace(/\r\n|[\t\n\r\v\f\u0085\u2028\u2029]/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, ''));
+const plain = t => String(t).replace(/\r\n|[\t\n\r\v\f\u0085\u2028\u2029]/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, '');
+const quoted = t => JSON.stringify(plain(t));
 
 const ends = (model, e) => {
   const label = id => quoted(model.nodes.find(n => n.id === id)?.label ?? id);
@@ -35,14 +36,16 @@ const ends = (model, e) => {
 
 function element(model, item) {
   const name = 'from' in item ? `Arrow ${ends(model, item)}` : `Box ${quoted(item.label)}`;
-  return `${name} (${item.id}), ${item.status}, ${item.source ? `source: ${item.source}` : 'no source'}`;
+  return `${name} (${item.id}), ${item.status}, ${item.source ? `source: ${plain(item.source)}` : 'no source'}`;
 }
 
 // One unit is checked whole by one checker: a box, an arrow, a flow's texts, or the terms.
 function claims(model, item) {
   const list = [], add = (kind, what, text) => text !== undefined && list.push({kind, text: `${what}: ${quoted(text)}`});
-  const arrow = 'from' in item, today = IN_CODE.includes(item.status);
-  if (today && item.status !== 'uncertain' && (arrow || !NO_CODE.includes(item.level))) list.push({kind: 'today', text: arrow ? 'this call is in the code' : 'this box is in the code'});
+  const arrow = 'from' in item, today = IN_CODE.includes(item.status), coded = arrow || !NO_CODE.includes(item.level);
+  // In explain mode a proposed element is code the PRs add, so it is in the code at its source's commit.
+  const added = model.mode === 'explain' && item.status === 'proposed';
+  if (coded && (added || (today && item.status !== 'uncertain'))) list.push({kind: added ? 'planned' : 'today', text: arrow ? 'this call is in the code' : 'this box is in the code'});
   // An uncertain element says what is not known, so its description is checked part by part.
   add(item.status === 'uncertain' ? 'mixed' : today ? 'today' : 'planned', 'description', item.description);
   const d = item.changeDetail;
@@ -59,7 +62,7 @@ function claims(model, item) {
   add('mixed', 'explain', item.explain);
   for (const i of item.issues ?? []) list.push({kind: 'rule', text: `rule ${quoted(i.rule)}, written at ${quoted(i.source ?? '')}`});
   const questions = [];
-  if (!arrow && item.source && ['existing', 'changed'].includes(item.status) && !NO_CODE.includes(item.level)) {
+  if (!arrow && item.source && (['existing', 'changed'].includes(item.status) || added) && coded) {
     const out = model.edges.filter(e => e.from === item.id).map(e => ends(model, e));
     questions.push({kind: 'arrows', text: `calls at this box's source that no arrow shows; the map's arrows from it: ${out.length ? out.join('; ') : 'none'}`});
   }

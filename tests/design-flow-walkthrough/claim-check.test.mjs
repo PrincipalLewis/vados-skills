@@ -95,6 +95,18 @@ test('in explain mode each checkout names the code before the PRs; without it, o
   refused(run([map(t), '1', path.dirname(repo)]), 2, NOT_CHECKOUT);
 });
 
+test('in explain mode a proposed box or arrow is code the PRs add: an "in the code" planned claim, and a question for a box with a source', () => {
+  const m = { ...read(example), mode: 'explain' };
+  m.nodes = m.nodes.map(n => n.id === 'tax' ? { ...n, status: 'proposed', source: SRC } : n);
+  const units = parts(m).flatMap(p => p.units), unit = id => units.find(u => HEAD.exec(u.head)?.[1] === id);
+  assert.deepEqual(unit('tax').list[0], { kind: 'planned', text: 'this box is in the code', id: unit('tax').list[0].id });
+  assert.equal(unit('tax').questions.length, 1);
+  assert.deepEqual(unit('calc').list[0], { kind: 'planned', text: 'this call is in the code', id: unit('calc').list[0].id });
+  assert.ok(!unit('result').list.some(c => c.text === 'this box is in the code'), 'a result got an "in the code" claim');
+  const design = parts(read(example)).flatMap(p => p.units).find(u => HEAD.exec(u.head)?.[1] === 'calc');
+  assert.ok(!design.list.some(c => c.text === 'this call is in the code'), 'a design-mode proposed arrow got an "in the code" claim');
+});
+
 test('map text with control characters or a slot name is printed as typed, without the hidden characters', t => {
   const dir = map(t, m => ({ ...m, nodes: m.nodes.map(n => n.id === 'app' ? { ...n, description: 'Opens {claims} $& the\u0007 cart\u200b.' } : n) }));
   const r = run([dir, '1']);
@@ -135,9 +147,9 @@ test('the session steps: plan, every task before the calls, all at once, the cou
   let at = 0;
   for (const s of [
     '`node "<skill>/live/claim-check.mjs" plan "<folder>"`', '`node "<skill>/live/claim-check.mjs" "<folder>" {i} <checkout>...`', 'Print every task before the first Agent call.',
-    'The Agent calls go in one message, one a part', '`count "<folder>" {i} "<report-file>"`', 'by its agent id with SendMessage, once',
+    'The Agent calls go in one message, one a part', 'count "<folder>" {i} "<report-file>"', 'by its agent id with SendMessage, once',
     'read the code at the line the checker gives, yourself', '`node "<skill>/live/model.mjs" "<folder>/model.json"`',
-    "`Step 2's re-read: {n} claims in {p} part(s): {w} wrong ({f} fixed), {c} can't check, {x} not read; {q} boxes asked for missing arrows: {m} missing ({g} added); {minutes} min.`",
+    "`Step 2's re-read: {n} claims in {p} part(s): {w} wrong ({f} fixed), {c} can't check, {x} not read; {q} boxes asked for missing arrows: {m} with one or more missing ({g} arrows added); {minutes} min.`",
   ]) {
     const i = doc.indexOf(s, at);
     assert.ok(i >= 0, `no "${s}" after the part before it`);
