@@ -100,3 +100,6 @@ Gaps the second probe's record shows, classed by rule 2 (no element was missed, 
 - **Positive:** the gate's numbers trace to measured probe runs and a rule fixed before them; the exception is the layout cycle, estimated from measured parts after both probes.
 - **Negative:** one run may read high or low; the first probe ran none of the task's changes after it, so the second probe ran them all (changes 1-6 in the task draft, "Changed after the probe"). After probe 2: the gate runs the second probe's task with changes 7-9, which no probe ran (TC-128 is their first run), and the layout cycle in the limits is an estimate, since no probe pressed a layout point.
 - **Risks:** with a fast probe, 1.5 times a short walk may fail a gate reader that is slow on the same work; the cap's `10 × Tp` keeps room for a reader that presses more.
+
+## Amended 2026-12-14
+Point 4 (Waiting) no longer holds: the reader does not wait after a press; it reads each answer once, at the end of its walk, and a question with no answer then is `no answer in time`. On real maps a wait of about 3 minutes pushed the answering session to answer from memory: one run answered 3 questions in 75 s, and in another 4 of 9 quick answers needed a correction later.

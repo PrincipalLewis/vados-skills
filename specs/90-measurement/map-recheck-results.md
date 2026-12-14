@@ -26,7 +26,7 @@ The feature: in `design-flow-walkthrough`, once a map's live page is up, the ses
 | The ask | The line at the end of the session's first message with the map's address that offers the recheck; once a map per session |
 | The step 2 re-read | In every new map, before the first revision goes to the user, a subagent that did not write them reads 5 Today cells against the code and the session says in chat how many were wrong. A fact check; the recheck checks clarity and never counts it |
 | The change-detail count | The count of user questions on flagged elements per 150, for the change detail's own measurement (`results.md` in this folder, until 2027-01-10). It runs by a script kept on the owner's machine, outside this repo, which takes an ids file with `--exclude` |
-| `no answer in time` | The reader's mark on a question still unanswered after 10 re-reads of the page, 20 s apart |
+| `no answer in time` | The reader's mark on a question with no answer when it reads the answers, once, at the end of its walk (until 2026-12-14: after 10 re-reads, 20 s apart) |
 | H4 | Contrarian: most reader questions change no text. Phase 3: INVALIDATED, 6 of 9 questions changed a text on the cart copy, an upper bound (the answering session knew the plants) |
 | H6 | After a recheck, the user asks fewer questions on flagged elements at the first review |
 | H7 | Contrarian: the reader's questions are not the user's |
@@ -44,8 +44,8 @@ The feature: in `design-flow-walkthrough`, once a map's live page is up, the ses
 | H31 | The server stamps each reader entry itself, by the reader's own address. Phase 3: VALIDATED by a desk test |
 | FR-001 AC 5 | The ask is the same for `design` and `explain` maps; the report names the mode (feeds H28) |
 | FR-007 AC 4 | The cap is `min(20, max(8, ceil(E / 2)))` presses, E = boxes plus arrows; if the reader's "not asked" points outnumber the cap on 2 of the first 3 real maps, the cap is revisited |
-| FR-008 | The reader's wait: after 2 questions in a row with `no answer in time` it stops asking and ends its walk |
-| FR-008 AC 4 | On real maps, entry to publish is 3 min or less (median) |
+| FR-008 | The reader does not wait: it reads the answers once, at the end of its walk (until 2026-12-14: after 2 questions in a row with `no answer in time` it stopped asking and ended its walk) |
+| FR-008 AC 4 | Dropped 2026-12-14: an answer is checked against the code first and may come after the reader ended; entry to publish is read, with no bound |
 | FR-015 AC 1 | The reading of "rechecked map" above |
 | FR-017 AC 2 | Teammates' questions on texts the recheck answered: 0 on 3 shared maps |
 | NFR-002 | A recheck of a real map: reader 40 min or less, answers 3 min or less (median), no reader above 60 min |
@@ -87,13 +87,14 @@ No analytics service, event or dashboard exists: the skill sends nothing anywher
 | Reader `challenge` or `choose` entries stored (H26) | none | 0 seen | 1 or more; an unstamped one inside the reader's run counts too | | |
 | The step 2 re-read reported at the first revision (H10) | in the skill | every new map | a new map without it | | |
 | Reader run time (H23) | cart: up to 249 s own time without screenshots; the gate runs: 2.8 and 5.2 min | 60 min | above 60 min on any map | | |
-| Questions left unanswered, `no answer in time` (H19) | cart: 0 in every run | read, no target | more than 2 on a map (FR-008's stop) | | |
+| Questions left unanswered, `no answer in time` (H19) | cart: 0 in every run | read, no target | none: an answer after the reader ended is allowed (FR-008, 2026-12-14) | | |
 | Files in the map folder changed by the reader (the reader changes no file itself) | none | 0 | 1 or more on any map | | |
 
 ### Window
 
 - The first 5 rechecked real maps after the release (H23: the first 3), read at Day 7 (2026-12-20) and Day 30 (2027-01-12). A count not yet full is reported as so far.
 - H28's window is the first 5 new maps after the release, rechecked or not.
+- From 2026-12-14 the reader does not wait after a press: `no answer in time` then means not answered by the reader's end, so those maps count it apart from earlier ones.
 - A map rechecked with one reader per flow counts once: reader minutes, tool calls and tokens are summed over its readers, and its cap is their presses in all.
 - A real map (this file's definition) is one the owner made on real code: not the cart example, its copies or a test folder. The first real use named at the start of the run: the owner's next new map, rechecked before the owner's first review.
 - An installed copy of the skill gets the recheck only when it is updated from `main`, so the window may still be empty at Day 7.
@@ -176,7 +177,7 @@ Each source, checked against `main` at `90464a0`: the gate's skill tree `defa552
 | Guardrail: reader `challenge` or `choose` stored | The server refuses them before storing (`live/server.mjs` L111-115), prints `REFUSED {type} from the reader's address`, and the session counts those lines into `Refused presses: {n}` (`references/recheck.md` L70, L113). The CI tests the refusal | FIRING (refusal in the code); no script counts stored ones | Read `feedback.ndjson` for `"sender":"recheck"` lines of type `challenge` or `choose`: 0 by the code |
 | Guardrail: the step 2 re-read | `SKILL.md` L45: the session says in chat how many of the 5 were wrong; no file holds it, and the recheck never counts it (`references/recheck.md` L7) | IN THE SKILL; seen only in the session's chat | The owner reports it per new map |
 | Guardrail: reader run time | as the H23 row, reader minutes | IN THE SKILL | A `not shown` duration is reported so |
-| Guardrail: `no answer in time` | the reader's B lines and C marks (`references/recheck-task.md` L81, L86), saved word for word (`references/recheck.md` L120); `{answered}` leaves them out (L130). A stopped reader's B lines read `published; not read by the reader` (L88), not this mark | IN THE SKILL | none |
+| Guardrail: `no answer in time` | the reader's B lines and C marks (`references/recheck-task.md` L84, L89), saved word for word (`references/recheck.md` L128); `{answered}` leaves them out (L132). A stopped reader's B lines read `published; not read by the reader` (L90), not this mark | IN THE SKILL | none |
 | Guardrail: files changed by the reader | The folder check, `before` and `after` (`live/recheck-folder.mjs` L80-94, L149-186; `references/recheck.md` L22, L68); its last line goes to the header (L113, L127) and, when not clear, to the summary's second line (L160). It names changes neither the session nor the server made, not who made them; a miscounted publish or an unnamed own path shows too ([ADR-015](../40-decisions/015-folder-check-script.md)) | FIRING: clear on both gate runs | Read each `OTHER` line; none for files outside the map folder. A check that did not run (exit 2, `not run`) proves nothing and counts as an alert |
 
 ## Schedule

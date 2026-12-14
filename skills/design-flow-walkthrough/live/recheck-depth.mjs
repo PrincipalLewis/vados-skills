@@ -18,7 +18,6 @@ const NO_REPORT = 'the report file cannot be read';
 const NO_COUNTS = 'the report has no D counts line';
 const DETAILS = [/Change details read: (\d+) of \d+/g, /Change details: none on this map/];
 const UNSHOWN = [/Elements no step shows, read: (\d+) of \d+/g, /Elements no step shows: none/];
-const UNANSWERED = /not asked: 2 questions in a row went unanswered\.?[^\S\n]*$/m;
 // The plain mark ends the line; a point with no box or arrow to ask on is at one of these places.
 const PLAIN = /(?:^|\s)not asked\.?[^\S\n]*$/;
 const UNTIED = /^[-*][^\S\n]+(?:Terms used here|The map at Fit|Only this flow \()/;
@@ -32,8 +31,8 @@ const ASK = k => `ask the ${k} point(s) your C marks plain not asked that name a
 const LAYOUT = m => `ask the ${m} layout point(s) on a box or an arrow that your F lists and neither B nor C holds: go back to that view, select that box or arrow and ask it with "layout: "`;
 const todo = (k, m, r) => `${[k && ASK(k), m && LAYOUT(m)].filter(Boolean).join('; then ')}, as far as your ${r} press(es) left go`;
 const message = (x, d, y, u, k, m, r) => x >= d && y >= u
-  ? `Your report leaves points unasked while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${todo(k, m, r)}, as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`
-  : `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". ${k || m ? `Also ${todo(k, m, r)}. ` : ''}Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`;
+  ? `Your report leaves points unasked while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${todo(k, m, r)}, as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.`
+  : `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". ${k || m ? `Also ${todo(k, m, r)}. ` : ''}Ask as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.`;
 
 // A section's list lines, from its heading to the next one.
 function lines(text, from, to) {
@@ -77,7 +76,6 @@ function depth(args) {
   const d = map.details, u = map.unshown, full = x >= d && y >= u, {presses, left, layout} = unasked(text, map.cap);
   const asked = left || layout ? ` Not asked: ${left} point(s) in C, ${layout} layout point(s) in F, ${presses} of ${map.cap} presses used.` : '';
   if (full && !asked) return [0, 'Depth: full.'];
-  if (UNANSWERED.test(text)) return [0, `Depth: ${full ? 'full' : 'short'}; not sent back: the walk ended after 2 questions in a row went unanswered.`];
   const head = full ? `Depth: full: ${x} of ${d} change details, ${y} of ${u} elements no step shows.${asked}` : `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.${asked}`;
   return [1, `${head}\n${message(x, d, y, u, left, layout, map.cap - presses)}`];
 }
