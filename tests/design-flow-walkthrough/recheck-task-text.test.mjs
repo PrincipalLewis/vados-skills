@@ -101,7 +101,7 @@ test('W45: a line about layout has it right after its place, in A, B and C', () 
 test('W46: a placement fault in "Only this flow" is listed in A, C and F with its place, not asked, C\'s mark page layout', () => {
   const line = lines().find(l => l.startsWith('A placement fault the page itself makes in "Only this flow"'));
   assert.ok(line, 'no placement fault line');
-  for (const s of [`is not asked: list it in A, C and F with ${quoted(W45 + W46)}`, 'at the place `Only this flow (<flow title>, step <number>)`', `in C its mark is ${quoted(W10[3])}`]) assert.ok(line.includes(s), `the line lacks "${s}"`);
+  for (const s of [`is not asked: list it in A, C and F with ${quoted(W45 + W46)}`, 'at the place `Only this flow (<flow title>, step <number>)`', `in C its mark is ${quoted(W10[2])}`]) assert.ok(line.includes(s), `the line lacks "${s}"`);
   assert.ok(page().includes('or Only this flow (<flow title>, step <number>), for a placement fault the page makes there.'), 'the report has no Only this flow place');
 });
 

@@ -332,7 +332,7 @@ test('the depth check is step 0, before the end mark: a report not yet sent back
     "0. When the last message is the reader's report, the reader was not sent back yet, and none of sections 5 to 7 applies (the server's task still runs with no new start, and no stop was asked)", '`node "<skill>/live/recheck-depth.mjs" place` makes a private folder and prints `Report file: <path>`', 'with the Write tool (never a shell heredoc or echo: the report is reader text)', quoted(DEPTH), 'which reads it and deletes the private folder `place` made, never `<folder>`', 'when you stop before that run, delete that private folder yourself',
     "On exit 1, send the output's lines from the second on, word for word, with SendMessage to the reader's agent id from the Agent call's result", 'loading SendMessage with `ToolSearch` first when it is deferred',
     'Write no chat line', "keep the numbers of the output's first line for the report (section 8)", "handle the reader's entries as section 3 says",
-    'its next last message is its report, and this section then goes on from step 1, without this step', 'On exit 0 or 2, go on with step 1; for the report (section 8), keep the reason after `not sent back: ` on exit 0, or `the depth check did not run` on exit 2.',
+    'its next last message is its report, and this section then goes on from step 1, without this step', 'On exit 0 or 2, go on with step 1; on exit 2, keep `the depth check did not run` for the report (section 8).',
     'When the send fails or SendMessage is not there, keep why for the report (section 8) and go on with step 1.',
     'the first report is the report: go on from step 1 with it, and add ` The second part sent no report.` to its `Sent back once` line.',
   ], 'step 0');
