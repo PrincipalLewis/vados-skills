@@ -94,6 +94,7 @@ No analytics service, event or dashboard exists: the skill sends nothing anywher
 
 - The first 5 rechecked real maps after the release (H23: the first 3), read at Day 7 (2026-12-20) and Day 30 (2027-01-12). A count not yet full is reported as so far.
 - H28's window is the first 5 new maps after the release, rechecked or not.
+- A map rechecked with one reader per flow counts once: reader minutes, tool calls and tokens are summed over its readers, and its cap is their presses in all.
 - A real map (this file's definition) is one the owner made on real code: not the cart example, its copies or a test folder. The first real use named at the start of the run: the owner's next new map, rechecked before the owner's first review.
 - An installed copy of the skill gets the recheck only when it is updated from `main`, so the window may still be empty at Day 7.
 - Rechecked maps also sit in the change-detail window until 2027-01-10. There they are reported apart (H13), and their reader entries leave the count by `recheck-ids.txt`.

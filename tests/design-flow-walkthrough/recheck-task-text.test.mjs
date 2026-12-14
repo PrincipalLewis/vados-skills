@@ -6,7 +6,7 @@ import path from 'node:path';
 const file = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough/references/recheck-task.md');
 const text = fs.readFileSync(file, 'utf8');
 // fill: what the script puts in; keep: the slot of the page-not-opened line, left for the reader.
-const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'flows', 'steps', 'elements', 'cap', 'details', 'unshown', 'views'];
+const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'views'];
 const KEEP = ['what happened'];
 const W4 = '[recheck] Reason: ';
 const W45 = 'layout: ';
@@ -34,7 +34,7 @@ const CHANGES = [
   WAIT,
   'if the button left of "Expand all" reads "Only this flow", press it. Then take a screenshot: the step\'s first view; no other action at that step comes before it',
   '`not asked: page layout`, `no answer in time`',
-  'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap.',
+  'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap. A point on a step\'s own text is tied to the arrow the step opens with: ask it there.',
   "and {unshown} are shown by no step (an arrow that only lights up beside a step's own arrow counts among them).",
   'No other mark is used.',
   'left_click_drag, right_click or scroll_to;',

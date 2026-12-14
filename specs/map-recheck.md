@@ -140,7 +140,7 @@ So a report with few points does not show a map is clear, and the recheck is no 
 - Any path without the live page: the read-only-copy and HTTP readers were removed on 2026-12-12.
 - Counting change detail opens through the page, in place of the reader's counts (ADR-016).
 - A cap in the server tied to the map: only the fixed 60 (ADR-010). A server check that an entry kept its stamp (ADR-015).
-- A fact check; more than one recheck or reader a map; a dollar figure.
+- A fact check; more than one recheck a map; readers that run at the same time (one reader per flow runs them one after another); a dollar figure.
 
 ## Rollback
 
