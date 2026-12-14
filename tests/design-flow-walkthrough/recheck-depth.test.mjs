@@ -304,20 +304,20 @@ test('the counts come from counts() in recheck-task.mjs, imported, not copied', 
   assert.doesNotMatch(code, /changeDetail|unshownIds|\.steps\b/, 'recheck-depth.mjs counts the map itself');
 });
 
-const ASK = k => `ask the ${k} point(s) your C marks plain not asked that name a box, an arrow or a step: go back to its view, select that box or arrow (for a step's own text, the arrow the step opens with) and ask it`;
-const ASKED = k => `Your report has ${k} point(s) marked plain not asked in C while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${ASK(k)}, as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
+const ASK = (k, r) => `ask the ${k} point(s) your C marks plain not asked that name a box, an arrow or a step, as far as your ${r} press(es) left go: go back to its view, select that box or arrow (for a step's own text, the arrow the step opens with) and ask it`;
+const ASKED = (k, r) => `Your report has ${k} point(s) marked plain not asked in C while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${ASK(k, r)}, as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
 const LEFT = (k, b, c) => ` Not asked: ${k} point(s), ${b} of ${c} presses used.`;
 const TIED = '- tax (Tax unavailable, step 2): which rate the fallback uses. not asked';
 const PRESS = '- tax (Tax unavailable, step 2), Ask / comment (ref_12). Reason: the rate is unnamed. Answer: the saved rate. Re-reads: 2.';
 
 test('full counts with a box point marked plain not asked, presses left: exit 1, the counts and the not-asked numbers, then the ask message', t => {
   const { map, file } = setup(t, report({ c: [TIED] })), r = run(map, file);
-  assert.deepEqual([r.status, r.stdout, r.stderr], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 0, 10)}\n${ASKED(1)}`, ''], said(r));
+  assert.deepEqual([r.status, r.stdout, r.stderr], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 0, 10)}\n${ASKED(1, 10)}`, ''], said(r));
 });
 
 test('short counts and a point left not asked: one message asks both', t => {
   const { map, file } = setup(t, report({ counts: ['Change details read: 3 of 9. Elements no step shows, read: 1 of 5.'], c: [TIED, TIED.replace('tax', 'calc')], b: [PRESS] })), r = run(map, file);
-  const both = MESSAGE(3, 9, 1, 5).replace('Ask as the task says;', `Also ${ASK(2)}. Ask as the task says;`);
+  const both = MESSAGE(3, 9, 1, 5).replace('Ask as the task says;', `Also ${ASK(2, 9)}. Ask as the task says;`);
   assert.deepEqual([r.status, r.stdout], [1, `${SHORT(3, 9, 1, 5).trimEnd()}${LEFT(2, 1, 10)}\n${both}`], said(r));
 });
 

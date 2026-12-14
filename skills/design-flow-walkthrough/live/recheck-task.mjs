@@ -12,7 +12,7 @@ const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.m
 const TEMPLATE = fileURLToPath(new URL('../references/recheck-task.md', import.meta.url));
 const READER = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/\?token=(recheck-[A-Za-z0-9_-]{32})$/;
 const BLOCK = 'recheck-page';
-const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'views'];
+const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'unshownNames', 'views'];
 // Above this many views, one reader stopped early on a real map, so the session offers one reader per flow.
 export const ONE_READER_VIEWS = 20;
 const FLOW_NUMBER = /^[1-9]\d{0,3}$/;
@@ -31,30 +31,36 @@ function reach(model, flows) {
   return {shown, ends, nodes: model.nodes.filter(n => !ends.has(n.id)), edges: model.edges.filter(e => !shown.has(e.id))};
 }
 
-// flow: a flow's number from 1, for one reader per flow; none for the whole map.
-export function counts(model, flow) {
-  const items = [...model.nodes, ...model.edges], steps = model.flows.flatMap(f => f.steps);
+// What one reader reads, as elements: the whole map, or one flow by its number from 1.
+function part(model, flow) {
   const map = reach(model, model.flows);
   // An also arrow lights up with its step but is never selected, so it counts as not shown.
-  const unshownIds = [...map.nodes, ...map.edges].map(i => i.id);
-  const whole = {
-    flows: model.flows.length, steps: steps.length, elements: items.length, cap: cap(items.length),
-    details: items.filter(hasDetail).length, unshown: unshownIds.length, unshownIds, views: steps.length + model.flows.length,
-  };
-  if (flow === undefined) return whole;
+  if (flow === undefined) return {flows: model.flows, items: [...model.nodes, ...model.edges], unshown: [...map.nodes, ...map.edges]};
   const f = model.flows[flow - 1], last = flow === model.flows.length, own = reach(model, [f]);
-  // Node and edge ids may repeat each other, so each kind keeps its own set.
   const alsoIds = new Set(f.steps.flatMap(s => s.also ?? []).filter(id => !own.shown.has(id)));
-  const nodes = new Set([...own.ends, ...(last ? map.nodes.map(n => n.id) : [])]);
-  const edges = new Set([...own.shown, ...alsoIds, ...(last ? map.edges.map(e => e.id) : [])]);
+  const also = model.edges.filter(e => alsoIds.has(e.id));
   // The last flow's reader also reads what no step of the map shows; an also arrow stays with its flow.
-  const unshown = [...new Set([...alsoIds, ...(last ? unshownIds : [])])];
-  const part = [...model.nodes.filter(n => nodes.has(n.id)), ...model.edges.filter(e => edges.has(e.id))];
-  const views = f.steps.length + 1;
+  const unshown = [...new Set([...also, ...(last ? [...map.nodes, ...map.edges] : [])])];
+  const edges = new Set([...own.shown, ...alsoIds]);
+  const items = [...new Set([...model.nodes.filter(n => own.ends.has(n.id)), ...model.edges.filter(e => edges.has(e.id)), ...unshown])];
+  return {flows: [f], items, unshown};
+}
+
+export function counts(model, flow) {
+  const p = part(model, flow), steps = p.flows.reduce((sum, f) => sum + f.steps.length, 0), views = steps + p.flows.length;
+  const whole = flow === undefined ? null : counts(model);
   return {
-    flows: 1, steps: f.steps.length, elements: part.length, cap: Math.max(1, Math.round(whole.cap * views / whole.views)),
-    details: part.filter(hasDetail).length, unshown: unshown.length, unshownIds: unshown, views,
+    flows: p.flows.length, steps, elements: p.items.length,
+    cap: whole ? Math.max(1, Math.round(whole.cap * views / whole.views)) : cap(p.items.length),
+    details: p.items.filter(hasDetail).length, unshown: p.unshown.length, unshownIds: p.unshown.map(i => i.id), views,
   };
+}
+
+// The names the page shows for the elements no step shows: a box's label, an arrow's ends and label.
+function unshownNames(model, flow) {
+  const label = id => model.nodes.find(n => n.id === id)?.label ?? id;
+  const names = part(model, flow).unshown.map(i => quoted('from' in i ? `${label(i.from)} → ${label(i.to)}${i.label ? `: ${i.label}` : ''}` : i.label));
+  return names.length ? names.join(', ') : 'none';
 }
 
 // Whether to offer one reader per flow, and the presses those readers have in all.
@@ -67,6 +73,7 @@ export function plan(model) {
 // Control and format characters (BEL, ESC, zero-width, bidi, tags) go before the cut, so hidden text neither shows nor uses up the 80.
 const clean = t => [...t.replace(/\r\n|[\t\n\r\v\f\u0085\u2028\u2029]/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, '')].slice(0, 80).join('');
 const refuse = (exit, message) => Object.assign(Error(message), {exit});
+const quoted = t => JSON.stringify(clean(t));
 
 function block() {
   const text = fs.readFileSync(TEMPLATE, 'utf8').replace(/\r\n/g, '\n');
@@ -77,8 +84,6 @@ function block() {
   if (used.some(n => !FILL.includes(n) && !KEEP.includes(n)) || FILL.some(n => !used.includes(n))) throw refuse(1, LAYOUT);
   return found[0][2];
 }
-
-const quoted = t => JSON.stringify(clean(t));
 
 function task(args) {
   if (args[0] === 'plan' && args.length === 2 && args[1]) return plan(snapshot(path.join(path.resolve(args[1]), 'model.json')).model);
@@ -92,12 +97,12 @@ function task(args) {
   const c = counts(model, flow), flows = flow === undefined ? model.flows : [model.flows[flow - 1]];
   // The page reads the flow from the hash with URLSearchParams, so the id is encoded as the page encodes it.
   const flowAddresses = flows.map(f => `- ${quoted(f.title)}: ${address}#flow=${encodeURIComponent(f.id)}`).join('\n');
-  const part = flow === undefined
+  const partLine = flow === undefined
     ? `The map has ${model.flows.length} flow(s); you read all of them.`
     : `The map has ${model.flows.length} flows; you read flow ${flow}, ${quoted(flows[0].title)}, and other readers read the others, one after another.`;
   const values = {
     pageAddress: address, flowAddresses, title: quoted(model.title), mode: model.mode ?? 'design',
-    part, steps: c.steps, elements: c.elements, cap: c.cap, details: c.details, unshown: c.unshown, views: c.views,
+    part: partLine, steps: c.steps, elements: c.elements, cap: c.cap, details: c.details, unshown: c.unshown, unshownNames: unshownNames(model, flow), views: c.views,
   };
   // One pass with a function: a value holding {cap} or $& is printed as typed, never filled again.
   return template.replace(SLOT, (m, k) => Object.hasOwn(values, k) ? String(values[k]) : m);

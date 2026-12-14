@@ -19,7 +19,7 @@ const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.m
 // The rules name these banned addresses; they are no address or path of the task.
 const BANNED = 'a javascript:, view-source:, file:// or /api/ address';
 const FLOWS = [`- "Open the cart": ${READER}#flow=main`, `- "Tax unavailable": ${READER}#flow=degraded`];
-const CART = { title: '"Cart tax"', mode: 'design', part: 'The map has 2 flow(s); you read all of them.', steps: '10', elements: '19', cap: '10', details: '9', unshown: '5', views: '12', flowAddresses: FLOWS.join('\n') };
+const CART = { title: '"Cart tax"', mode: 'design', part: 'The map has 2 flow(s); you read all of them.', steps: '10', elements: '19', cap: '10', details: '9', unshown: '5', unshownNames: '"Orders", "Catalog", "ProductService.Get", "ProductService.Get → products DB: load", "CartService → CartService: add tax per item"', views: '12', flowAddresses: FLOWS.join('\n') };
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const run = (args, options = {}) => spawnSync(process.execPath, [options.script ?? script, ...args], { encoding: 'utf8', timeout: 120000, cwd: options.cwd });
@@ -267,7 +267,7 @@ test('plan on the command line prints the two lines and writes nothing', t => {
 test("one flow's task: that flow's address alone, its counts, and the part line naming it", t => {
   const dir = map(t);
   const one = run([dir, READER, '1']);
-  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '6', details: '7', unshown: '1', views: '7', flowAddresses: FLOWS[0] }), said(one));
+  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '6', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
   const two = run([dir, READER, '2']);
   assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', cap: '4', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
 });

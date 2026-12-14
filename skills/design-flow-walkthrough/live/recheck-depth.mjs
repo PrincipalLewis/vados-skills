@@ -25,10 +25,10 @@ const UNTIED = /^[-*][^\S\n]+(?:Terms used here|The map at Fit|Only this flow \(
 
 const notGiven = why => [2, `Depth: not given: ${why}.`];
 // Built from numbers and fixed text only: it goes to the reader word for word.
-const ASK = k => `ask the ${k} point(s) your C marks plain not asked that name a box, an arrow or a step: go back to its view, select that box or arrow (for a step's own text, the arrow the step opens with) and ask it`;
-const message = (x, d, y, u, k) => x >= d && y >= u
-  ? `Your report has ${k} point(s) marked plain not asked in C while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${ASK(k)}, as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`
-  : `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". ${k ? `Also ${ASK(k)}. ` : ''}Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`;
+const ASK = (k, r) => `ask the ${k} point(s) your C marks plain not asked that name a box, an arrow or a step, as far as your ${r} press(es) left go: go back to its view, select that box or arrow (for a step's own text, the arrow the step opens with) and ask it`;
+const message = (x, d, y, u, k, r) => x >= d && y >= u
+  ? `Your report has ${k} point(s) marked plain not asked in C while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${ASK(k, r)}, as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`
+  : `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". ${k ? `Also ${ASK(k, r)}. ` : ''}Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.`;
 
 // A section's list lines, from its heading to the next one.
 function lines(text, from, to) {
@@ -70,7 +70,7 @@ function depth(args) {
   if (full && !left) return [0, 'Depth: full.'];
   if (UNANSWERED.test(text)) return [0, `Depth: ${full ? 'full' : 'short'}; not sent back: the walk ended after 2 questions in a row went unanswered.`];
   const head = full ? `Depth: full: ${x} of ${d} change details, ${y} of ${u} elements no step shows.${asked}` : `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.${asked}`;
-  return [1, `${head}\n${message(x, d, y, u, left)}`];
+  return [1, `${head}\n${message(x, d, y, u, left, map.cap - presses)}`];
 }
 
 // Only what place made: a real folder of that name in the temp dir, holding nothing but the report, which holds the reader's address.

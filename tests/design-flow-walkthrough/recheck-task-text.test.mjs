@@ -6,7 +6,7 @@ import path from 'node:path';
 const file = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough/references/recheck-task.md');
 const text = fs.readFileSync(file, 'utf8');
 // fill: what the script puts in; keep: the slot of the page-not-opened line, left for the reader.
-const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'views'];
+const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'unshownNames', 'views'];
 const KEEP = ['what happened'];
 const W4 = '[recheck] Reason: ';
 const W45 = 'layout: ';
@@ -48,6 +48,9 @@ const CHANGES = [
   '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below or 2 `no answer in time` in a row ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
   'and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then close your tab and send your report.',
   "Keep count, with the arrows step 3 counted; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.",
+  "For each flow, the first too, navigate to your page address, then to that flow's address, then take a screenshot;",
+  'read the {unshown} elements no step shows, on the full map: {unshownNames}.',
+  'Count only the elements named above.',
 ];
 
 function page() {

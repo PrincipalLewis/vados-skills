@@ -88,6 +88,10 @@ Frozen wordings; braces are filled at run time.
 | W50 | `Your report reads {x} of {f} change details and {y} of {u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then close your tab. Your last message is your whole report, in the same form, counting both parts.` The send-back |
 | W51 | `Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.` |
 | W52 | `Not sent back: {why}.` `{why}`: `the send failed`, `this session has no SendMessage`, `the walk ended after 2 questions in a row went unanswered` or `the depth check did not run` |
+| W53 | `This map has {views} views in {flows} flows; one reader may stop early on a map this big. Recheck with one reader per flow ({flows} readers, one after another), or one reader for the whole map?` Asked when the plan line says `Offer one reader per flow: yes.` (above 20 views, 2+ flows) |
+| W54 | `Recheck started: {n} readers, one a flow, one after another; each opens its own tab, and they ask up to {cap} questions in all, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W2 for one reader per flow |
+| W55 | `Recheck: reader {i} of {n} started.` |
+| W56 | `Not started: the recheck stopped first.` A later reader's part when the recheck stopped before it |
 
 ### Tests, tasks and plants
 
