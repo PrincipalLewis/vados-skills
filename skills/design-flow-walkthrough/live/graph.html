@@ -427,8 +427,11 @@ addEventListener('resize',placeChange);addEventListener('scroll',placeChange,{pa
 function renderWatch(){const w=$('watch');if(SNAP||watching===null){w.hidden=true;return;}w.hidden=false;w.className='watch'+(watching?'':' off');
  w.textContent=watching?'Claude is watching: feedback reaches Claude within seconds.':'Claude is not watching right now: feedback is saved, but write any message in chat so Claude picks it up.';}
 function renderClosed(){const c=model.closed;$('feedback-box').hidden=!!c;if(c)setStatus(`Review closed at revision ${model.revision}.${c.doc?' The doc is at '+c.doc+'.':''} This page no longer updates.`);return !!c;}
+// A today flow and its planned flow are one entry, named by the planned flow without " (planned)"; the version switch picks which one runs.
+function flowEntries(){return model.flows.filter(x=>!(x.pair&&model.flows.some(y=>y.id===x.pair))).map(x=>({id:x.id,title:model.flows.some(y=>y.pair===x.id)?x.title.replace(/ \(planned\)$/,''):x.title}));}
+function entryFlow(id){return (view==='today'&&model.flows.find(x=>x.pair===id)?.id)||id;}
 function renderSide(){const f=flow(),s=step();
- const fs=$('flow');if(fs.options.length!==model.flows.length||[...fs.options].some((o,i)=>o.value!==model.flows[i].id||o.textContent!==model.flows[i].title)){fs.replaceChildren(...model.flows.map(x=>{const o=el('option',x.title);o.value=x.id;return o;}));}fs.value=f.id;
+ const fs=$('flow'),fe=flowEntries();if(fs.options.length!==fe.length||[...fs.options].some((o,i)=>o.value!==fe[i].id||o.textContent!==fe[i].title)){fs.replaceChildren(...fe.map(x=>{const o=el('option',x.title);o.value=x.id;return o;}));}fs.value=f.pair&&model.flows.some(y=>y.id===f.pair)?f.pair:f.id;
  $('flow-description').textContent=f.description;
  $('steps').replaceChildren(...f.steps.map((x,i)=>{const li=el('li'),b=el('button');b.type='button';if(i===index)b.setAttribute('aria-current','step');b.append(el('span',String(i+1)),el('span',x.title));b.onclick=()=>go(i);li.append(b);return li;}));
  $('step-count').textContent=`Step ${index+1} of ${f.steps.length}`;$('step-title').textContent=s.title;$('step-text').textContent=s.text;
@@ -486,7 +489,7 @@ function go(i){closeChange();index=Math.max(0,Math.min(flow().steps.length-1,i))
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play';}
 $('prev').onclick=()=>{stop();go(index-1);};$('next').onclick=()=>{stop();go(index+1);};
 $('play').onclick=()=>{if(timer){stop();return;}if(index===flow().steps.length-1)go(0);$('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(index>=flow().steps.length-1){stop();return;}go(index+1);},1800);};
-$('flow').onchange=e=>{stop();flowId=e.target.value;history.replaceState(null,'','#flow='+encodeURIComponent(flowId));go(0);};
+$('flow').onchange=e=>{stop();flowId=entryFlow(e.target.value);history.replaceState(null,'','#flow='+encodeURIComponent(flowId));go(0);};
 addEventListener('hashchange',()=>{const id=hashFlow();if(model&&id!==flowId&&model.flows.some(f=>f.id===id)){stop();flowId=id;onlyFlow=true;go(0);}});
 $('expand').onclick=()=>{for(const n of model.nodes)if(hasKids(n.id))expanded[n.id]=true;render();};
 $('only').onclick=()=>{onlyFlow=!onlyFlow;try{localStorage.setItem('dfw-only-flow',onlyFlow?'1':'0');}catch{}render();};
