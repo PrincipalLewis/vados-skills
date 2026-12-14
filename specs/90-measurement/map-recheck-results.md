@@ -95,7 +95,8 @@ No analytics service, event or dashboard exists: the skill sends nothing anywher
 - The first 5 rechecked real maps after the release (H23: the first 3), read at Day 7 (2026-12-20) and Day 30 (2027-01-12). A count not yet full is reported as so far.
 - H28's window is the first 5 new maps after the release, rechecked or not.
 - From 2026-12-14 the reader does not wait after a press: `no answer in time` then means not answered by the reader's end, so those maps count it apart from earlier ones.
-- A map rechecked with one reader per flow counts once: reader minutes, tool calls and tokens are summed over its readers, and its cap is their presses in all.
+- A map rechecked with one reader per flow counts once: reader minutes, tool calls and tokens are summed over its readers, and its cap is their presses in all. From 2026-12-14 a sent-back reader's two notices are added for minutes and tool calls when the second covers only its part (ADR-016, amended), and the cost line adds the wait.
+- From 2026-12-14 the user may pick per-flow readers all at once (ADR-017). Those maps are reported apart from one after another: their readers read fewer of their answers, so `no answer in time` and `answered; still unclear after the answer` are not comparable, and the wait, not the summed minutes, is what the user waited.
 - A real map (this file's definition) is one the owner made on real code: not the cart example, its copies or a test folder. The first real use named at the start of the run: the owner's next new map, rechecked before the owner's first review.
 - An installed copy of the skill gets the recheck only when it is updated from `main`, so the window may still be empty at Day 7.
 - Rechecked maps also sit in the change-detail window until 2027-01-10. There they are reported apart (H13), and their reader entries leave the count by `recheck-ids.txt`.
@@ -200,7 +201,7 @@ Guardrail monitoring: at each new map
      - the cost yes or no (blocks H23's "accepted on 2 of 3")
      - whether the owner used the page while the reader ran (the stamp guardrails' only sign)
   -> The owner, can be done late: marks in each report; the count with --exclude (the ids files stay in each folder)
-  -> Alert on: a reader entry in or a user entry out of the count; an unstamped entry inside the reader's run; a stored reader challenge or choose; a new map without the re-read; a reader above 60 min; more than 2 unanswered on a map; a folder check not clear or not run
+  -> Alert on: a reader entry in or a user entry out of the count; an unstamped entry inside the reader's run; a stored reader challenge or choose; a new map without the re-read; a reader above 60 min; a folder check not clear or not run
   -> On an alert: see "On an alert" (stop the server first if a reader may have used the user's address)
   -> Before Day 7: the owner's dry run of the count with --exclude on a test folder
 ```

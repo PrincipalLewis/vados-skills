@@ -38,11 +38,14 @@ const CHANGES = [
   "and {unshown} are shown by no step (an arrow that only lights up beside a step's own arrow counts among them).",
   'No other mark is used.',
   'left_click_drag, right_click or scroll_to;',
-  'Pass that tab id on every call, each call inside a batch too.',
+  'Pass that tab id on every call, each call inside a batch too:',
   'The side panel may need a scroll to show the selected element, the note box, the line under it or "Today → Planned ▸": scroll at a point on the side panel, or click the control by its ref.',
   'Then click each box at either end of each arrow the step lights, and read it the same way, its change detail opened.',
   'On the flow\'s full map, a label or box covered by another, or an arrow under a box, is a layout point on that element; so is a text cut off inside its box, in any view. Ask such a point with `layout: `, never as page layout.',
-  'Right after each press, read the line under the note box with find or the page\'s text: "Sent." counts the press, and so does "Claude handled", which replaces it once the answer has come.',
+  'Right after each press, read the line under the note box with find or the page\'s text: "Sent." counts the press; "Claude handled" counts it only as "Asking" says.',
+  'A press counts when the line under the note box starts with "Sent.". "Claude handled" may be about another question: after it, count the press only when the side panel of the element you asked about shows "waiting for Claude", or "Claude explains" with an answer to your question.',
+  "may also mark the user's own questions or another reader's: the page does not say whose they are.",
+  "Pass that tab id on every call, each call inside a batch too: a call without it acts on the tab in front, which may be another reader's or the user's.",
   'A press never ends the walk by itself; only a stop row of the table below ends it.',
   'When the page shows "Updated to revision" while you walk, an answer was published and boxes may have moved: take a new screenshot, select again what you had selected, and go on.',
   '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
@@ -151,7 +154,7 @@ test('rule 2 bans scroll_to, and rule 1 does not allow it; rule 4 puts the tab i
   const all = lines(), rules = all.indexOf('Rules');
   assert.ok(all[rules + 2].startsWith('2. Never use: ') && all[rules + 2].includes('left_click_drag, right_click or scroll_to;'), all[rules + 2]);
   assert.ok(!all[rules + 1].includes('scroll_to'), 'rule 1 allows scroll_to');
-  assert.ok(all[rules + 4].startsWith('4. Your own tab. ') && all[rules + 4].includes('Pass that tab id on every call, each call inside a batch too.'), all[rules + 4]);
+  assert.ok(all[rules + 4].startsWith('4. Your own tab. ') && all[rules + 4].includes('Pass that tab id on every call, each call inside a batch too:'), all[rules + 4]);
 });
 
 test('the E form: each tool used, with its count', () => {
@@ -181,7 +184,7 @@ for (const [i, change] of CHANGES.entries()) test(`change ${i + 1} after the pro
 
 test('the reader keeps to its own tab and addresses, and stops on W34', () => {
   const body = page();
-  for (const s of ['4. Your own tab. Open one new tab with tabs_create.', 'Pass that tab id on every call, each call inside a batch too.', '5. Your own addresses. Open only the addresses above, exactly as given.', "may also mark the user's own questions"]) assert.ok(body.includes(s), `no "${s}"`);
+  for (const s of ['4. Your own tab. Open one new tab with tabs_create.', 'Pass that tab id on every call, each call inside a batch too:', '5. Your own addresses. Open only the addresses above, exactly as given.', "may also mark the user's own questions"]) assert.ok(body.includes(s), `no "${s}"`);
   assert.ok(body.includes(`| "${W34}" | stop, and send your report |`), 'no stop on W34');
 });
 

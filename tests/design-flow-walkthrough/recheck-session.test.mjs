@@ -346,9 +346,10 @@ test("W51, W52: after the Steps line, W51 with the first report's numbers, or W5
   inOrder(line, ['After a send-back (section 4, step 0)', quoted(W51), 'follows the `Steps:` line', "its four numbers those of the check's first line", "the rest of the report is the second report's", 'short or not checked and the reader was not sent back', quoted(W52), ...W52_WHY.map(quoted)], "W51's line");
 });
 
-test("after a send-back the cost line is the last notice's, which covers both parts, and a stop in the second part is section 6's", () => {
-  const cost = lineWith('- After a send-back, `{duration}`, `{calls}` and `{tokens}`');
-  assert.ok(cost?.includes("are the last completion notice's: it already covers both parts, so never add the first notice to it") && cost.includes('With no notice after the send-back, take the first notice\'s, each figure after `at least `') && section(8).includes(cost), `the cost rule: ${cost}`);
+test("after a send-back the two notices are added when the second covers only its part, else its figures are a floor; a stop in the second part is section 6's", () => {
+  const cost = lineWith('- After a send-back there are two completion notices.');
+  assert.ok(section(8).includes(cost ?? '\0'), 'no send-back cost rule in section 8');
+  inOrder(cost, ["When the second's tool calls or duration are less than the first's, it covers only its own part: add the two for `{duration}` and `{calls}`.", 'Else it may cover both parts: take its `{duration}` and `{calls}`, each after `at least `.', '`{tokens}` is the larger of the two, after `at least `.', "With no notice after the send-back, take the first notice's, each figure after `at least `"], 'the cost rule');
   assert.ok(section(6).includes('while the reader runs, its second part after a send-back too (section 4, step 0):'), 'section 6 does not cover the second part');
   assert.ok(section(6).includes("After a send-back (section 4, step 0), save the first report instead, in section 8's form, its `Sent back once` line ending ` The second part sent no report.`; its cost line as section 8 says after a send-back."), 'a stop in the second part loses the first report');
   assert.ok(section(7).includes('After a send-back with no second report, save the first report as section 6, step 3 says for that case.'), 'a server stop in the second part loses the first report');
@@ -406,14 +407,20 @@ test('an answer names a step by the number the page shows, never by its id', () 
   assert.ok(lineWith('Answer each with an `explain` on its target')?.includes('Name a step by the number the page shows, never by its id.'), 'no step-number rule in section 3');
 });
 
-test('one reader per flow: offered by the plan line, asked once; section 10 runs the readers one after another and keeps their counts apart', () => {
-  const ask = quoted('This map has {views} views in {flows} flows; one reader may stop early on a map this big. Recheck with one reader per flow ({flows} readers, one after another), or one reader for the whole map?');
-  inOrder(section(1), ['`node "<skill>/live/recheck-task.mjs" plan "<folder>"`', '`Offer one reader per flow: yes.`', ask, 'any other answer, unclear too, picks one reader per flow', 'On `no`, one reader, with no question.'], 'section 1');
+test('one reader per flow: offered by the plan line, asked once, one after another or all at once; section 10 runs either and keeps their counts apart', () => {
+  const ask = quoted('This map has {views} views in {flows} flows; one reader may stop early on a map this big. Recheck with one reader per flow, one after another ({flows} readers; slower: each reads the answers it got, and each later reader sees the fixes made before it), or all at once (faster; an answer that comes after its reader ended is not read by it)? Or one reader for the whole map?');
+  inOrder(section(1), ['`node "<skill>/live/recheck-task.mjs" plan "<folder>"`', '`Offer one reader per flow: yes.`', ask, 'an answer that picks all at once, or faster, starts the readers at once', 'any other answer, unclear too, picks one after another', 'On `no`, one reader, with no question.'], 'section 1');
   inOrder(section(10), [
-    '`node "<skill>/live/recheck-task.mjs" "<folder>" "<reader-address>" {i}`', '`Map recheck {i} of {n}`', '`Recheck started: {n} readers, one a flow, one after another;', 'Steps 4 and 5 (the ids file, the folder list) run once, before the first reader.',
-    'add `{i}` after `"<path>"`', 'write no end mark, close no tab', "Section 4, steps 1 to 8, run once, after the last reader's report.",
-    '`Not started: the recheck stopped first.`', '`Readers: {n}, one a flow, one after another.`', 'Never sum change details or elements read over the readers',
+    '`node "<skill>/live/recheck-task.mjs" "<folder>" "<reader-address>" {i}`', '`Map recheck {i} of {n}`', '`Recheck started: {n} readers, one a flow, one after another;', 'Steps 4 and 5 (the ids file, the folder list) run once, before the first reader.', "Keep each reader's agent id with its number",
+    'each with `{i} at-once` in place of `{i}`', 'open it first with its `navigate` on the review address', 'go in one message, each with `run_in_background: true`', '`Recheck started: {n} readers, one a flow, all at once;',
+    '`date -u +%Y-%m-%dT%H:%M:%SZ`', 'add `{i}` after `"<path>"`', 'write no end mark and close no tab', 'all at once, wait for the others', "Section 4, steps 1 to 8, run once, after the last reader's report.",
+    'with no end mark while any reader runs', 'when no reader\'s page opened, section 5 holds as written, once', 'stop every reader that runs', 'whose `flowId` is its flow\'s id', '`Not started: the recheck stopped first.`',
+    '`Readers: {n}, one a flow, one after another.` or `Readers: {n}, one a flow, all at once.`', 'Never sum change details or elements read over the readers', '`Readers ({n}): {duration}, tool calls {calls}, tokens {tokens}, summed; wait {wait}.`',
   ], 'section 10');
+});
+
+test('section 3: an answer on an element more than one flow shows reads right in each, with no change history in it', () => {
+  assert.ok(section(3).includes('- An element more than one flow shows: write its text so it reads right in each of them. Name no flow\'s steps or variant in it, and never write what you changed (a moved box, a shortened label) into it: that goes in the `revisionNote`.'), 'section 3 lacks the shared-element rule');
 });
 
 test('rule breaks: on both forms\' reader line, right after the session answers, defined from E, never a send-back', () => {

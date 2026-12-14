@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {snapshot} from './model.mjs';
 
-const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address> [<flow-number>], or plan <review-folder>';
+const USAGE = 'Usage: node recheck-task.mjs <review-folder> <reader-address> [<flow-number> [at-once]], or plan <review-folder>';
 const NO_FLOW = 'No such flow: pass its number in the map, from 1.';
 const NOT_READER = "Not the reader's address: pass the READER_URL line's address.";
 const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.mjs';
@@ -85,8 +85,8 @@ function block() {
 
 function task(args) {
   if (args[0] === 'plan' && args.length === 2 && args[1]) return plan(snapshot(path.join(path.resolve(args[1]), 'model.json')).model);
-  const [folder, address, number] = args;
-  if (args.length < 2 || args.length > 3 || !folder || (args.length === 3 && !FLOW_NUMBER.test(number))) throw refuse(2, USAGE);
+  const [folder, address, number, mode] = args;
+  if (args.length < 2 || args.length > 4 || !folder || (args.length >= 3 && !FLOW_NUMBER.test(number)) || (args.length === 4 && mode !== 'at-once')) throw refuse(2, USAGE);
   const reader = READER.exec(address);
   if (!reader || Number(reader[1]) > 65535) throw refuse(2, NOT_READER);
   const template = block();
@@ -97,7 +97,7 @@ function task(args) {
   const flowAddresses = flows.map(f => `- ${quoted(f.title)}: ${address}#flow=${encodeURIComponent(f.id)}`).join('\n');
   const partLine = flow === undefined
     ? `The map has ${model.flows.length} flow(s); you read all of them.`
-    : `The map has ${model.flows.length} flows; you read flow ${flow}, ${quoted(flows[0].title)}, and other readers read the others, one after another.`;
+    : `The map has ${model.flows.length} flows; you read flow ${flow}, ${quoted(flows[0].title)}, and other readers read the others, ${mode ? 'at the same time, each in its own tab' : 'one after another'}.`;
   const values = {
     pageAddress: address, flowAddresses, title: quoted(model.title), mode: model.mode ?? 'design',
     part: partLine, steps: c.steps, elements: c.elements, cap: c.cap, details: c.details, unshown: c.unshown, unshownNames: unshownNames(model, flow), views: c.views,
