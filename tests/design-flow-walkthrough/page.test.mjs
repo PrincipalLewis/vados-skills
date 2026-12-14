@@ -287,3 +287,26 @@ test('a pop-up opened by a click on an arrow stands at the click while the arrow
   world.chg = { type: 'edge', id: 'e', kb: true };
   assert.deepEqual(anchor(), { left: 500, right: 500, top: 290, bottom: 290 }, 'opened from the link, not at the middle');
 });
+
+test('the flow list shows a today flow and its planned flow once, and the Today view runs the today flow', () => {
+  const model = { flows: [
+    { id: 'open_today', pair: 'open', title: '1. Open a list (today)' },
+    { id: 'open', title: '1. Open a list (planned)' },
+    { id: 'lonely_today', pair: 'gone', title: '2. Share a list (today)' },
+    { id: 'share', title: '3. Share a list' },
+  ] };
+  const world = { model, view: 'planned' };
+  assert.deepEqual(plain(alone('flowEntries', world)()), [
+    { id: 'open', title: '1. Open a list' },
+    { id: 'lonely_today', title: '2. Share a list (today)' },
+    { id: 'share', title: '3. Share a list' },
+  ]);
+  const pick = alone('entryFlow', world);
+  assert.equal(pick('open'), 'open', 'Planned runs the planned flow');
+  world.view = 'compare';
+  assert.equal(pick('open'), 'open', 'Compare runs the planned flow');
+  world.view = 'today';
+  assert.equal(pick('open'), 'open_today', 'Today runs the today flow');
+  assert.equal(pick('share'), 'share', 'a flow with no today flow runs itself');
+});
+
