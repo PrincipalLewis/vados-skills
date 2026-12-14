@@ -21,7 +21,7 @@ Built and released on 2026-12-11 in the design-flow-walkthrough skill (#31, merg
 - The model check has two levels.
   - The **strict level** applies when a map is written (`publish.mjs`, the CLI). It requires a detail on every flagged element.
   - The **read level** applies when a stored map is opened (the server, `snapshot.mjs`, the picture scripts). Maps written before this change open as they are and need a detail at their next revision.
-- Code: `live/graph.html` (the pop-up and its ways in), `live/model.mjs` (the check), and its callers `live/publish.mjs`, `live/server.mjs`, `live/snapshot.mjs`. The tests are in `tests/design-flow-walkthrough/` (90 of them), run by `.github/workflows/test.yml` on every pull request and push to `main`.
+- Code: `live/graph.html` (the pop-up and its ways in), `live/model.mjs` (the check), and its callers `live/publish.mjs`, `live/server.mjs`, `live/snapshot.mjs`. The tests are in `tests/design-flow-walkthrough/`, run by `.github/workflows/test.yml` on every pull request and push to `main`.
 
 ## Decisions
 
