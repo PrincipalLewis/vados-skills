@@ -6,7 +6,7 @@ import path from 'node:path';
 const file = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough/references/recheck-task.md');
 const text = fs.readFileSync(file, 'utf8');
 // fill: what the script puts in; keep: the slot of the page-not-opened line, left for the reader.
-const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'unshownNames', 'views'];
+const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'details', 'unshown', 'unshownNames', 'views'];
 const KEEP = ['what happened'];
 const W4 = '[recheck] Reason: ';
 const W45 = 'layout: ';
@@ -15,10 +15,10 @@ const W6 = 'None found by this reader; one reader finds only part of what is unc
 const W7 = 'None asked.';
 const W8 = 'Nothing left unclear for this reader.';
 const W9 = 'no answer in time';
-const W10 = ['not asked', 'not asked: cap of {cap} reached', 'not asked: page layout'];
+const W10 = ['not asked', 'not asked: page layout'];
 const W11 = 'Could not open the page: {what happened}.';
 const W18 = 'answered; still unclear after the answer';
-const W34 = "Not sent: the recheck reader's address takes at most 400 entries.";
+const W34 = "Not sent: the recheck reader's address takes no more entries.";
 const W42 = 'Not looked at: the reader took no screenshot of the page.';
 const W43 = "Use only these, in a tab you opened yourself: navigate; screenshot, zoom, left_click, double_click, hover, type, key, scroll, wait; the page's text, its tree, find on it; list tabs; open and close your own tab. Type only in the note box, or your task's addresses in the address bar. A batch counts only if all its calls are these.";
 const W44 = 'Never use: a script in the page, in any form; form input (type instead); a shell; a file read, write or edit; a web fetch; any direct request to the server; left_click_drag, right_click or scroll_to; a javascript:, view-source:, file:// or /api/ address; keys that open developer tools.';
@@ -30,11 +30,11 @@ const NO_WAIT = 'Then go on with the walk from where you pressed: never wait for
 const CHANGES = [
   'A step may light more than one arrow: click the line of each other arrow it lights (a loop on a box by its line, not its number) and read it the same way, its change detail opened. Each such other arrow is one of the {unshown} elements no step shows, unless a step opens with it selected: count it there, once.',
   'First press "100%" (or "+" until box names are easy to read), then scroll the canvas over the whole map. Click each group by the name in its header (never its "−"), each box not yet read, and the line of each arrow with no step number on it.',
-  'A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `, within the cap;',
+  'A layout problem on a box or arrow is a point like any other: ask it with "Ask / comment" and `layout: `; only',
   NO_WAIT,
   'if the button left of "Expand all" reads "Only this flow", press it. Then take a screenshot: the step\'s first view; no other action at that step comes before it',
   '`not asked: page layout`, `no answer in time`',
-  'When one answer is no, ask about it, within the cap. List a point in C as `not asked` only when you cannot tie it to one box or arrow, or past the cap. A point on a step\'s own text is tied to the arrow the step opens with: ask it there.',
+  'When one answer is no, ask about it. List a point in C as `not asked` only when you cannot tie it to one box or arrow. A point on a step\'s own text is tied to the arrow the step opens with: ask it there.',
   "and {unshown} are shown by no step (an arrow that only lights up beside a step's own arrow counts among them).",
   'No other mark is used.',
   'left_click_drag, right_click or scroll_to;',
@@ -49,12 +49,17 @@ const CHANGES = [
   'A press never ends the walk by itself; only a stop row of the table below ends it.',
   'When the page shows "Updated to revision" while you walk, an answer was published and boxes may have moved: take a new screenshot, select again what you had selected, and go on.',
   '6. Take the time the walk needs: ending early saves nothing. Before you close your tab, unless a stop row of the table below ended the walk: read what D still lacks of {details} change details and {unshown} elements no step shows,',
-  'and ask each point you left unasked that you can tie to one box or arrow (not page layout, not past the cap): go back to the view where you saw it, select the element and ask. Then read the answers, as "Reading the answers" below says, close your tab and send your report.',
+  'and ask each point you left unasked that you can tie to one box or arrow (not page layout): go back to the view where you saw it, select the element and ask. Then read the answers, as "Reading the answers" below says, close your tab and send your report.',
   "Keep count, with the arrows step 3 counted; stop when you have read {unshown}, or clicked every group, box and unnumbered arrow.",
   "For each flow, the first too, navigate to your page address, then to that flow's address, then take a screenshot;",
   'read the {unshown} elements no step shows, on the full map: {unshownNames}.',
   'Count only the elements named above.',
+  'A re-ask is a press too. A press counts when',
 ];
+
+test('the task names no press limit and no number the reader could plan around', () => {
+  assert.doesNotMatch(page(), /\bcap\b|presses in all|at most \d+ presses|\b400\b/i);
+});
 
 function page() {
   const found = [...text.matchAll(/^```([^\n`]*)\n([\s\S]*?)\n```$/gm)];
@@ -104,7 +109,7 @@ test('W45: a line about layout has it right after its place, in A, B and C', () 
 test('W46: a placement fault in "Only this flow" is listed in A, C and F with its place, not asked, C\'s mark page layout', () => {
   const line = lines().find(l => l.startsWith('A placement fault the page itself makes in "Only this flow"'));
   assert.ok(line, 'no placement fault line');
-  for (const s of [`is not asked: list it in A, C and F with ${quoted(W45 + W46)}`, 'at the place `Only this flow (<flow title>, step <number>)`', `in C its mark is ${quoted(W10[2])}`]) assert.ok(line.includes(s), `the line lacks "${s}"`);
+  for (const s of [`is not asked: list it in A, C and F with ${quoted(W45 + W46)}`, 'at the place `Only this flow (<flow title>, step <number>)`', `in C its mark is ${quoted(W10[1])}`]) assert.ok(line.includes(s), `the line lacks "${s}"`);
   assert.ok(page().includes('or Only this flow (<flow title>, step <number>), for a placement fault the page makes there.'), 'the report has no Only this flow place');
 });
 
@@ -114,7 +119,7 @@ test('W6, W7, W8: the empty A, B and C', () => {
   assert.ok(section('C. Still unclear').includes(`When C has none: ${quoted(W8)}`), 'no W8');
 });
 
-test('W9, W10 in its 3 forms, W18: C\'s marks, and no other', () => {
+test('W9, W10 in its 2 forms, W18: C\'s marks, and no other', () => {
   const c = section('C. Still unclear');
   const marks = `The mark is one of ${[...W10, W9, W18].map(quoted).join(', ')}. No other mark is used.`;
   assert.ok(c.includes(marks), `C's mark list: ${c}`);

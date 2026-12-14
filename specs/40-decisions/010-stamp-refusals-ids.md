@@ -52,3 +52,5 @@ Changed after the phase 5 review: the backstop, the ids append and the close are
 
 ## Amended 2026-12-14
 The backstop is 400, not 60. With one reader per flow, the readers share one reader address and each has its own cap, up to 20; 400 is 20 readers at the largest cap. A looping reader is still bounded, later.
+
+From 2026-12-14 the reader has no press limit (ADR-019): the 400 stays as the only bound, against a looping reader, and W34 no longer names the number.

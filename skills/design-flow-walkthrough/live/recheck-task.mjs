@@ -12,15 +12,13 @@ const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.m
 const TEMPLATE = fileURLToPath(new URL('../references/recheck-task.md', import.meta.url));
 const READER = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/\?token=(recheck-[A-Za-z0-9_-]{32})$/;
 const BLOCK = 'recheck-page';
-const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'cap', 'details', 'unshown', 'unshownNames', 'views'];
+const FILL = ['pageAddress', 'flowAddresses', 'title', 'mode', 'part', 'steps', 'elements', 'details', 'unshown', 'unshownNames', 'views'];
 // Above this many views, one reader stopped early on a real map, so the session offers one reader per flow.
 export const ONE_READER_VIEWS = 20;
 const FLOW_NUMBER = /^[1-9]\d{0,3}$/;
 // The slot of the page-not-opened line, which the reader fills: printed as written.
 const KEEP = ['what happened'];
 const SLOT = /\{([^{}\n]*)\}/g;
-
-export const cap = e => Math.min(20, Math.max(8, Math.ceil(e / 2)));
 
 const hasDetail = i => ['changed', 'proposed', 'removed'].includes(i.status) && i.changeDetail;
 
@@ -49,7 +47,7 @@ function part(model, flow) {
 export function counts(model, flow) {
   const p = part(model, flow), steps = p.flows.reduce((sum, f) => sum + f.steps.length, 0);
   return {
-    flows: p.flows.length, steps, elements: p.items.length, cap: cap(p.items.length),
+    flows: p.flows.length, steps, elements: p.items.length,
     details: p.items.filter(hasDetail).length, unshown: p.unshown.length, unshownIds: p.unshown.map(i => i.id), views: steps + p.flows.length,
   };
 }
@@ -61,11 +59,11 @@ function unshownNames(model, flow) {
   return names.length ? names.join(', ') : 'none';
 }
 
-// Whether to offer one reader per flow, and the presses those readers have in all.
+// Whether to offer one reader per flow.
 export function plan(model) {
-  const whole = counts(model), presses = model.flows.reduce((sum, f, i) => sum + counts(model, i + 1).cap, 0);
+  const whole = counts(model);
   const offer = model.flows.length > 1 && whole.views > ONE_READER_VIEWS ? 'yes' : 'no';
-  return `Views: ${whole.views} in ${whole.flows} flows, ${whole.steps} steps. Offer one reader per flow: ${offer}.\nPresses in all, one reader per flow: ${presses}.`;
+  return `Views: ${whole.views} in ${whole.flows} flows, ${whole.steps} steps. Offer one reader per flow: ${offer}.`;
 }
 
 // Control and format characters (BEL, ESC, zero-width, bidi, tags) go before the cut, so hidden text neither shows nor uses up the 80.
@@ -100,9 +98,9 @@ function task(args) {
     : `The map has ${model.flows.length} flows; you read flow ${flow}, ${quoted(flows[0].title)}, and other readers read the others, ${mode ? 'at the same time, each in its own tab' : 'one after another'}.`;
   const values = {
     pageAddress: address, flowAddresses, title: quoted(model.title), mode: model.mode ?? 'design',
-    part: partLine, steps: c.steps, elements: c.elements, cap: c.cap, details: c.details, unshown: c.unshown, unshownNames: unshownNames(model, flow), views: c.views,
+    part: partLine, steps: c.steps, elements: c.elements, details: c.details, unshown: c.unshown, unshownNames: unshownNames(model, flow), views: c.views,
   };
-  // One pass with a function: a value holding {cap} or $& is printed as typed, never filled again.
+  // One pass with a function: a value holding {views} or $& is printed as typed, never filled again.
   return template.replace(SLOT, (m, k) => Object.hasOwn(values, k) ? String(values[k]) : m);
 }
 

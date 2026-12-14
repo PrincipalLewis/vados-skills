@@ -8,17 +8,17 @@ import { spawn } from 'node:child_process';
 const skill = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough');
 const text = fs.readFileSync(path.join(skill, 'references/recheck.md'), 'utf8');
 const lines = text.split('\n');
-const W2 = 'Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.';
+const W2 = 'Recheck started: the reader opens its own tab, asks its questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.';
 const W5 = 'This checks clarity, not facts: a clear text can still be wrong.';
 const W11 = 'Could not open the page: {what happened}.';
 const W12 = 'Reader called with model: sonnet; the run does not show which model ran.';
 const W13 = 'Recheck answer: ';
-const W14 = 'Recheck done: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.';
-const W15 = 'Recheck stopped: the review closed before the reader ended. So far: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.';
+const W14 = 'Recheck done: asked {asked}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.';
+const W15 = 'Recheck stopped: the review closed before the reader ended. So far: asked {asked}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.';
 const W16 = '… and {n} more in recheck-report.md';
 const W19 = 'Not given: the reader was stopped before its report.';
 const W20 = 'None: no question was asked.';
-const W22 = 'Recheck stopped at your request; the review stays open. So far: asked {asked} of at most {cap}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.';
+const W22 = 'Recheck stopped at your request; the review stays open. So far: asked {asked}, answered while it read {answered}, answered after it ended {late}, texts changed {changed}.';
 const W23 = 'Look first at: Still unclear.';
 const W24 = "Reader's entries ({k}), listed so user questions can be counted: {path}";
 const W25 = 'answered on the page; text not changed';
@@ -98,9 +98,10 @@ test('one report form and one summary form, both for the live page', () => {
   assert.doesNotMatch(text, /^```(?:report|summary)-copy$/m);
 });
 
-test('W2: the start line, with the cap', () => {
+test('W2: the start line, with no press limit', () => {
   const line = lineWith(quoted(W2));
-  assert.ok(line?.includes("`{cap}` is the task's"), `W2's line: ${line}`);
+  assert.ok(line, 'no W2 line');
+  assert.doesNotMatch(text, /\{cap\}|\bCap: |of at most|presses in all/, 'the session file still names the press limit');
 });
 
 test('W5 in the report header and the summary', () => {
@@ -194,7 +195,7 @@ test('W47 after the three lists and before W5, and its stopped form', () => {
 });
 
 test('W48 right after the refused count, with its three forms', () => {
-  assert.equal(report().split('\n')[2], `Read on the live page. Mode: {mode}. Cap: {cap}. ${REFUSED} ${W48}`);
+  assert.equal(report().split('\n')[2], `Read on the live page. Mode: {mode}. ${REFUSED} ${W48}`);
   const line = lineWith(quoted(W48), 'section 4, step 4');
   for (const f of W48_FORMS) assert.ok(line?.includes(quoted(f)), `W48's rule lacks ${f}: ${line}`);
 });
@@ -205,9 +206,9 @@ test('the list heads, in order, in the summary form', () => {
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'the heads are out of order');
 });
 
-test('the header and cost forms: the cap and refused count, the views, the session answers', () => {
+test('the header and cost forms: the refused count, the views, the session answers', () => {
   const header = report().split('\n');
-  assert.ok(header[2].includes(`Cap: {cap}. ${REFUSED}`), 'no cap and refused count');
+  assert.ok(header[2].includes(`Mode: {mode}. ${REFUSED}`), 'no refused count after the mode');
   assert.ok(header[3].endsWith(` ${VIEWS}`), 'the counts line does not end with the views');
   for (const [name, body] of forms()) assert.ok(body.includes(`tokens {tokens}. ${SESSION}`), `${name}'s cost line has no session answers`);
 });

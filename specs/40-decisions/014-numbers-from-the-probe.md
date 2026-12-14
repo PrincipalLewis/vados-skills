@@ -103,3 +103,6 @@ Gaps the second probe's record shows, classed by rule 2 (no element was missed, 
 
 ## Amended 2026-12-14
 Point 4 (Waiting) no longer holds: the reader does not wait after a press; it reads each answer once, at the end of its walk, and a question with no answer then is `no answer in time`. On real maps a wait of about 3 minutes pushed the answering session to answer from memory: one run answered 3 questions in 75 s, and in another 4 of 9 quick answers needed a correction later.
+
+## Amended 2026-12-14: no press limit
+Rule 3 (the cap) no longer holds: the reader has no press limit (ADR-019).

@@ -12,7 +12,7 @@ const skill = path.join(import.meta.dirname, '../../skills/design-flow-walkthrou
 const script = name => path.join(skill, 'live', name);
 const example = path.join(skill, 'references/example-model.json');
 const W21 = "Not sent: this is the recheck reader's address; it sends only Explain this and Ask / comment.";
-const W34 = "Not sent: the recheck reader's address takes at most 400 entries.";
+const W34 = "Not sent: the recheck reader's address takes no more entries.";
 const W27 = type => `REFUSED ${type} from the reader's address`;
 const W26 = /^READER_URL http:\/\/127\.0\.0\.1:(\d+)\/\?token=(recheck-[A-Za-z0-9_-]{32})$/;
 const USER_LINE = /^REVIEW_URL http:\/\/127\.0\.0\.1:(\d+)\/\?token=([A-Za-z0-9_-]{32})$/;
