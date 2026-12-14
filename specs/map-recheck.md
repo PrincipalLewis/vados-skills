@@ -13,7 +13,7 @@ Built and released on 2026-12-13 in the design-flow-walkthrough skill (#82, merg
 - An optional step after a new map: a **reader** with no context looks at the map's page as a newcomer would, asks about what is unclear, and reports. A map is the skill's live graph of boxes and arrows (its **elements**) with flows of numbered steps; a `changed` or `proposed` element carries a **change detail**: what it is today and what is planned. The recheck checks clarity; step 2's re-read of 5 Today texts against the code still checks facts. W1, W40 and the like are frozen wordings, quoted under Decisions.
 - **The ask.** Once a map, when the folder has no `recheck-ids.txt`, the session's first message with the map's address ends with W1 (`SKILL.md` step 3, item 4). Without the desktop app's Browser pane (tools named `mcp__Claude_Browser__…`), or in the cloud, it ends with W40 and nothing runs. Only a clear yes starts it (`references/recheck.md`).
 - **The reader** is one background Agent call (on a big map one a flow, one after another or all at once, as the user picks: FR-021): the built-in general-purpose type, `model: "sonnet"`, never a fork. Its task is what `live/recheck-task.mjs` fills in from `references/recheck-task.md`: addresses, the map's title, mode and counts, the cap; no conversation, folder or code path. It holds every tool the session has; its task allows only the Browser pane (W43, W44).
-- **Its own address:** a second port on 127.0.0.1 with its own token. The server stamps its entries `sender: "recheck"`, takes only "Explain this" and "Ask / comment" (W21), stores at most 400 (W34), refuses everything once the recheck ends, and adds each stamped id to `recheck-ids.txt`, so the change-detail count (the owner's count of the user's own questions on maps) can leave them out.
+- **Its own address:** a second port on 127.0.0.1 with its own token. The server stamps its entries `sender: "recheck"`, takes only "Explain this" and "Ask / comment" (W21), stores at most 400 (W34, a runaway stop: ADR-019), refuses everything once the recheck ends, and adds each stamped id to `recheck-ids.txt`, so the change-detail count (the owner's count of the user's own questions on maps) can leave them out.
 - **On the page**, in a tab of its own, the reader walks every flow: at each step a screenshot in "Only this flow" (the view of that flow alone), the step's text, the side panel and the element's change detail; after each flow the whole map zoomed to fit; then each element no step shows. On an unclear text or layout it selects the element, types a `[recheck] Reason: …` line in the note box and presses a button, at most `min(20, max(8, ceil(E / 2)))` times (the cap; E is boxes plus arrows; 10 on the skill's example map, the cart example). It re-reads the panel for the answer at most 10 times, 20 s apart. The session answers by text fixes or moved boxes.
 - **The folder check** (`live/recheck-folder.mjs`) lists the map folder before the reader and compares after: every change must come from the session or the server (W48, W49).
 - **The send-back, once.** `live/recheck-depth.mjs` compares the report's counts of change details and elements no step shows read with the map's; when short, the session sends the reader W50 with SendMessage.
@@ -23,7 +23,7 @@ Built and released on 2026-12-13 in the design-flow-walkthrough skill (#82, merg
 
 ## Decisions
 
-The twelve ADRs are in [40-decisions](40-decisions/index.md); 007 and 008 are superseded by 011. On 2026-12-12 the owner changed the requirements (the reader reads only the live page, is the general-purpose type on Sonnet, and checks layout too), and phases 4 to 7 ran again. Terms the ADRs use:
+The thirteen ADRs (006 to 017, and 019) are in [40-decisions](40-decisions/index.md); 007 and 008 are superseded by 011. On 2026-12-12 the owner changed the requirements (the reader reads only the live page, is the general-purpose type on Sonnet, and checks layout too), and phases 4 to 7 ran again. Terms the ADRs use:
 - phases by number: 3 validation, 4 spec, 5 technical design, 6 development, 7 verification, 8 release, 9 measurement;
 - "AC n": a requirement's acceptance criterion n;
 - the reader's **record**: the platform's transcript of its tool calls, read in tests only;
@@ -41,8 +41,8 @@ They cite these ids:
 | FR-002 | Starting the reader, as above. AC 1: the call returns before the first entry. AC 2: no conversation, folder path, code path or repo name in the task. AC 6: a call that blocks still ends by the re-read bound |
 | FR-003 | The page only, by W43 and W44, held by the task, checked in the record. AC 1 (removed 2026-12-12): the setup holds the limits. AC 2: the reader changes no file in the map folder. AC 5: no file outside the skill folder. AC 7: one call off the list voids a run. AC 8: section E cross-checks; the record decides |
 | FR-005 | The walk, as above; the aim is every change detail opened and every element no step shows read. AC 2, AC 3: those two counts, checked in the record |
-| FR-006 | Asking: select the element, type one `[recheck] Reason: …` line, press "Explain this" or "Ask / comment"; layout points too, within the cap. AC 5: each stored entry lines up with a press in the record |
-| FR-007 | The cap: at most `min(20, max(8, ceil(E / 2)))` presses; with one reader per flow, each reader's own, E being its flow's boxes and arrows, and the map's cap their sum. AC 1: its arithmetic, in CI. AC 2: stamped entries never above the cap |
+| FR-006 | Asking: select the element, type one `[recheck] Reason: …` line, press "Explain this" or "Ask / comment"; layout points too. AC 5: each stored entry lines up with a press in the record |
+| FR-007 | Removed 2026-12-14 (ADR-019): no press limit. Before, the cap: at most `min(20, max(8, ceil(E / 2)))` presses; with one reader per flow, each reader's own, E being its flow's boxes and arrows, and the map's cap their sum. AC 1: its arithmetic, in CI. AC 2: stamped entries never above the cap |
 | FR-008 | No waiting (2026-12-14): after a press the reader goes on; it reads every answer once, at the end of its walk, and marks one not there yet `no answer in time`. Before: at most 10 re-reads, 20 s apart, and 2 unanswered in a row ended the walk |
 | FR-009 | The reader's own address, the stamp, and 403 on its `challenge` and `choose`; no page change. AC 3: in a browser, the reader's tab's press is stamped, the user's is not |
 | FR-012 | The ids file: `recheck-ids.txt`, the stamped ids one a line, appended by the server and rebuilt from the stamps by `live/recheck-ids.mjs` |
@@ -69,7 +69,7 @@ Frozen wordings; braces are filled at run time.
 | Id | What it says |
 |---|---|
 | W1 | `Run a recheck by a Sonnet subagent with no context? It reads the map, checks its layout, asks me on this page, reports in minutes.` |
-| W2 | `Recheck started: the reader opens its own tab, asks up to {cap} questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` Chat, on yes |
+| W2 | `Recheck started: the reader opens its own tab, asks its questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` Chat, on yes. Until 2026-12-14 it read "asks up to {cap} questions" |
 | W3 | Removed 2026-12-12 (text from the tests and earlier history, not in the spec proof at `2047281`): `Recheck started on the read-only copy ({reason}): the reader sends no questions; I answer its list on the map when it ends.` One reason was `no way to start a reader with no shell here` |
 | W11 | `Could not open the page: {what happened}.` The reader's last message |
 | W12 | `Reader called with model: sonnet; the run does not show which model ran.` |
@@ -79,7 +79,7 @@ Frozen wordings; braces are filled at run time.
 | W29 | `Not the reader's address: pass the READER_URL line's address.` `recheck-task.mjs`, exit 2 |
 | W30 | Removed 2026-12-12: `The copy must be outside the map folder.` The task script, copy path |
 | W33 | Removed 2026-12-12 (text from the tests and earlier history, not in the spec proof at `2047281`): ``Map recheck: `cp /tmp/vados-skills/skills/design-flow-walkthrough/agents/*.md ~/.claude/agents/`; re-copy them on each update, remove them to turn it off; the page reader can open any address (map content can leave the machine), with any imported Browser pane cookies.`` The README, copy install |
-| W34 | `Not sent: the recheck reader's address takes at most 400 entries.` The 429 |
+| W34 | `Not sent: the recheck reader's address takes no more entries.` The 429; until 2026-12-14 it named the 400 (ADR-019) |
 | W39 | `Recheck not started; nothing was saved, and you can ask again. {error}` |
 | W40 | `No recheck offered: {why}.` `{why}`: `this session has no Browser pane to open the map's page`, or `a cloud session has no live page` |
 | W43 | `Use only these, in a tab you opened yourself: navigate; screenshot, zoom, left_click, double_click, hover, type, key, scroll, wait; the page's text, its tree, find on it; list tabs; open and close your own tab. Type only in the note box, or your task's addresses in the address bar. A batch counts only if all its calls are these.` |
@@ -90,11 +90,11 @@ Frozen wordings; braces are filled at run time.
 | W51 | `Sent back once: its first report read {x} of {f} change details and {y} of {u} elements no step shows.` |
 | W52 | `Not sent back: {why}.` `{why}`: `the send failed`, `this session has no SendMessage` or `the depth check did not run` |
 | W53 | `This map has {views} views in {flows} flows; one reader may stop early on a map this big. Recheck with one reader per flow, one after another ({flows} readers; slower: each reads the answers it got, and each later reader sees the fixes made before it), or all at once (faster; an answer that comes after its reader ended is not read by it)? Or one reader for the whole map?` Asked when the plan line says `Offer one reader per flow: yes.` (above 20 views, 2+ flows); until 2026-12-14 it offered one after another only |
-| W54 | `Recheck started: {n} readers, one a flow, one after another; each opens its own tab, and they ask up to {cap} questions in all, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W2 for one reader per flow |
+| W54 | `Recheck started: {n} readers, one a flow, one after another; each opens its own tab and asks its questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W2 for one reader per flow |
 | W55 | `Recheck: reader {i} of {n} started.` One after another only |
 | W56 | `Not started: the recheck stopped first.` A later reader's part when the recheck stopped before it |
 | W57 | `Rule breaks: {breaks}.` On the report's and the summary's reader line, after the session answers: each tool, computer action or banned thing the reader's E or report names against the task's rules 1 to 3, with its count; `none`, or `not given` |
-| W58 | `Recheck started: {n} readers, one a flow, all at once; each opens its own tab, and they ask up to {cap} questions in all, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W54 for readers at once |
+| W58 | `Recheck started: {n} readers, one a flow, all at once; each opens its own tab and asks its questions, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W54 for readers at once |
 
 ### Tests, tasks and plants
 
@@ -146,7 +146,7 @@ So a report with few points does not show a map is clear, and the recheck is no 
 - Other browsers: Claude in Chrome, the cloud's linked pane (ADR-012).
 - Any path without the live page: the read-only-copy and HTTP readers were removed on 2026-12-12.
 - Counting change detail opens through the page, in place of the reader's counts (ADR-016).
-- A cap in the server tied to the map: only the fixed 400 (ADR-010, amended). A server check that an entry kept its stamp (ADR-015).
+- A press limit, in the task or in the server (ADR-019): only the fixed 400 runaway stop (ADR-010, amended). A server check that an entry kept its stamp (ADR-015).
 - A fact check; more than one recheck a map; a dollar figure.
 
 ## Rollback

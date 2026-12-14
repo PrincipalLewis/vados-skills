@@ -15,7 +15,7 @@ const said = r => `actual ${JSON.stringify({ status: r.status, stdout: r.stdout,
 
 const FULL = 'Depth: full.\n';
 const SHORT = (x, d, y, u) => `Depth: short: ${x} of ${d} change details, ${y} of ${u} elements no step shows.\n`;
-const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
+const MESSAGE = (x, d, y, u) => `Your report reads ${x} of ${d} change details and ${y} of ${u} elements no step shows: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then read what D still lacks, as walk steps 3 and 5 say, opening each change detail with "Today → Planned ▸". Ask as the task says. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
 const NOT_GIVEN = why => `Depth: not given: ${why}.\n`;
 const ARGS = 'the arguments are not place, or <review-folder> <report-file> [<flow-number>]';
 const NO_FLOW = 'the map has no flow of that number';
@@ -290,37 +290,37 @@ test('the counts come from counts() in recheck-task.mjs, imported, not copied', 
 
 const ASK = k => `ask the ${k} point(s) your C marks plain not asked that name a box, an arrow or a step: go back to its view, select that box or arrow (for a step's own text, the arrow the step opens with) and ask it`;
 const LAYOUT = m => `ask the ${m} layout point(s) on a box or an arrow that your F lists and neither B nor C holds: go back to that view, select that box or arrow and ask it with "layout: "`;
-const TODO = (k, m, r) => `${[k && ASK(k), m && LAYOUT(m)].filter(Boolean).join('; then ')}, as far as your ${r} press(es) left go`;
-const ASKED = (k, m, r) => `Your report leaves points unasked while presses are left under the cap: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${TODO(k, m, r)}, as the task says; the cap counts the presses of both parts. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
-const LEFT = (k, m, b, c) => ` Not asked: ${k} point(s) in C, ${m} layout point(s) in F, ${b} of ${c} presses used.`;
+const TODO = (k, m) => [k && ASK(k), m && LAYOUT(m)].filter(Boolean).join('; then ');
+const ASKED = (k, m) => `Your report leaves points unasked: go on with the walk once. Your task and its rules all still hold. Open one new tab as rule 4 says, then ${TODO(k, m)}, as the task says. Then read the answers of both parts, as "Reading the answers" says, and close your tab. Your last message is your whole report, in the same form, counting both parts.\n`;
+const LEFT = (k, m, b) => ` Not asked: ${k} point(s) in C, ${m} layout point(s) in F, ${b} press(es) used.`;
 const TIED = '- tax (Tax unavailable, step 2): which rate the fallback uses. not asked';
 const PRESS = '- tax (Tax unavailable, step 2), Ask / comment (ref_12). Reason: the rate is unnamed. Answer: the saved rate. Re-reads: 2.';
 
-test('full counts with a box point marked plain not asked, presses left: exit 1, the counts and the not-asked numbers, then the ask message', t => {
+test('full counts with a box point marked plain not asked: exit 1, the counts and the not-asked numbers, then the ask message', t => {
   const { map, file } = setup(t, report({ c: [TIED] })), r = run(map, file);
-  assert.deepEqual([r.status, r.stdout, r.stderr], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 0, 0, 10)}\n${ASKED(1, 0, 10)}`, ''], said(r));
+  assert.deepEqual([r.status, r.stdout, r.stderr], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 0, 0)}\n${ASKED(1, 0)}`, ''], said(r));
 });
 
 test('short counts and a point left not asked: one message asks both', t => {
   const { map, file } = setup(t, report({ counts: ['Change details read: 3 of 9. Elements no step shows, read: 1 of 5.'], c: [TIED, TIED.replace('tax', 'calc')], b: [PRESS] })), r = run(map, file);
-  const both = MESSAGE(3, 9, 1, 5).replace('Ask as the task says;', `Also ${TODO(2, 0, 9)}. Ask as the task says;`);
-  assert.deepEqual([r.status, r.stdout], [1, `${SHORT(3, 9, 1, 5).trimEnd()}${LEFT(2, 0, 1, 10)}\n${both}`], said(r));
+  const both = MESSAGE(3, 9, 1, 5).replace('Ask as the task says.', `Also ${TODO(2, 0)}. Ask as the task says.`);
+  assert.deepEqual([r.status, r.stdout], [1, `${SHORT(3, 9, 1, 5).trimEnd()}${LEFT(2, 0, 1)}\n${both}`], said(r));
 });
 
-test('not counted as left: places with no box or arrow, the other marks, and a C at the cap', t => {
-  const c = ['- Terms used here: "rate" is not in the list. not asked', '- The map at Fit: the labels are small. not asked', '- Only this flow (Open the cart, step 1): boxes run off the edge. not asked: page layout', '- tax (Tax unavailable, step 2): which rate. not asked: cap of 10 reached', '- calc (Open the cart, step 3): what it rounds. answered; still unclear after the answer'];
+test('not counted as left: places with no box or arrow and the other marks; a reader with many presses is still sent back', t => {
+  const c = ['- Terms used here: "rate" is not in the list. not asked', '- The map at Fit: the labels are small. not asked', '- Only this flow (Open the cart, step 1): boxes run off the edge. not asked: page layout', '- calc (Open the cart, step 3): what it rounds. answered; still unclear after the answer'];
   const { map, file } = setup(t, report({ c })), r = run(map, file);
   assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
-  const full = setup(t, report({ c: [TIED], b: Array(10).fill(PRESS) })), f = run(full.map, full.file);
-  assert.deepEqual([f.status, f.stdout], [0, FULL], said(f));
+  const many = setup(t, report({ c: [TIED], b: Array(10).fill(PRESS) })), f = run(many.map, many.file);
+  assert.deepEqual([f.status, f.stdout], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 0, 10)}\n${ASKED(1, 0)}`], said(f));
 });
 
-test("a flow number compares with that flow's counts and cap, and still deletes a placed folder", t => {
+test("a flow number compares with that flow's counts, and still deletes a placed folder", t => {
   const { map, file } = setup(t, report({ counts: ['Change details read: 7 of 7. Elements no step shows, read: 1 of 1.'] }));
   const r = run(map, file, '1');
   assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
   const short = setup(t, report({ counts: ['Change details read: 2 of 7. Elements no step shows, read: 0 of 1.'], c: [TIED] })), s = run(short.map, short.file, '1');
-  assert.equal(s.stdout.split('\n')[0], `${SHORT(2, 7, 0, 1).trimEnd()}${LEFT(1, 0, 0, 8)}`, said(s));
+  assert.equal(s.stdout.split('\n')[0], `${SHORT(2, 7, 0, 1).trimEnd()}${LEFT(1, 0, 0)}`, said(s));
   const { file: placedFile, dir } = placed(t);
   fs.writeFileSync(placedFile, report());
   const p = run(map, placedFile, '2');
@@ -337,12 +337,12 @@ const COVERED = '- Open the cart 1: layout: the "load" label is covered by the C
 
 test('a layout point on a box or arrow in F that B and C do not hold sends back once, both left kinds in one message', t => {
   const { map, file } = setup(t, report({ f: [COVERED] })), r = run(map, file);
-  assert.deepEqual([r.status, r.stdout, r.stderr], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(0, 1, 0, 10)}\n${ASKED(0, 1, 10)}`, ''], said(r));
+  assert.deepEqual([r.status, r.stdout, r.stderr], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(0, 1, 0)}\n${ASKED(0, 1)}`, ''], said(r));
   const both = setup(t, report({ c: [TIED], f: [COVERED, COVERED.replace('cart 1', 'cart 2')] })), s = run(both.map, both.file);
-  assert.deepEqual([s.status, s.stdout], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 2, 0, 10)}\n${ASKED(1, 2, 10)}`], said(s));
+  assert.deepEqual([s.status, s.stdout], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(1, 2, 0)}\n${ASKED(1, 2)}`], said(s));
 });
 
-test('not counted from F: page layout, a view at Fit, a layout point asked in B or kept in C, and any past the cap', t => {
+test('not counted from F: page layout, a view at Fit, a layout point asked in B or kept in C; with many presses it is still sent back', t => {
   const f = ['- Open the cart 2: layout: page layout, not fixable by moving boxes. Cart runs off the right edge.', '- Open the cart at Fit (zoom 31%): layout: text unreadable.', COVERED, COVERED.replace('cart 1', 'cart 3')];
   const b = [PRESS.replace('Reason: the rate is unnamed.', 'Reason: layout: the "load" label is covered.')];
   const c = ['- calc (Open the cart, step 3): layout: the "sum" label is cut at the edge. not asked'];
@@ -350,7 +350,7 @@ test('not counted from F: page layout, a view at Fit, a layout point asked in B 
   const asked = run(held.map, held.file);
   assert.deepEqual([asked.status, asked.stdout], [0, FULL], said(asked));
   const untied = setup(t, report({ f: [COVERED], c: ['- The map at Fit: layout: the labels overlap. not asked'] })), u = run(untied.map, untied.file);
-  assert.equal(u.stdout.split('\n')[0], `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(0, 1, 0, 10)}`, `a C line at The map at Fit cancelled a step view's point: ${said(u)}`);
-  const capped = setup(t, report({ f: [COVERED], b: Array(10).fill(PRESS) })), r = run(capped.map, capped.file);
-  assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
+  assert.equal(u.stdout.split('\n')[0], `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(0, 1, 0)}`, `a C line at The map at Fit cancelled a step view's point: ${said(u)}`);
+  const many = setup(t, report({ f: [COVERED], b: Array(10).fill(PRESS) })), r = run(many.map, many.file);
+  assert.deepEqual([r.status, r.stdout], [1, `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(0, 1, 10)}\n${ASKED(0, 1)}`], said(r));
 });

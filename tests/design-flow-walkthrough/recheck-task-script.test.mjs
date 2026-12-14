@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { cap, counts, plan } from '../../skills/design-flow-walkthrough/live/recheck-task.mjs';
+import { counts, plan } from '../../skills/design-flow-walkthrough/live/recheck-task.mjs';
 
 const skill = path.join(import.meta.dirname, '../../skills/design-flow-walkthrough');
 const script = path.join(skill, 'live/recheck-task.mjs');
@@ -19,7 +19,7 @@ const LAYOUT = 'references/recheck-task.md layout changed; update recheck-task.m
 // The rules name these banned addresses; they are no address or path of the task.
 const BANNED = 'a javascript:, view-source:, file:// or /api/ address';
 const FLOWS = [`- "Open the cart": ${READER}#flow=main`, `- "Tax unavailable": ${READER}#flow=degraded`];
-const CART = { title: '"Cart tax"', mode: 'design', part: 'The map has 2 flow(s); you read all of them.', steps: '10', elements: '19', cap: '10', details: '9', unshown: '5', unshownNames: '"Orders", "Catalog", "ProductService.Get", "ProductService.Get → products DB: load", "CartService → CartService: add tax per item"', views: '12', flowAddresses: FLOWS.join('\n') };
+const CART = { title: '"Cart tax"', mode: 'design', part: 'The map has 2 flow(s); you read all of them.', steps: '10', elements: '19', details: '9', unshown: '5', unshownNames: '"Orders", "Catalog", "ProductService.Get", "ProductService.Get → products DB: load", "CartService → CartService: add tax per item"', views: '12', flowAddresses: FLOWS.join('\n') };
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const run = (args, options = {}) => spawnSync(process.execPath, [options.script ?? script, ...args], { encoding: 'utf8', timeout: 120000, cwd: options.cwd });
@@ -55,13 +55,9 @@ function refused(r, status, line) {
   assert.equal(r.stdout, '', said(r));
 }
 
-test('cap() gives 8, 8, 9, 10, 19, 20, 20, 20 for E = 1, 16, 17, 19, 38, 39, 40, 115', () => {
-  assert.deepEqual([1, 16, 17, 19, 38, 39, 40, 115].map(cap), [8, 8, 9, 10, 19, 20, 20, 20]);
-});
-
-test('counts() on the cart example: flows 2, steps 10, E 19, cap 10, F 9, U 5, V 12', () => {
+test('counts() on the cart example: flows 2, steps 10, E 19, F 9, U 5, V 12', () => {
   assert.deepEqual(counts(read(example)), {
-    flows: 2, steps: 10, elements: 19, cap: 10, details: 9, unshown: 5, views: 12,
+    flows: 2, steps: 10, elements: 19, details: 9, unshown: 5, views: 12,
     unshownIds: ['orders', 'catalog', 'product_svc', 'product_store', 'merge'],
   });
 });
@@ -83,10 +79,11 @@ test('the task on the cart example is the block with its values, and nothing els
   assert.deepEqual(fs.readdirSync(dir), before, 'the script wrote into the map folder');
 });
 
-test('the cart task holds E 19, cap 10, F 9, U 5, V 12 and the two flow addresses, one a line, in model order', t => {
+test('the cart task holds E 19, F 9, U 5, V 12, no press limit, and the two flow addresses, one a line, in model order', t => {
   const r = run([map(t), READER]);
   assert.equal(r.status, 0, said(r));
-  for (const s of ['and 19 boxes and arrows: 9 of them have a change detail, and 5 are shown by no step', 'You will look at 12 views', 'At most 10 presses in all', 'Views looked at: <how many views you took a screenshot of> of 12.']) assert.ok(r.stdout.includes(s), `no "${s}": ${said(r)}`);
+  for (const s of ['and 19 boxes and arrows: 9 of them have a change detail, and 5 are shown by no step', 'You will look at 12 views', 'Views looked at: <how many views you took a screenshot of> of 12.']) assert.ok(r.stdout.includes(s), `no "${s}": ${said(r)}`);
+  assert.doesNotMatch(r.stdout, /\bcap\b|presses in all|at most \d+ presses/i, said(r));
   const lines = r.stdout.split('\n'), at = lines.indexOf(FLOWS[0]);
   assert.ok(at > 0 && lines[at - 1] === "Each flow's address:", said(r));
   assert.equal(lines[at + 1], FLOWS[1], said(r));
@@ -114,10 +111,10 @@ test('a wrong command line, --copy with a path among them, exits 2 with the usag
   for (const args of [[], [dir], [dir, '--copy', path.join(path.dirname(dir), 'cart-tax.html')], [dir, READER, 'extra'], [dir, READER, '0'], [dir, READER, '1', 'more'], [dir, READER, 'at-once'], [dir, READER, '1', 'at-once', 'more'], ['', READER], ['plan'], ['plan', dir, 'more']]) refused(run(args), 2, USAGE);
 });
 
-test('a map title holding {cap} or $& prints as typed', t => {
-  const r = run([map(t, m => ({ ...m, title: 'Cart {cap} tax $& {title}' })), READER]);
+test('a map title holding {mode} or $& prints as typed', t => {
+  const r = run([map(t, m => ({ ...m, title: 'Cart {mode} tax $& {title}' })), READER]);
   assert.equal(r.status, 0, said(r));
-  assert.equal(r.stdout, cart({ title: '"Cart {cap} tax $& {title}"' }), said(r));
+  assert.equal(r.stdout, cart({ title: '"Cart {mode} tax $& {title}"' }), said(r));
 });
 
 test('a map title holding a line break and a fence line prints on one line, cut at 80 characters, in quotes', t => {
@@ -142,9 +139,9 @@ test('a double quote in the map title cannot end the quoted title early', t => {
   assert.equal(r.stdout, cart({ title: '"Say \\"done\\" \\\\ now"' }), said(r));
 });
 
-test('a flow title is cleaned, cut and quoted as the map title is, on one line; {cap} and $& print as typed', t => {
-  const visible = 'Tax unavailable when the calculator {cap} times out $& and the cart shows the ol';
-  const title = `Tax\u200B unavailable\nwhen the calculator {cap}\r\ntimes out $&\u202E and\u2028the cart shows the old total to the shopper`;
+test('a flow title is cleaned, cut and quoted as the map title is, on one line; {mode} and $& print as typed', t => {
+  const visible = 'Tax unavailable when the calculator {mode} times out $& and the cart shows the o';
+  const title = `Tax\u200B unavailable\nwhen the calculator {mode}\r\ntimes out $&\u202E and\u2028the cart shows the old total to the shopper`;
   const r = run([map(t, flowTitle(1, title)), READER]);
   assert.equal(r.status, 0, said(r));
   assert.equal([...visible].length, 80);
@@ -239,25 +236,24 @@ test('recheck-task.mjs imports only node: modules and ./model.mjs', () => {
   assert.doesNotMatch(src, /\bimport\s*\(|\brequire\s*\(/, 'a dynamic import or a require');
 });
 
-const FLOW_ONE = { flows: 1, steps: 6, elements: 13, cap: 8, details: 7, unshown: 1, unshownIds: ['merge'], views: 7 };
-const FLOW_TWO = { flows: 1, steps: 4, elements: 14, cap: 8, details: 5, unshown: 5, unshownIds: ['orders', 'catalog', 'product_svc', 'product_store', 'merge'], views: 5 };
+const FLOW_ONE = { flows: 1, steps: 6, elements: 13, details: 7, unshown: 1, unshownIds: ['merge'], views: 7 };
+const FLOW_TWO = { flows: 1, steps: 4, elements: 14, details: 5, unshown: 5, unshownIds: ['orders', 'catalog', 'product_svc', 'product_store', 'merge'], views: 5 };
 // Ten more steps in the first flow: 22 views.
 const bigger = m => ({ ...m, flows: m.flows.map((f, i) => i ? f : { ...f, steps: [...f.steps, ...Array.from({ length: 10 }, (_, k) => ({ ...f.steps[0], id: `extra-${k}` }))] }) });
 
-test('counts() for one flow: its steps and views, the boxes and arrows it reads, its own cap by their number; the last flow also reads what no step shows', () => {
+test('counts() for one flow: its steps and views, the boxes and arrows it reads; the last flow also reads what no step shows', () => {
   assert.deepEqual(counts(read(example), 1), FLOW_ONE);
   assert.deepEqual(counts(read(example), 2), FLOW_TWO);
-  for (const c of [FLOW_ONE, FLOW_TWO]) assert.equal(c.cap, cap(c.elements));
 });
 
 test('plan(): one reader per flow is offered only above 20 views on a map of 2 or more flows', () => {
-  assert.equal(plan(read(example)), 'Views: 12 in 2 flows, 10 steps. Offer one reader per flow: no.\nPresses in all, one reader per flow: 16.');
-  assert.match(plan(bigger(read(example))), /^Views: 22 in 2 flows, 20 steps\. Offer one reader per flow: yes\.\nPresses in all, one reader per flow: \d+\.$/);
+  assert.equal(plan(read(example)), 'Views: 12 in 2 flows, 10 steps. Offer one reader per flow: no.');
+  assert.match(plan(bigger(read(example))), /^Views: 22 in 2 flows, 20 steps\. Offer one reader per flow: yes\.$/);
   const one = bigger(read(example));
   assert.match(plan({ ...one, flows: [one.flows[0]] }), /^Views: 17 in 1 flows, 16 steps\. Offer one reader per flow: no\./);
 });
 
-test('plan on the command line prints the two lines and writes nothing', t => {
+test('plan on the command line prints its line and writes nothing', t => {
   const dir = map(t), before = fs.readdirSync(dir);
   const r = run(['plan', dir]);
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, `${plan(read(example))}\n`, ''], said(r));
@@ -267,9 +263,9 @@ test('plan on the command line prints the two lines and writes nothing', t => {
 test("one flow's task: that flow's address alone, its counts, and the part line naming it", t => {
   const dir = map(t);
   const one = run([dir, READER, '1']);
-  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', cap: '8', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
+  assert.equal(one.stdout, cart({ part: 'The map has 2 flows; you read flow 1, "Open the cart", and other readers read the others, one after another.', steps: '6', elements: '13', details: '7', unshown: '1', unshownNames: '"CartService → CartService: add tax per item"', views: '7', flowAddresses: FLOWS[0] }), said(one));
   const two = run([dir, READER, '2']);
-  assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', cap: '8', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
+  assert.equal(two.stdout, cart({ part: 'The map has 2 flows; you read flow 2, "Tax unavailable", and other readers read the others, one after another.', steps: '4', elements: '14', details: '5', unshown: '5', views: '5', flowAddresses: FLOWS[1] }), said(two));
 });
 
 test('at-once after the flow number changes only the part line: the others read at the same time', t => {

@@ -37,13 +37,13 @@ The feature: in `design-flow-walkthrough`, once a map's live page is up, the ses
 | H13 | The recheck's answers lower the user's own questions, so rechecked maps must be counted apart in the change-detail count |
 | H15 | Teammates ask less about a rechecked map's shared copy |
 | H19 | The ask-answer loop works with the reader in the background. Phase 3: INCONCLUSIVE |
-| H22 | A fixed cap of 8 questions loses no planted fault. Phase 3: INVALIDATED (readers wanted 5 to 14 on 19 elements), so the cap scales with the map |
+| H22 | A fixed cap of 8 questions loses no planted fault. Phase 3: INVALIDATED (readers wanted 5 to 14 on 19 elements), so the cap scales with the map. Closed 2026-12-14: no press limit (ADR-019) |
 | H23 | The cost on a real map is one the owner accepts |
 | H26 | The server refuses "This is wrong" (`challenge`) and option picks (`choose`) from the reader |
 | H28 | The user says yes to the ask on most new maps |
 | H31 | The server stamps each reader entry itself, by the reader's own address. Phase 3: VALIDATED by a desk test |
 | FR-001 AC 5 | The ask is the same for `design` and `explain` maps; the report names the mode (feeds H28) |
-| FR-007 AC 4 | The cap is `min(20, max(8, ceil(E / 2)))` presses, E = boxes plus arrows; if the reader's "not asked" points outnumber the cap on 2 of the first 3 real maps, the cap is revisited |
+| FR-007 AC 4 | Closed 2026-12-14, no press limit (ADR-019). Was: the cap is `min(20, max(8, ceil(E / 2)))` presses, E = boxes plus arrows; if the reader's "not asked" points outnumber the cap on 2 of the first 3 real maps, the cap is revisited |
 | FR-008 | The reader does not wait: it reads the answers once, at the end of its walk (until 2026-12-14: after 2 questions in a row with `no answer in time` it stopped asking and ended its walk) |
 | FR-008 AC 4 | Dropped 2026-12-14: an answer is checked against the code first and may come after the reader ended; entry to publish is read, with no bound |
 | FR-015 AC 1 | The reading of "rechecked map" above |
@@ -95,7 +95,7 @@ No analytics service, event or dashboard exists: the skill sends nothing anywher
 - The first 5 rechecked real maps after the release (H23: the first 3), read at Day 7 (2026-12-20) and Day 30 (2027-01-12). A count not yet full is reported as so far.
 - H28's window is the first 5 new maps after the release, rechecked or not.
 - From 2026-12-14 the reader does not wait after a press: `no answer in time` then means not answered by the reader's end, so those maps count it apart from earlier ones.
-- A map rechecked with one reader per flow counts once: reader minutes, tool calls and tokens are summed over its readers, and its cap is their presses in all. From 2026-12-14 a sent-back reader's two notices are added for minutes and tool calls when the second covers only its part (ADR-016, amended), and the cost line adds the wait.
+- A map rechecked with one reader per flow counts once: reader minutes, tool calls and tokens are summed over its readers. From 2026-12-14 a sent-back reader's two notices are added for minutes and tool calls when the second covers only its part (ADR-016, amended), and the cost line adds the wait.
 - From 2026-12-14 the user may pick per-flow readers all at once (ADR-017). Those maps are reported apart from one after another: their readers read fewer of their answers, so `no answer in time` and `answered; still unclear after the answer` are not comparable, and the wait, not the summed minutes, is what the user waited.
 - A real map (this file's definition) is one the owner made on real code: not the cart example, its copies or a test folder. The first real use named at the start of the run: the owner's next new map, rechecked before the owner's first review.
 - An installed copy of the skill gets the recheck only when it is updated from `main`, so the window may still be empty at Day 7.
@@ -105,7 +105,7 @@ No analytics service, event or dashboard exists: the skill sends nothing anywher
 
 The requirements tagged these for phase 9; each reads from the rows above.
 
-- FR-007 AC 4, the cap's first test (H22 was INVALIDATED for a fixed cap; the scaled cap has no prediction of its own): on 2 of the first 3 rechecked maps, do the report's "not asked" points outnumber the cap? Then the cap is revisited.
+- FR-007 AC 4, the cap's first test: closed 2026-12-14, no press limit (ADR-019). On the one real map before that, 25 points were left `not asked` under a limit of 111.
 - H19, watched by the `no answer in time` guardrail: read, no prediction of its own on real maps.
 - FR-008 AC 4 and NFR-002: the H23 row and the reader run time guardrail.
 - FR-017 AC 2: the H15 row.
@@ -157,7 +157,7 @@ Read the entries or report lines it names, on the owner's machine; write only co
 
 ## Learning Rate
 
-Filled at Day 30. Hypotheses under measurement: 11 (H4, H6, H7, H9, H10, H12, H13, H15, H23, H26, H28; H31 with H12). Watched with no prediction: H19, and the cap (FR-007 AC 4).
+Filled at Day 30. Hypotheses under measurement: 11 (H4, H6, H7, H9, H10, H12, H13, H15, H23, H26, H28; H31 with H12). Watched with no prediction: H19.
 
 ## Setup check
 
@@ -173,7 +173,7 @@ Each source, checked against `main` at `90464a0`: the gate's skill tree `defa552
 | H28: yes at the ask, mode | A yes: `recheck-ids.txt` in the folder, written at the start (`references/recheck.md` L21) and by the server; the report says the recheck ran. Mode: the header's `Mode: {mode}` (L113), from `model.json` (L128) | IN THE SKILL for the yes and the mode; NOT FIRING for the 5 new maps: a "no", an unclear reply or a session with no Browser pane leaves no file (`SKILL.md` L54-55, `references/recheck.md` L14), and a start that failed before the ids file leaves only a chat line (L28) | The owner lists the new maps after the release and which got the ask |
 | H23: reader and answer minutes, the owner's yes or no | Reader: the platform's completion notice, copied into the report's cost line (`references/recheck.md` L116, L135-137; `not shown` when missing). Answers: `Session: {n} answer(s), {t}` (L138) is a sum over the answer revisions; the publish times are noted only in the session's context (L46), and `model.json` stores none (`live/publish.mjs` L18-23 sets only the revision and acknowledged ids) | IN THE SKILL for reader minutes and the sum; NOT FIRING for the median (no file holds a time per answer) and the owner's yes or no, which fall to the owner | Report the mean per answer revision and say the median is not available; the owner says yes or no on the cost per map |
 | H15: teammate questions | none in the repo: the shared copy has no feedback buttons (`SKILL.md` L79); it is rebuilt after each answer revision (`references/recheck.md` L49) | NOT FIRING: falls to the owner's count | The owner counts on shared rechecked maps |
-| FR-007 AC 4: the cap | the reader's section C marks (`not asked`, `not asked: cap of {cap} reached`, `references/recheck-task.md` L84-86), saved word for word (`references/recheck.md` L120); the cap in the header (L113), from `live/recheck-task.mjs` L19 | IN THE SKILL | none |
+| FR-007 AC 4: the cap (closed 2026-12-14, ADR-019) | the reader's section C marks (`not asked`, `not asked: cap of {cap} reached`, `references/recheck-task.md` L84-86), saved word for word (`references/recheck.md` L120); the cap in the header (L113), from `live/recheck-task.mjs` L19 | IN THE SKILL | none |
 | Guardrail: reader entries in, user entries out | The stamp, the ids file and its rebuild, as in the H6 row. The folder check compares the ids file with the stamps (`live/recheck-folder.mjs` L136-142, L178) only when run with `--server-output` (`references/recheck.md` L68); its result is the header's `Folder check:` (L113, L127). The stamp is decided in [ADR-010](../40-decisions/010-stamp-refusals-ids.md) | FIRING on the gate runs; UNKNOWN for the count, as in the H6 row | The count takes each map's `recheck-ids.txt` with `--exclude`. No file shows a reader entry sent through the user's address, or a user entry through the reader's (Risks at release) |
 | Guardrail: reader `challenge` or `choose` stored | The server refuses them before storing (`live/server.mjs` L111-115), prints `REFUSED {type} from the reader's address`, and the session counts those lines into `Refused presses: {n}` (`references/recheck.md` L70, L113). The CI tests the refusal | FIRING (refusal in the code); no script counts stored ones | Read `feedback.ndjson` for `"sender":"recheck"` lines of type `challenge` or `choose`: 0 by the code |
 | Guardrail: the step 2 re-read | `SKILL.md` L45: the session says in chat how many of the 5 were wrong (from 2026-12-14, the re-read's line from `references/claim-check.md`); no file holds it, and the recheck never counts it (`references/recheck.md` L7) | IN THE SKILL; seen only in the session's chat | The owner reports it per new map |
