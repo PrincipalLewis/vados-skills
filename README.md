@@ -23,7 +23,7 @@ Each skill is its own plugin in this repo's marketplace, so you install only the
 /plugin install <skill>@vados-skills
 ```
 
-For example `/plugin install design-flow-walkthrough@vados-skills`. Plugin skills are namespaced: the skill then runs as `<skill>:<skill>`. To keep the bare name, copy the folder instead (run the same lines again to update it):
+For example `/plugin install design-flow-walkthrough@vados-skills`. The skill then runs as `/<skill>:<skill>`, or as the bare `/<skill>` while no other command uses that name. Or copy the folder instead (run the same lines again to update it):
 
 ```bash
 rm -rf /tmp/vados-skills ~/.claude/skills/<skill>
