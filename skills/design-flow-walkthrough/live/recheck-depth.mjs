@@ -49,7 +49,7 @@ function unasked(text, limit) {
   const b = lines(text, /^B\. What I asked/, /^C\. Still unclear/), c = lines(text, /^C\. Still unclear/, /^D\. Steps/);
   const left = c.filter(r => PLAIN.test(r) && !UNTIED.test(r)).length;
   const inF = lines(text, /^F\. Layout/, /^Views looked at:/).filter(r => ON_ELEMENT.test(r) && !AT_FIT.test(r)).length;
-  const held = b.filter(r => /\blayout: /.test(r)).length + c.filter(r => ON_ELEMENT.test(r)).length;
+  const held = b.filter(r => /\blayout: /.test(r)).length + c.filter(r => ON_ELEMENT.test(r) && !UNTIED.test(r)).length;
   const open = b.length < limit;
   return {presses: b.length, left: open ? left : 0, layout: open ? Math.max(0, inF - held) : 0};
 }

@@ -370,6 +370,8 @@ test('not counted from F: page layout, a view at Fit, a layout point asked in B 
   const held = setup(t, report({ f, b, c: [...c.map(l => l.replace(' not asked', ' answered; still unclear after the answer'))] }));
   const asked = run(held.map, held.file);
   assert.deepEqual([asked.status, asked.stdout], [0, FULL], said(asked));
+  const untied = setup(t, report({ f: [COVERED], c: ['- The map at Fit: layout: the labels overlap. not asked'] })), u = run(untied.map, untied.file);
+  assert.equal(u.stdout.split('\n')[0], `Depth: full: 9 of 9 change details, 5 of 5 elements no step shows.${LEFT(0, 1, 0, 10)}`, `a C line at The map at Fit cancelled a step view's point: ${said(u)}`);
   const capped = setup(t, report({ f: [COVERED], b: Array(10).fill(PRESS) })), r = run(capped.map, capped.file);
   assert.deepEqual([r.status, r.stdout], [0, FULL], said(r));
 });

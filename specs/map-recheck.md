@@ -42,7 +42,7 @@ They cite these ids:
 | FR-003 | The page only, by W43 and W44, held by the task, checked in the record. AC 1 (removed 2026-12-12): the setup holds the limits. AC 2: the reader changes no file in the map folder. AC 5: no file outside the skill folder. AC 7: one call off the list voids a run. AC 8: section E cross-checks; the record decides |
 | FR-005 | The walk, as above; the aim is every change detail opened and every element no step shows read. AC 2, AC 3: those two counts, checked in the record |
 | FR-006 | Asking: select the element, type one `[recheck] Reason: …` line, press "Explain this" or "Ask / comment"; layout points too, within the cap. AC 5: each stored entry lines up with a press in the record |
-| FR-007 | The cap: at most `min(20, max(8, ceil(E / 2)))` presses. AC 1: its arithmetic, in CI. AC 2: stamped entries never above the cap |
+| FR-007 | The cap: at most `min(20, max(8, ceil(E / 2)))` presses; with one reader per flow, each reader's own, E being its flow's boxes and arrows, and the map's cap their sum. AC 1: its arithmetic, in CI. AC 2: stamped entries never above the cap |
 | FR-008 | Waiting: after a press, at most 10 re-reads of the panel, 20 s apart; then `no answer in time`; 2 unanswered in a row end the walk |
 | FR-009 | The reader's own address, the stamp, and 403 on its `challenge` and `choose`; no page change. AC 3: in a browser, the reader's tab's press is stamped, the user's is not |
 | FR-012 | The ids file: `recheck-ids.txt`, the stamped ids one a line, appended by the server and rebuilt from the stamps by `live/recheck-ids.mjs` |
