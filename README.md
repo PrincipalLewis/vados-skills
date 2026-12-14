@@ -42,4 +42,4 @@ tests/<skill>/                     a skill's tests, run with node --test
 
 - Works on its own: copied alone into `~/.claude/skills/`, it needs nothing else from this repo. No paths into other skills.
 - Nothing private: no secrets, no company names, data, internal docs or paths to a company's repos and folders. Where a skill needs a place's rules, it says "follow the place's own rules".
-- Adding a skill takes three things in one PR: its folder under `skills/`, its entry in `marketplace.json`, its row in the table above (with what it needs to run).
+- Adding a skill takes three things in one PR: its folder under `skills/`, its entry in `marketplace.json` (`source` set to its folder, so an install copies only that folder), its row in the table above (with what it needs to run).
