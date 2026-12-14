@@ -66,7 +66,7 @@ Highlight the controversial points and skip the straightforward parts: no exact 
 
 ### Migration and Deploy
 
-The migration, if any, and the deploy order when changes are not backward compatible. A table `Step | What`, then rollback.
+The migration, if any, and the deploy order when changes are not backward compatible. A table `Step | What`, then rollback. From: `design-notes.md` and the real migrations.
 
 ### New deployments
 
