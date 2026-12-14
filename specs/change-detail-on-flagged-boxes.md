@@ -6,7 +6,7 @@ created: 2026-12-11
 
 # Change detail on flagged boxes
 
-Built and released on 2026-12-11 in the design-flow-walkthrough skill (#31, merge commit `42c3414`). Measured until 2027-01-10 (`90-measurement/results.md`); #37 added two steps for that to `SKILL.md`: a re-read of 5 Today cells by a subagent, and the measured time of the detail pass.
+Built and released on 2026-12-11 in the design-flow-walkthrough skill (#31, merge commit `42c3414`). Measured until 2027-01-10 (`90-measurement/results.md`); #37 added two steps for that to `SKILL.md`: a re-read of 5 Today cells by a subagent, and the measured time of the detail pass. From 2026-12-14 that re-read checks every claim of the map (ADR-018, `live/claim-check.mjs`).
 
 ## What it is
 

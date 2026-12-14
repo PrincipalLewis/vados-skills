@@ -19,7 +19,7 @@ Counts are per 150 flagged elements (boxes and arrows marked `changed` or `propo
 | Secondary | "What exactly" questions | about 4 (11 of 442) | 2 or fewer | | | not started |
 | Secondary | "Why" questions | about 3 (9 of 442) | 1 or fewer | | | not started |
 | Secondary | "Is this new or existing" questions on a `changed` element | present ("several") | none | | | not started |
-| Guardrail | Today texts that are wrong | not measured; 1 found before the release (below) | alert at 1 or more of 5 Today cells per map | | | not started |
+| Guardrail | Today texts that are wrong | not measured; 1 found before the release (below) | alert at 1 or more of 5 Today cells per map; from 2026-12-14 (ADR-018), 1 or more of the Today claims the re-read checks | | | not started |
 | Guardrail | "This is wrong" on an element that has a detail | none yet | alert at any; read each | | | not started |
 | Guardrail | Elements marked `uncertain` | 29 of 2,066 (1.4%), in 10 of 18 maps | alert above 3% on a map | | | not started |
 | Guardrail | Authoring time per flagged element | about 30 s (11 min for 23, the authoring trial*) | alert if it doubles, or the owner says a map takes too long | | | not started |
@@ -64,7 +64,7 @@ The page does not record which way in or which form the reader used. The owner r
 
 ### Guardrail sources
 
-- Today texts: at each map's first revision, a reader who did not write them reads 5 Today cells against the code at the element's `source`.
+- Today texts: at each map's first revision, a reader who did not write them reads 5 Today cells against the code at the element's `source`. From 2026-12-14 (ADR-018) step 2's re-read checks every claim; count its wrong Today claims, and report maps before and after that date apart.
 - "This is wrong": `feedback.ndjson` entries of `type` `challenge` without an `optionId`, on an element whose `changeDetail` is present (flagged, or `removed` with a detail). "Use this instead" also sends `challenge`, with the `optionId` of the alternative picked (`live/graph.html` L458); those do not count.
 - `uncertain`: the share of all nodes and edges in `model.json` with that status.
 - Authoring time: the author states the time of the detail pass when the first revision is published.
@@ -106,7 +106,7 @@ Each source, checked against `main` at `42c3414`. The skill sends nothing anywhe
 |--------|--------|--------|---------------|
 | Primary | `live/server.mjs` L87-90 appends each page entry to `feedback.ndjson` with `type`, `targetType`, `targetId`, `revision` and `createdAt`; the types are `note`, `choose`, `challenge`, `explain` (`live/model.mjs` L7) | FIRING: the 6 questions of the walk before the release were logged and answered | none: the counting script exists, kept on the owner's machine outside this repo; checked on test folders against hand counts |
 | Secondary | the `text` of the same entries | FIRING | none; sorted by hand |
-| Today texts wrong | the re-read, in the skill since #37 | IN THE SKILL: `SKILL.md` L45, before the first revision goes to the user a subagent that did not write them reads 5 Today cells against the code at each element's `source` and says in chat how many were wrong | none for maps written by an installed copy updated after #37; for maps before that, the owner does it |
+| Today texts wrong | the re-read, in the skill since #37 | IN THE SKILL: `SKILL.md` L45, before the first revision goes to the user a subagent that did not write them reads 5 Today cells against the code at each element's `source` and says in chat how many were wrong; from 2026-12-14 every claim, by `live/claim-check.mjs`, and the session says the re-read's line in chat | none for maps written by an installed copy updated after #37; for maps before that, the owner does it |
 | "This is wrong" | `challenge` entries without `optionId` in `feedback.ndjson` | FIRING on reading the code (`live/graph.html` L469); the walk before the release logged none | none |
 | `uncertain` share | `status` in `model.json` | FIRING | none; same script |
 | Authoring time | the author's statement, measured since #37 | IN THE SKILL: `SKILL.md` L45 and L68, the details are written in one pass with `date` before and after, and the time is said in chat | as above |
@@ -128,7 +128,7 @@ Day 30 retrospective: 2027-01-10
   -> Run `/measure` with "day 30" argument
 
 Guardrail monitoring: at each map's first revision
-  -> The skill (installed copy updated after #37): re-reads 5 Today cells; says the measured time of the detail pass
+  -> The skill (installed copy updated after #37): re-reads 5 Today cells; says the measured time of the detail pass. From 2026-12-14 (ADR-018): re-reads every claim
   -> The owner (lost if missed): the ids of entries a session sent; the two above for maps written before the update
   -> Alert on: a wrong Today text; "This is wrong" on an element with a detail; uncertain above 3%; authoring time or model growth doubled
   -> On an alert: read the entries; the owner decides to keep, change or roll back

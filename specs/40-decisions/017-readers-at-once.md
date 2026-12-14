@@ -7,7 +7,7 @@ created: 2026-12-14
 # ADR-017: On a big map the user picks per-flow readers one after another or all at once
 
 ## Context
-The first real run of one reader per flow (8 readers on one map, 72 views, one after another) took about 89 min of reader time, summed over both parts of each reader. Going in order gave the readers what the next one builds on: each read its answers at the end (11 of 67 answered points marked `answered; still unclear after the answer`, 24 layout fixes looked at again), later readers flagged about 10 texts an earlier answer had written for another flow, and 2 presses were saved because the fix was already on the page. 9 of 69 presses still repeated an earlier reader's point. The cost of a wait that long is the user's to weigh.
+The first real run of one reader per flow (8 readers on one map, 72 views, one after another) took between 44.9 min of reader time (the readers' last completion notices alone) and about 89 min (both notices of every sent-back reader added); which second notices covered only their own part was not kept for every reader. Going in order gave the readers what the next one builds on: each read its answers at the end (11 of 67 answered points marked `answered; still unclear after the answer`, 24 layout fixes looked at again), later readers flagged about 10 texts an earlier answer had written for another flow, and 2 presses were saved because the fix was already on the page. 9 of 69 presses still repeated an earlier reader's point. The cost of a wait that long is the user's to weigh.
 
 ## Options Considered
 

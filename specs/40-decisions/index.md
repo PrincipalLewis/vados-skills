@@ -25,5 +25,6 @@ created: 2026-12-10
 | [015](015-folder-check-script.md) | The folder check is a script the session runs before and after the reader | accepted |
 | [016](016-send-back-once.md) | The session sends a short reader back once, by the reader's own D counts | accepted; amended 2026-12-14: the cost line after a send-back |
 | [017](017-readers-at-once.md) | On a big map the user picks per-flow readers one after another or all at once | accepted |
+| [018](018-reread-every-claim.md) | Step 2's re-read checks every claim, split by element, counted by a script | accepted |
 
-The requirement ids ADR-001 to ADR-005 cite (FR-001 and others) are listed in `../change-detail-on-flagged-boxes.md`, "Decisions"; ADR-006 to ADR-017 cite the map recheck's, in [`../map-recheck.md`](../map-recheck.md), "Decisions".
+The requirement ids ADR-001 to ADR-005 cite (FR-001 and others) are listed in `../change-detail-on-flagged-boxes.md`, "Decisions"; ADR-006 to ADR-017 cite the map recheck's, in [`../map-recheck.md`](../map-recheck.md), "Decisions". ADR-018 changes step 2's re-read and cites none.

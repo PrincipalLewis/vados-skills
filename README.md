@@ -10,6 +10,8 @@ Skills for [Claude Code](https://claude.com/claude-code). Each one is a folder w
 
 Map recheck: the reader is a subagent that holds all of your session's tools (shell, files, web, MCP servers, anything that sends); it is told to use only the Browser pane, and nothing blocks the rest. It can read your review token and post as you. After the run, a check reports changes in the map folder only; it does not undo them and sees nothing elsewhere.
 
+Step 2's re-read: each checker is a subagent that holds all of your session's tools; it is told to read your code only (`git show`, grep) and change nothing, and nothing blocks the rest.
+
 Map recheck: the map folder's recheck files (recheck-report.md, feedback.ndjson) may quote your own instruction files, memory and review addresses; keep them out of commits and shares.
 
 ## Install only one skill
