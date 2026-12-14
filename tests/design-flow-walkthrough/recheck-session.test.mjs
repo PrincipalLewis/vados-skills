@@ -415,3 +415,10 @@ test('one reader per flow: offered by the plan line, asked once; section 10 runs
     '`Not started: the recheck stopped first.`', '`Readers: {n}, one a flow, one after another.`', 'Never sum change details or elements read over the readers',
   ], 'section 10');
 });
+
+test('rule breaks: on both forms\' reader line, right after the session answers, defined from E, never a send-back', () => {
+  for (const [name, body] of forms()) assert.ok(body.includes(`${SESSION} Rule breaks: {breaks}.`), `${name} has no rule breaks after the session answers`);
+  const rule = lineWith('- `Rule breaks: {breaks}.`:');
+  inOrder(rule, ["from the reader's E", "each tool not named in the task's rule 3 (one that does not exist too)", 'each computer action not in rule 1', 'each thing rule 2 bans', '`none` when there is none', '`not given`', 'a break is reported, never sent back.'], 'the rule breaks rule');
+  assert.ok(section(10).includes('`reader {i}: {breaks}`'), 'section 10 has no rule breaks per reader');
+});

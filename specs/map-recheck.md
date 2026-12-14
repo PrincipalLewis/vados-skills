@@ -92,6 +92,7 @@ Frozen wordings; braces are filled at run time.
 | W54 | `Recheck started: {n} readers, one a flow, one after another; each opens its own tab, and they ask up to {cap} questions in all, shown as waiting for Claude. Answers move boxes you dragged back. Say "stop recheck" to end it.` W2 for one reader per flow |
 | W55 | `Recheck: reader {i} of {n} started.` |
 | W56 | `Not started: the recheck stopped first.` A later reader's part when the recheck stopped before it |
+| W57 | `Rule breaks: {breaks}.` On the report's and the summary's reader line, after the session answers: each tool, computer action or banned thing the reader's E or report names against the task's rules 1 to 3, with its count; `none`, or `not given` |
 
 ### Tests, tasks and plants
 
