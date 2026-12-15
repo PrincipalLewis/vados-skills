@@ -246,6 +246,16 @@ test('counts() for one flow: its steps and views, the boxes and arrows it reads;
   assert.deepEqual(counts(read(example), 2), FLOW_TWO);
 });
 
+test('counts(): the box at an also arrow\'s far end belongs to that flow, not to what no step shows', () => {
+  const m = {
+    nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c', status: 'changed', changeDetail: { why: 'Why.' } }],
+    edges: [{ id: 'ab', from: 'a', to: 'b' }, { id: 'bc', from: 'b', to: 'c' }],
+    flows: [{ id: 'one', title: 'One', steps: [{ id: 's1', edge: 'ab', also: ['bc'] }] }, { id: 'two', title: 'Two', steps: [{ id: 's2', edge: 'ab' }] }],
+  };
+  assert.equal(counts(m, 1).details, 1);
+  assert.deepEqual(counts(m, 2).unshownIds, ['bc']);
+});
+
 test('plan(): one reader per flow is offered only above 20 views on a map of 2 or more flows', () => {
   assert.equal(plan(read(example)), 'Views: 12 in 2 flows, 10 steps. Offer one reader per flow: no.');
   assert.match(plan(bigger(read(example))), /^Views: 22 in 2 flows, 20 steps\. Offer one reader per flow: yes\.$/);
