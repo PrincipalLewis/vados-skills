@@ -22,10 +22,11 @@ const SLOT = /\{([^{}\n]*)\}/g;
 
 const hasDetail = i => ['changed', 'proposed', 'removed'].includes(i.status) && i.changeDetail;
 
-// The boxes and arrows some step of these flows selects, the boxes at their ends, and the rest: shown by no step.
+// The arrows some step of these flows selects, the boxes at their ends or at an also arrow's, and the rest: shown by no step.
 function reach(model, flows) {
   const shown = new Set(flows.flatMap(f => f.steps.map(s => s.edge)));
-  const ends = new Set(model.edges.filter(e => shown.has(e.id)).flatMap(e => [e.from, e.to]));
+  const lit = new Set(flows.flatMap(f => f.steps.flatMap(s => s.also ?? [])));
+  const ends = new Set(model.edges.filter(e => shown.has(e.id) || lit.has(e.id)).flatMap(e => [e.from, e.to]));
   return {shown, ends, nodes: model.nodes.filter(n => !ends.has(n.id)), edges: model.edges.filter(e => !shown.has(e.id))};
 }
 
